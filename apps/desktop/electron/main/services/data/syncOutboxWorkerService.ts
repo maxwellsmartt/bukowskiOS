@@ -32,6 +32,8 @@ export type SyncOutboxWorkerSummary = {
   pendingAfter: number;
   processingAfter: number;
   failedAfter: number;
+  /** False when no real transport is wired in: rows were retired locally, not sent anywhere. */
+  hasUpstreamTransport: boolean;
 };
 
 type SyncOutboxWorkerOptions = {
@@ -143,7 +145,11 @@ const sanitizeOutboxPayloadJson = (payloadJson: string) => {
 
 export const summarizeSyncOutboxWorker = (summary: SyncOutboxWorkerSummary) => {
   const parts = [
-    summary.sentRows ? `${summary.sentRows} rows sent` : null,
+    summary.sentRows
+      ? summary.hasUpstreamTransport
+        ? `${summary.sentRows} rows sent`
+        : `${summary.sentRows} rows retired locally (no upstream transport — nothing was sent)`
+      : null,
     summary.failedRows ? `${summary.failedRows} rows scheduled for retry` : null,
     summary.recoveredStaleRows ? `${summary.recoveredStaleRows} stale processing rows recovered` : null,
     summary.skippedRows ? `${summary.skippedRows} rows skipped` : null,
@@ -167,6 +173,17 @@ const countByStatus = (db: DatabaseSync, status: SyncOutboxStatus) =>
       .get(status) as { count: number }
   ).count;
 
+/**
+ * The fallback transport when no real one is injected: it validates the row and
+ * nothing else. It does not send anywhere.
+ *
+ * bukowskiOS has no upstream write path today — data flows cloud → local through
+ * the pull services, and nothing travels back up. So a row this transport accepts
+ * gets marked `sent` because the local queue is done with it, NOT because a server
+ * received it. Until a real transport is wired in, treat the outbox as a local
+ * audit log; `createSyncOutboxWorkerService` warns once at startup to keep that
+ * distinction visible in the logs.
+ */
 const acknowledgeLocalTransport: SyncOutboxTransport = (row) => {
   const payload = JSON.parse(row.payload_json) as unknown;
 
@@ -191,7 +208,16 @@ export const createSyncOutboxWorkerService = (db: DatabaseSync, options: SyncOut
   const now = () => options.now?.() ?? new Date().toISOString();
   const batchSize = Math.max(1, options.batchSize ?? 25);
   const staleProcessingMinutes = Math.max(1, options.staleProcessingMinutes ?? 5);
+  const hasUpstreamTransport = Boolean(options.transport);
   const transport = options.transport ?? acknowledgeLocalTransport;
+
+  // Emitted once per worker (one per app boot), never per pass — the worker
+  // ticks every couple of seconds and this would otherwise drown the log.
+  if (!hasUpstreamTransport) {
+    logger.warn(
+      "Sync outbox has no upstream transport: rows are validated and retired locally, never sent. A row marked 'sent' means this machine released it, not that the cloud received it.",
+    );
+  }
 
   const recoverStaleProcessingRows = (timestamp: string) => {
     const staleCutoff = subtractMinutes(timestamp, staleProcessingMinutes);
@@ -387,6 +413,7 @@ export const createSyncOutboxWorkerService = (db: DatabaseSync, options: SyncOut
           pendingAfter: counts.pending,
           processingAfter: counts.processing,
           failedAfter: counts.failed,
+          hasUpstreamTransport,
         };
       }
 
@@ -468,7 +495,7 @@ export const createSyncOutboxWorkerService = (db: DatabaseSync, options: SyncOut
               )
               .run(now(), claimedRow.id);
             sentRows += 1;
-            logger.debug("Sent sync row.", {
+            logger.debug(hasUpstreamTransport ? "Sent sync row." : "Retired sync row locally (not sent).", {
               id: claimedRow.id,
               entityType: claimedRow.entity_type,
               operationType: claimedRow.operation_type,
@@ -518,9 +545,15 @@ export const createSyncOutboxWorkerService = (db: DatabaseSync, options: SyncOut
           pendingAfter: counts.pending,
           processingAfter: counts.processing,
           failedAfter: counts.failed,
+          hasUpstreamTransport,
         };
 
-        logger.info("Finished local sync worker pass.", summary);
+        logger.info(
+          hasUpstreamTransport
+            ? "Finished local sync worker pass."
+            : "Finished local sync worker pass (local only: no upstream transport, nothing was sent).",
+          summary,
+        );
 
         return summary;
       } finally {

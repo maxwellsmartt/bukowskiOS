@@ -137,7 +137,10 @@ describe("sync outbox worker service", () => {
     expect(summary.failedRows).toBe(1);
     expect(summary.pendingAfter).toBe(0);
     expect(summary.failedAfter).toBe(1);
-    expect(summarizeSyncOutboxWorker(summary)).toContain("2 rows sent");
+    // No transport is injected here, so the summary must not claim the rows were sent.
+    expect(summary.hasUpstreamTransport).toBe(false);
+    expect(summarizeSyncOutboxWorker(summary)).toContain("2 rows retired locally");
+    expect(summarizeSyncOutboxWorker(summary)).not.toContain("2 rows sent");
 
     const rows = database
       .prepare(
