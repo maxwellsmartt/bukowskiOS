@@ -96,7 +96,8 @@ que uno registrado a medias.
 ## Pendiente de decidir
 
 Al verificar las cifras aparecieron otros grupos que **no** quedan cubiertos por las tres
-decisiones de arriba. Se listan para que el almacén los cierre; mientras tanto el criterio
+decisiones de arriba. La resolución de los códigos duplicados y el esquema para importar con
+información incompleta están en [duplicados y plan de importación](porto-rico-2026-09-duplicados.md). Se listan para que el almacén los cierre; mientras tanto el criterio
 seguro es el mismo del punto 3: entran marcados y pendientes por revisar.
 
 ### a) 21 unidades con el código completamente vacío
@@ -128,10 +129,13 @@ también son 21, así que conviene no confundir un grupo con el otro al importar
 | 20 | DOCK | OWC THUNDERBOLT 3 DOCK |
 | 21 | ETHER | NETGEAR 4 PORT ETHERNET SWITCH |
 
-### b) 30 unidades con código `N/A`
+### b) 30 unidades con código `N/A` — resuelto
 
-Todas son «BATERIAS GOLD MOUNT 150WH», cargadas como unidades sueltas.
-Falta definir si son equipos individuales con código propio o una sola línea con cantidad.
+Todas son «BATERIAS GOLD MOUNT 150WH». **Ya no hay duda de qué son:** las 30 traen serial
+real y distinto (2025030274, 2025030277, 2025030224…) y cantidad 1. Son 30 baterías
+individuales, no un lote. Cada una necesita su propio código.
+
+Lo único que falta es el código. Entran con código provisional, igual que el grupo 3.
 
 ### c) 6 unidades con código `-`
 
