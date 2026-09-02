@@ -1178,8 +1178,27 @@ const DEMO_RMA_IDS = ["rma-flowtech-latch", "rma-flowtech-latch-asset-1"];
 const DEMO_PACKING_IDS = ["packing-1039", "packing-1041", "packing-1042"];
 const DEMO_DEPARTMENT_IDS = ["dept-camera", "dept-ge", "dept-video", "dept-ops"];
 const DEMO_LOCATION_IDS = ["loc-warehouse-a", "loc-set-cam-b", "loc-video-village", "loc-service-bench", "loc-studio-3"];
-const DEMO_USER_IDS = ["user-paola", "user-luis", "user-miguel", "user-ops"];
-const DEMO_CREW_IDS = ["crew-user-paola", "crew-user-luis", "crew-user-miguel", "crew-user-ops"];
+// "user-ops" is deliberately NOT here. It is the default actor for every
+// programmatic mutation (see mutationAuthorization, invoiceMutationService,
+// quoteMutationService), not demo data. Deleting it turned every row that
+// referenced it into a foreign-key orphan, and the sweep below then removed
+// those rows — which is how a 317-asset import lost its events, its sync
+// outbox rows and its command receipts on the next boot.
+const DEMO_USER_IDS = ["user-paola", "user-luis", "user-miguel"];
+const DEMO_CREW_IDS = ["crew-user-paola", "crew-user-luis", "crew-user-miguel"];
+
+// Tables the orphan sweep must never delete from. Their rows carry state that
+// cannot be reconstructed: queued upstream writes, the receipts that make
+// commands idempotent, the inventory itself and its history. If a dangling
+// reference ever shows up in one of these, that is a bug to surface, not a row
+// to quietly destroy.
+const SWEEP_PROTECTED_TABLES = new Set([
+  "sync_outbox",
+  "command_receipts",
+  "assets",
+  "asset_events",
+  "asset_current_state",
+]);
 
 const hasTableForCleanup = (db: DatabaseSync, table: string) =>
   Boolean(
@@ -1259,6 +1278,16 @@ export const cleanupFoundationDemoData = (db: DatabaseSync) => {
         const table = violation.table;
         const rowid = violation.rowid;
         if (!table || rowid === null || rowid === undefined) {
+          continue;
+        }
+        if (SWEEP_PROTECTED_TABLES.has(table)) {
+          // Never destroy irreplaceable state to satisfy the integrity check.
+          // Leaving the row means startup's foreign_key_check reports it, which
+          // is the outcome we want: loud, not silent.
+          console.warn(
+            `[foundation-seed] Dangling reference left in ${table} (rowid ${String(rowid)}); ` +
+              "not deleting — this table is protected from the demo-cleanup sweep.",
+          );
           continue;
         }
         try {
