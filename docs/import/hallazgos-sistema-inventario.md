@@ -196,6 +196,100 @@ reales. Ahora mismo no hay ningún kit creado en el sistema.
 
 ---
 
+---
+
+# Segunda auditoría — las unidades (2026-09-02)
+
+Hecha contra el inventario ya cargado, no contra los documentos.
+
+## 10. 317 registros son en realidad ~438 equipos físicos
+
+**Qué pasa:** 44 registros son **lotes** con cantidad mayor a 1, y entre todos
+representan 165 unidades. Los otros 273 son unidades sueltas. El almacén tiene
+unos 438 objetos, no 317.
+
+**Por qué importa:** el conteo del app —«317 equipos»— no responde a la pregunta
+«cuántas cosas tengo». Los lotes más grandes: 15 C-stand holders bajo un código,
+11 cables de 10", 8 V-mount plates, 7 regletas.
+
+**Lo bueno:** verifiqué que **ningún lote tiene serial**. No hay ni un caso de
+«cantidad 5 con un solo serial», que sería la contradicción grave. La regla
+implícita se respetó: si tiene serial, es una unidad.
+
+**Qué haría:** dejarlo así. Un cable no merece registro individual. Pero el
+reporte de inventario debería mostrar las dos cifras —registros y unidades— para
+que nadie lea 317 como el total de objetos.
+
+## 11. El mismo accesorio repartido en varios códigos
+
+**Qué pasa:** hay accesorios idénticos, sin serial, bajo códigos distintos:
+
+- `THUNDERBOLT 3 CABLE` en 4 registros (1726×2, 1779×1, 2044×1, 2376×3) = 7 cables
+- `C-STAND PEQUEÑO` en 4 registros (1529, 1534, 1534-2, 1534-3)
+- `PROAIM C-STAND HOLDER` en 1496 (×15) y 1496-2 (×1)
+- `IMPACT 5-PIN HEADER` en 1484 (×3) y 1484-2 (×1)
+
+**Por qué importa:** para saber cuántos cables Thunderbolt 3 hay, alguien tiene
+que sumar cuatro filas. Y no se puede distinguir si son lotes distintos a
+propósito (uno por carro, por ejemplo) o solo desorden acumulado.
+
+**Qué haría:** preguntarle al almacén si los lotes tienen sentido operativo. Si
+no lo tienen, consolidar cada accesorio en un solo registro con la suma.
+
+## 12. Los técnicos ya tienen una convención de sufijos, a medias
+
+**Qué pasa:** 10 códigos usan el patrón `código-N` para «otra unidad del mismo
+tipo»: `1534-2`, `1534-3`, `1496-2`, `1516-2`, `1484-2`, `1892-2`, `1899-2`,
+`1555-2`, `10004-2`, `20049-2`.
+
+**Por qué importa:** es una convención propia, razonable y **no está
+documentada**. En otros casos idénticos usaron códigos completamente distintos.
+Media convención confunde más que ninguna.
+
+**Qué haría:** decidir con ellos si el sufijo se adopta o se abandona, y anotarlo
+en el manual. Hoy el manual no lo menciona.
+
+## 13. 31 equipos serializables entraron sin serial
+
+**Qué pasa:** aparte de los 15 ya marcados, hay 31 equipos de categorías que sí
+llevan serial de fábrica (monitores, grabadores, receptores, cómputo) que
+entraron con el campo vacío. No los marcó nadie porque la hoja simplemente venía
+en blanco: no había un dato malo que detectar.
+
+**Por qué importa:** es la diferencia entre «el dato estaba mal» y «el dato nunca
+estuvo». El segundo caso es invisible para cualquier validación de importación.
+
+**Qué haría:** están listados aparte en la lista de pendientes. Falta decidir si
+se marcan como `Review` igual que los demás.
+
+## 14. Nombres en plural para unidades individuales
+
+**Qué pasa:** 61 baterías Gold Mount se llaman «BATERIAS GOLD MOUNT 150WH» —en
+plural— pero cada registro es **una** batería con su serial propio y cantidad 1.
+
+**Por qué importa:** quien lee «BATERIAS» en una lista asume que es un lote.
+
+**Otras inconsistencias de escritura:** `LW- 400` y `LW- PX300` con espacio
+después del guion; nueve equipos con mayúsculas y minúsculas mezcladas
+(`Antenna Array`, `AJA t-tap video`, `Lilliput`) en un inventario que por lo
+demás es todo mayúsculas.
+
+**Qué haría:** normalizar. Pero es un cambio masivo de nombres y hay una
+instrucción explícita de respetar los nombres que usan los técnicos, así que se
+consulta antes de tocar.
+
+## 15. Todo el inventario está en un solo estado
+
+**Qué pasa:** los 317 equipos están en `available` operativo, `available` de
+custodia, `owned` de propiedad y en la única ubicación existente.
+
+**Por qué importa:** no es un error —es un inventario recién cargado, nada
+asignado todavía—, pero significa que cuatro campos del modelo no aportan
+información aún. La primera asignación real a un proyecto será la prueba de
+fuego de esos campos.
+
+---
+
 ## Estado tras la importación
 
 | | |
