@@ -403,7 +403,10 @@ const assertUnitWindowsWithinProjectWindow = (
   label: string,
 ) => {
   windows.forEach((window) => {
-    assertUnitWithinProjectWindow(projectStartDate, projectEndDate, window.startDate, window.endDate);
+    assertWithinWindow(projectStartDate, projectEndDate, window.startDate, window.endDate, {
+      inner: label,
+      outer: "project",
+    });
     assertDateWindow(window.startDate, window.endDate, `${label} window`);
   });
 };
@@ -963,18 +966,36 @@ const ensureCrewMemberExists = (db: DatabaseSync, crewMemberId: string, workspac
   }
 };
 
-const assertUnitWithinProjectWindow = (
-  projectStartDate: string | null,
-  projectEndDate: string | null,
-  unitStartDate: string | null,
-  unitEndDate: string | null,
+/**
+ * Asserts an inner date window sits inside an outer one.
+ *
+ * Both entities are named by the caller, because the same check guards two
+ * different relationships: a unit inside its project, and a crew assignment
+ * inside its unit. It used to hardcode "unit" and "project" for both, so a crew
+ * assignment that ran past its unit was rejected with a message about the
+ * project — sending the reader to compare the wrong pair of dates, against a
+ * project end date that was perfectly fine.
+ *
+ * The limiting date is included: knowing the rule was broken is useless without
+ * knowing what the limit actually is.
+ */
+const assertWithinWindow = (
+  outerStartDate: string | null,
+  outerEndDate: string | null,
+  innerStartDate: string | null,
+  innerEndDate: string | null,
+  labels: { inner: string; outer: string },
 ) => {
-  if (projectStartDate && unitStartDate && unitStartDate < projectStartDate) {
-    throw new Error("Unit start date cannot be earlier than the project start date.");
+  if (outerStartDate && innerStartDate && innerStartDate < outerStartDate) {
+    throw new Error(
+      `${labels.inner} start date cannot be earlier than the ${labels.outer} start date (${outerStartDate}).`,
+    );
   }
 
-  if (projectEndDate && unitEndDate && unitEndDate > projectEndDate) {
-    throw new Error("Unit end date cannot be later than the project end date.");
+  if (outerEndDate && innerEndDate && innerEndDate > outerEndDate) {
+    throw new Error(
+      `${labels.inner} end date cannot be later than the ${labels.outer} end date (${outerEndDate}).`,
+    );
   }
 };
 
@@ -1245,7 +1266,10 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
       const assignmentStartDate = normalizeDateOnly(assignment.startDate);
       const assignmentEndDate = normalizeDateOnly(assignment.endDate);
       assertDateWindow(assignmentStartDate, assignmentEndDate, "Crew assignment");
-      assertUnitWithinProjectWindow(assignment.unitStartDate, assignment.unitEndDate, assignmentStartDate, assignmentEndDate);
+      assertWithinWindow(assignment.unitStartDate, assignment.unitEndDate, assignmentStartDate, assignmentEndDate, {
+        inner: "Crew assignment",
+        outer: "unit",
+      });
     });
 
     for (let index = 0; index < crewAssignmentDrafts.length; index += 1) {
@@ -2186,7 +2210,10 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
 
     assertProjectUnitCodeAvailability(db, input.projectId, code);
     assertDateWindow(startDate, endDate, "Project unit");
-    assertUnitWithinProjectWindow(project.start_date, project.end_date, startDate, endDate);
+    assertWithinWindow(project.start_date, project.end_date, startDate, endDate, {
+      inner: "Project unit",
+      outer: "project",
+    });
     assertUnitWindowsWithinProjectWindow(project.start_date, project.end_date, unitWindows, "Project unit");
 
     const derived = resolveDerivedStatusRow(startDate, endDate, null, null);
@@ -2259,7 +2286,10 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
     let nextStoredStatusSource = currentUnit.status_source;
 
     assertDateWindow(startDate, endDate, "Project unit");
-    assertUnitWithinProjectWindow(project.start_date, project.end_date, startDate, endDate);
+    assertWithinWindow(project.start_date, project.end_date, startDate, endDate, {
+      inner: "Project unit",
+      outer: "project",
+    });
     assertUnitWindowsWithinProjectWindow(project.start_date, project.end_date, unitWindows, "Project unit");
 
     if (input.statusAction === "cancel") {
@@ -2457,7 +2487,10 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
     const now = new Date().toISOString();
 
     assertDateWindow(startDate, endDate, "Crew assignment");
-    assertUnitWithinProjectWindow(unit.start_date, unit.end_date, startDate, endDate);
+    assertWithinWindow(unit.start_date, unit.end_date, startDate, endDate, {
+      inner: "Crew assignment",
+      outer: "unit",
+    });
 
     const existingAssignment = db
       .prepare(

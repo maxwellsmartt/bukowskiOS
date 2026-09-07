@@ -10250,6 +10250,15 @@ body.is-resizing-side-rail {
   min-height: 0;
 }
 
+/* The details card is a long form that ends in the Save button. The layout
+   bounds its height to the viewport and .project-scroll-card clips the
+   overflow, so without a scroll of its own the last fields — and Save — were
+   unreachable once the form was filled in. SurfaceCard renders its children
+   directly, with no body wrapper to scroll, so the card scrolls itself. */
+.project-info-layout-column-details > .project-info-card {
+  overflow-y: auto;
+}
+
 .project-info-card {
   border-color: rgba(126, 183, 178, 0.16);
   background:

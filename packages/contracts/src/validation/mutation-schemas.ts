@@ -746,6 +746,12 @@ export const updateProjectUnitSchema = projectUnitSchema.extend({
     unitId: nonEmptyString,
     sortOrder: z.number().int(),
     statusAction: z.enum(["none", "mark_wrapped", "cancel", "reactivate"]).optional(),
+    // Sent by the unit editor on every save, and read by updateProjectUnit to
+    // move the crew assignments along with the unit dates. It was missing here,
+    // and the schema is strict — so every unit edit was rejected with
+    // "Unexpected field(s): cascadeCrewDates" before reaching the service.
+    // Not on createProjectUnitSchema: a brand new unit has no crew to cascade to.
+    cascadeCrewDates: z.boolean().optional(),
   });
 
 export const deleteProjectUnitSchema = z
