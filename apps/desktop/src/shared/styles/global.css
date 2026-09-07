@@ -14161,6 +14161,13 @@ button.timeline-signal-chip:focus-visible {
 }
 
 .project-unit-department-header,
+/* Edit and remove sit together at the end of a crew row. */
+.project-unit-crew-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .project-unit-crew-row {
   display: flex;
   align-items: center;

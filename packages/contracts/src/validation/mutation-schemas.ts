@@ -790,6 +790,19 @@ export const assignCrewToProjectUnitSchema = z
   })
   .strict();
 
+export const updateProjectUnitCrewAssignmentSchema = z
+  .object({
+    projectId: nonEmptyString,
+    unitId: nonEmptyString,
+    assignmentId: nonEmptyString,
+    departmentId: nonEmptyString,
+    roleLabel: optionalTrimmedString,
+    startDate: optionalTrimmedString,
+    endDate: optionalTrimmedString,
+    notes: optionalTrimmedString,
+  })
+  .strict();
+
 export const unassignCrewFromProjectUnitSchema = z
   .object({
     projectId: nonEmptyString,

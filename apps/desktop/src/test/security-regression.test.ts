@@ -128,6 +128,27 @@ describe("security regression checks", () => {
     expect(source).toContain('requiredPermission: "users.invite"');
   });
 
+  it("requires project access checks around crew mutation IPC handlers", () => {
+    // Crew assignments carry people's names, roles and dates, and every one of
+    // these channels writes. There was no list covering project channels when
+    // updateUnitCrewAssignment was added, so this pins the whole crew group.
+    const source = readText("apps/desktop/electron/main/ipc/registerFoundationIpc.ts");
+    const expectedGuardedChannels = [
+      "ipcChannels.projects.assignCrewToUnit",
+      "ipcChannels.projects.updateUnitCrewAssignment",
+      "ipcChannels.projects.unassignCrewFromUnit",
+    ];
+
+    const missingGuard = expectedGuardedChannels.filter((channel) => {
+      const channelIndex = source.indexOf(channel);
+      if (channelIndex < 0) return true;
+      const handlerBlock = source.slice(channelIndex, channelIndex + 600);
+      return !handlerBlock.includes("assertProjectAccess(") || !handlerBlock.includes('"projects.manage"');
+    });
+
+    expect(missingGuard).toEqual([]);
+  });
+
   it("re-checks the conflict workspace before resolving sync conflicts", () => {
     const source = readText("apps/desktop/electron/main/ipc/registerAppIpc.ts");
     const handlerIndex = source.indexOf("ipcChannels.app.resolveSyncConflict");

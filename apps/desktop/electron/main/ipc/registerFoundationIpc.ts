@@ -155,6 +155,7 @@ import {
   unarchiveProjectSchema,
   renameAssistantThreadSchema,
   unassignCrewFromProjectUnitSchema,
+  updateProjectUnitCrewAssignmentSchema,
   updateAgentSchema,
   updateAssetSchema,
   updateAssistantThreadPreferencesSchema,
@@ -245,6 +246,7 @@ import type {
   ScheduleTimelineSnapshot,
   UnarchiveProjectInput,
   UnassignCrewFromProjectUnitInput,
+  UpdateProjectUnitCrewAssignmentInput,
   PreviewCatalogCsvImportInput,
   ImportCatalogCsvInput,
   UpdateAssetCommand,
@@ -305,6 +307,7 @@ type RegisterFoundationIpcOptions = {
     deleteProjectUnit: (input: DeleteProjectUnitInput) => void;
     assignCrewToProjectUnit: (input: AssignCrewToProjectUnitInput) => void;
     unassignCrewFromProjectUnit: (input: UnassignCrewFromProjectUnitInput) => void;
+    updateProjectUnitCrewAssignment: (input: UpdateProjectUnitCrewAssignmentInput) => void;
   };
   catalogMutations: {
     createEntity: (input: CreateCatalogEntityInput) => void;
@@ -1892,6 +1895,11 @@ export const registerFoundationIpc = ({
   safeHandle(ipcChannels.projects.assignCrewToUnit, assignCrewToProjectUnitSchema, async (_event, input) => {
     const workspaceId = await workspaceAccess.assertProjectAccess(input.projectId, "assign crew to project units", "write", "projects.manage");
     projectMutations.assignCrewToProjectUnit(input);
+    return getProjectDetailForWorkspace(workspaceId, input.projectId);
+  });
+  safeHandle(ipcChannels.projects.updateUnitCrewAssignment, updateProjectUnitCrewAssignmentSchema, async (_event, input) => {
+    const workspaceId = await workspaceAccess.assertProjectAccess(input.projectId, "edit crew on project units", "write", "projects.manage");
+    projectMutations.updateProjectUnitCrewAssignment(input);
     return getProjectDetailForWorkspace(workspaceId, input.projectId);
   });
   safeHandle(ipcChannels.projects.unassignCrewFromUnit, unassignCrewFromProjectUnitSchema, async (_event, input) => {

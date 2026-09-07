@@ -192,6 +192,7 @@ import type {
   TodoUpdateCommand,
   AssignCrewToProjectUnitInput,
   UnassignCrewFromProjectUnitInput,
+  UpdateProjectUnitCrewAssignmentInput,
   UpdateAssetCommand,
   UpdateCatalogEntityInput,
   UpdateFinancialEntryCommand,
@@ -621,6 +622,8 @@ const bukowskiProjects = {
     ipcRenderer.invoke(ipcChannels.projects.removeDepartmentFromUnit, input) as Promise<ProjectDetailSnapshot>,
   assignCrewToUnit: (input: AssignCrewToProjectUnitInput) =>
     ipcRenderer.invoke(ipcChannels.projects.assignCrewToUnit, input) as Promise<ProjectDetailSnapshot>,
+  updateUnitCrewAssignment: (input: UpdateProjectUnitCrewAssignmentInput) =>
+    ipcRenderer.invoke(ipcChannels.projects.updateUnitCrewAssignment, input) as Promise<ProjectDetailSnapshot>,
   unassignCrewFromUnit: (input: UnassignCrewFromProjectUnitInput) =>
     ipcRenderer.invoke(ipcChannels.projects.unassignCrewFromUnit, input) as Promise<ProjectDetailSnapshot>,
 };

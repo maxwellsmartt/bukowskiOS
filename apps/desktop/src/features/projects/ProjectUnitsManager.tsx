@@ -20,6 +20,7 @@ import {
   deleteProjectUnit,
   removeDepartmentFromProjectUnit,
   unassignCrewFromProjectUnit,
+  updateProjectUnitCrewAssignment,
   updateProjectUnit,
 } from "./useProjectsData";
 
@@ -143,6 +144,15 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
     department: ProjectDetailSnapshot["units"][number]["unitDepartments"][number];
   } | null>(null);
   const [crewAssignmentDrafts, setCrewAssignmentDrafts] = useState<CrewAssignmentDraft[]>([]);
+  // Editing an existing assignment gets its own small dialog: the batch dialog
+  // above is built for adding several people at once, and the person cannot be
+  // changed here anyway — a unit cannot hold the same person twice.
+  const [crewEditTarget, setCrewEditTarget] = useState<{
+    unit: ProjectDetailSnapshot["units"][number];
+    department: ProjectDetailSnapshot["units"][number]["unitDepartments"][number];
+    assignment: ProjectDetailSnapshot["units"][number]["unitDepartments"][number]["crewAssignments"][number];
+  } | null>(null);
+  const [crewEditDraft, setCrewEditDraft] = useState({ roleLabel: "", startDate: "", endDate: "", notes: "" });
   const [error, setError] = useState<string | null>(null);
   const [dateChangeConfirmOpen, setDateChangeConfirmOpen] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
@@ -533,6 +543,50 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
     }
   };
 
+  const openCrewEditor = (
+    unit: ProjectDetailSnapshot["units"][number],
+    department: ProjectDetailSnapshot["units"][number]["unitDepartments"][number],
+    assignment: ProjectDetailSnapshot["units"][number]["unitDepartments"][number]["crewAssignments"][number],
+  ) => {
+    setCrewEditTarget({ unit, department, assignment });
+    setCrewEditDraft({
+      roleLabel: assignment.roleLabel ?? "",
+      startDate: assignment.startDate ?? "",
+      endDate: assignment.endDate ?? "",
+      notes: assignment.notes ?? "",
+    });
+    setError(null);
+  };
+
+  const handleUpdateCrew = async () => {
+    if (!crewEditTarget?.department.departmentId) {
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const nextSnapshot = await updateProjectUnitCrewAssignment({
+        projectId,
+        unitId: crewEditTarget.unit.id,
+        assignmentId: crewEditTarget.assignment.id,
+        departmentId: crewEditTarget.department.departmentId,
+        roleLabel: normalizeOptional(crewEditDraft.roleLabel),
+        startDate: normalizeOptional(crewEditDraft.startDate),
+        endDate: normalizeOptional(crewEditDraft.endDate),
+        notes: normalizeOptional(crewEditDraft.notes),
+      });
+      await Promise.resolve(onChanged(nextSnapshot));
+      setCrewEditTarget(null);
+      setError(null);
+      toast.success(t("projects.units.toasts.crewUpdatedTitle"), t("projects.units.toasts.crewUpdatedBody"));
+      setWarning(nextSnapshot.units.find((unit) => unit.id === crewEditTarget.unit.id)?.conflictSummary ?? null);
+    } catch (nextError) {
+      setError(getUserFacingErrorMessage(nextError, t("projects.units.toasts.updateCrewFailed")));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleRemoveCrew = async (unitId: string, assignmentId: string) => {
     try {
       setIsSubmitting(true);
@@ -734,14 +788,24 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
                                   </span>
                                 </div>
 
-                                <button
-                                  aria-label={t("projects.units.actions.removeCrewAria", { name: assignment.fullName })}
-                                  className="shell-project-action"
-                                  onClick={() => void handleRemoveCrew(unit.id, assignment.id)}
-                                  type="button"
-                                >
-                                  <X size={12} />
-                                </button>
+                                <div className="project-unit-crew-row-actions">
+                                  <button
+                                    aria-label={t("projects.units.actions.editCrewAria", { name: assignment.fullName })}
+                                    className="shell-project-action"
+                                    onClick={() => openCrewEditor(unit, department, assignment)}
+                                    type="button"
+                                  >
+                                    <Pencil size={12} />
+                                  </button>
+                                  <button
+                                    aria-label={t("projects.units.actions.removeCrewAria", { name: assignment.fullName })}
+                                    className="shell-project-action"
+                                    onClick={() => void handleRemoveCrew(unit.id, assignment.id)}
+                                    type="button"
+                                  >
+                                    <X size={12} />
+                                  </button>
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -1148,6 +1212,85 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
         }}
         onCancel={() => setPendingUnitAction(null)}
       />
+    ) : null}
+
+    {crewEditTarget ? (
+      <ModalShell className="project-unit-modal-shell" onClose={() => setCrewEditTarget(null)} width={640}>
+        <div className="project-unit-modal">
+          <div className="project-unit-modal-header">
+            <div>
+              <h3>{t("projects.units.crewEdit.title", { name: crewEditTarget.assignment.fullName })}</h3>
+              <p>
+                {t("projects.units.crewEdit.body", {
+                  unit: crewEditTarget.unit.name,
+                  department: crewEditTarget.department.departmentName,
+                })}
+              </p>
+            </div>
+            <button className="icon-ghost-control" onClick={() => setCrewEditTarget(null)} type="button">
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="project-unit-modal-body">
+            {error ? <div className="action-feedback action-feedback-error">{error}</div> : null}
+            <div className="action-form-grid">
+              <label className="action-field">
+                <span className="action-field-label">{t("projects.units.fields.role")}</span>
+                <input
+                  className="action-field-control"
+                  onChange={(event) => setCrewEditDraft((current) => ({ ...current, roleLabel: event.target.value }))}
+                  value={crewEditDraft.roleLabel}
+                />
+              </label>
+
+              <label className="action-field">
+                <span className="action-field-label">{t("projects.units.fields.start")}</span>
+                <input
+                  className="action-field-control"
+                  onChange={(event) => setCrewEditDraft((current) => ({ ...current, startDate: event.target.value }))}
+                  type="date"
+                  value={crewEditDraft.startDate}
+                />
+              </label>
+
+              <label className="action-field">
+                <span className="action-field-label">{t("projects.units.fields.end")}</span>
+                <input
+                  className="action-field-control"
+                  onChange={(event) => setCrewEditDraft((current) => ({ ...current, endDate: event.target.value }))}
+                  type="date"
+                  value={crewEditDraft.endDate}
+                />
+              </label>
+
+              <label className="action-field action-field-wide">
+                <span className="action-field-label">{t("projects.units.fields.notes")}</span>
+                <input
+                  className="action-field-control"
+                  onChange={(event) => setCrewEditDraft((current) => ({ ...current, notes: event.target.value }))}
+                  value={crewEditDraft.notes}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="project-unit-modal-actions">
+            <button
+              className="action-danger-button project-unit-modal-cancel"
+              disabled={isSubmitting}
+              onClick={() => setCrewEditTarget(null)}
+              type="button"
+            >
+              {t("common.cancel")}
+            </button>
+            <button className="action-primary-button" disabled={isSubmitting} onClick={() => void handleUpdateCrew()} type="button">
+              <Check size={14} />
+              <span>{isSubmitting ? t("common.saving") : t("projects.units.crewEdit.confirm")}</span>
+            </button>
+          </div>
+        </div>
+      </ModalShell>
     ) : null}
 
     <ConfirmDialog

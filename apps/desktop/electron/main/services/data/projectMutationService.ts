@@ -12,6 +12,7 @@ import type {
   RemoveDepartmentFromProjectUnitInput,
   UnarchiveProjectInput,
   UnassignCrewFromProjectUnitInput,
+  UpdateProjectUnitCrewAssignmentInput,
   UpdateProjectInput,
   UpdateProjectUnitInput,
 } from "@contracts";
@@ -2545,6 +2546,82 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
       entityId: input.projectId,
       updatedAt: now,
       payload: { projectId: input.projectId, unitId: input.unitId, crewMemberId: input.crewMemberId, operation: "assign_crew" },
+    });
+  },
+
+  /**
+   * Edits an existing assignment: its department, role, dates and notes.
+   *
+   * The crew member is deliberately not editable — a unit cannot hold the same
+   * person twice, so the person is the assignment's identity. Before this
+   * existed the only way to correct a role or a date was to remove the
+   * assignment and add it again, which threw away its notes and its history.
+   */
+  updateProjectUnitCrewAssignment(input: UpdateProjectUnitCrewAssignmentInput) {
+    const project = ensureProjectExists(db, input.projectId);
+    const unit = ensureProjectUnitExists(db, input.projectId, input.unitId);
+    const workspaceId = project.workspace_id;
+    ensureProjectUnitDepartmentExists(db, input.unitId, input.departmentId);
+
+    const assignment = db
+      .prepare(
+        `
+          SELECT id, crew_member_id
+          FROM project_unit_crew_assignments
+          WHERE id = ?
+            AND project_unit_id = ?
+          LIMIT 1
+        `,
+      )
+      .get(input.assignmentId, input.unitId) as { id: string; crew_member_id: string } | undefined;
+
+    if (!assignment) {
+      throw new Error("Crew assignment not found.");
+    }
+
+    const startDate = normalizeDateOnly(input.startDate);
+    const endDate = normalizeDateOnly(input.endDate);
+    const now = new Date().toISOString();
+
+    assertDateWindow(startDate, endDate, "Crew assignment");
+    assertWithinWindow(unit.start_date, unit.end_date, startDate, endDate, {
+      inner: "Crew assignment",
+      outer: "unit",
+    });
+
+    db.prepare(
+      `
+        UPDATE project_unit_crew_assignments
+        SET
+          department_id = ?,
+          role_label = ?,
+          start_date = ?,
+          end_date = ?,
+          notes = ?,
+          updated_at = ?
+        WHERE id = ?
+      `,
+    ).run(
+      input.departmentId,
+      input.roleLabel?.trim() || null,
+      startDate,
+      endDate,
+      input.notes?.trim() || null,
+      now,
+      input.assignmentId,
+    );
+
+    enqueueOperationalSnapshotOutbox(db, {
+      workspaceId,
+      entityType: "project",
+      entityId: input.projectId,
+      updatedAt: now,
+      payload: {
+        projectId: input.projectId,
+        unitId: input.unitId,
+        crewMemberId: assignment.crew_member_id,
+        operation: "update_crew_assignment",
+      },
     });
   },
 

@@ -149,6 +149,7 @@ import type {
   TestAIProviderConnectionCommand,
   TestConnectorConnectionCommand,
   UnassignCrewFromProjectUnitInput,
+  UpdateProjectUnitCrewAssignmentInput,
   UpdateAgentCommand,
   UpdateAssetCommand,
   ArchiveAssetsCommand,
@@ -421,6 +422,7 @@ declare global {
       addDepartmentToUnit: (input: AddDepartmentToProjectUnitInput) => Promise<ProjectDetailSnapshot>;
       removeDepartmentFromUnit: (input: RemoveDepartmentFromProjectUnitInput) => Promise<ProjectDetailSnapshot>;
       assignCrewToUnit: (input: AssignCrewToProjectUnitInput) => Promise<ProjectDetailSnapshot>;
+      updateUnitCrewAssignment: (input: UpdateProjectUnitCrewAssignmentInput) => Promise<ProjectDetailSnapshot>;
       unassignCrewFromUnit: (input: UnassignCrewFromProjectUnitInput) => Promise<ProjectDetailSnapshot>;
     };
     bukowskiFinance?: {

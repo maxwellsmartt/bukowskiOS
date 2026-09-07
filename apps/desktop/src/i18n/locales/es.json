@@ -3306,14 +3306,9 @@
       "clearToken": "Borrar token",
       "selectChannel": "Selecciona un canal para configurarlo.",
       "status": {
-        "live": "Live",
-        "staged": "Preparado",
-        "planned": "Planificado",
-        "blocked": "Bloqueado",
-        "paused": "Pausado",
-        "configured": "Configurado",
-        "needs_setup": "Necesita setup",
-        "disabled": "Desactivado"
+        "configured": "Listo",
+        "disabled": "Inactivo",
+        "needs_setup": "Requiere setup"
       },
       "availability": {
         "enabled": "Activo",
@@ -3478,11 +3473,6 @@
         "disabled": "Inactivos",
         "needsSetup": "Requieren setup",
         "ready": "Listos"
-      },
-      "status": {
-        "configured": "Listo",
-        "disabled": "Inactivo",
-        "needs_setup": "Requiere setup"
       },
       "toasts": {
         "disabled": "Canal desactivado",
@@ -4818,7 +4808,8 @@
         "deleteAria": "Eliminar {{name}}",
         "removeDepartment": "Eliminar departamento",
         "removeDepartmentAria": "Eliminar {{department}} de {{unit}}",
-        "removeCrewAria": "Remover a {{name}} de esta unidad"
+        "removeCrewAria": "Remover a {{name}} de esta unidad",
+        "editCrewAria": "Editar la asignación de {{name}}"
       },
       "fields": {
         "crew": "Crew",
@@ -4883,7 +4874,15 @@
         "assignCrewFailed": "No se pudo asignar el crew a la unidad.",
         "crewRemovedTitle": "Crew removido",
         "crewRemovedBody": "La persona ya no está asignada a esta unidad.",
-        "removeCrewFailed": "No se pudo remover la asignación del crew."
+        "removeCrewFailed": "No se pudo remover la asignación del crew.",
+        "crewUpdatedTitle": "Asignación actualizada",
+        "crewUpdatedBody": "Se guardaron los cambios.",
+        "updateCrewFailed": "No se pudo actualizar la asignación."
+      },
+      "crewEdit": {
+        "title": "Editar a {{name}}",
+        "body": "{{unit}} · {{department}}. Para asignar a otra persona, quita esta y agrega la nueva.",
+        "confirm": "Guardar cambios"
       }
     }
   },

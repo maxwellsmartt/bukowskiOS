@@ -3302,14 +3302,9 @@
       "clearToken": "Clear token",
       "selectChannel": "Select a channel to configure it.",
       "status": {
-        "live": "Live",
-        "staged": "Staged",
-        "planned": "Planned",
-        "blocked": "Blocked",
-        "paused": "Paused",
-        "configured": "Configured",
-        "needs_setup": "Needs setup",
-        "disabled": "Disabled"
+        "configured": "Ready",
+        "disabled": "Disabled",
+        "needs_setup": "Needs setup"
       },
       "availability": {
         "enabled": "Enabled",
@@ -3474,11 +3469,6 @@
         "disabled": "Disabled",
         "needsSetup": "Needs setup",
         "ready": "Ready"
-      },
-      "status": {
-        "configured": "Ready",
-        "disabled": "Disabled",
-        "needs_setup": "Needs setup"
       },
       "toasts": {
         "disabled": "Channel disabled",
@@ -4814,7 +4804,8 @@
         "deleteAria": "Delete {{name}}",
         "removeDepartment": "Remove department",
         "removeDepartmentAria": "Remove {{department}} from {{unit}}",
-        "removeCrewAria": "Remove {{name}} from this unit"
+        "removeCrewAria": "Remove {{name}} from this unit",
+        "editCrewAria": "Edit the assignment of {{name}}"
       },
       "fields": {
         "crew": "Crew",
@@ -4879,7 +4870,15 @@
         "assignCrewFailed": "Unable to assign crew member to unit.",
         "crewRemovedTitle": "Crew removed",
         "crewRemovedBody": "Member is no longer assigned to this unit.",
-        "removeCrewFailed": "Unable to remove crew assignment."
+        "removeCrewFailed": "Unable to remove crew assignment.",
+        "crewUpdatedTitle": "Assignment updated",
+        "crewUpdatedBody": "The changes were saved.",
+        "updateCrewFailed": "The assignment could not be updated."
+      },
+      "crewEdit": {
+        "title": "Edit {{name}}",
+        "body": "{{unit}} · {{department}}. To assign a different person, remove this one and add them.",
+        "confirm": "Save changes"
       }
     }
   },

@@ -22,6 +22,7 @@ import type {
   StagingPackingSlipRow,
   UnarchiveProjectInput,
   UnassignCrewFromProjectUnitInput,
+  UpdateProjectUnitCrewAssignmentInput,
   UpdateCatalogEntityInput,
   UpdateProjectUnitInput,
 } from "@contracts";
@@ -306,6 +307,16 @@ export const assignCrewToProjectUnit = async (input: AssignCrewToProjectUnitInpu
   }
 
   return window.bukowskiProjects.assignCrewToUnit(input);
+};
+
+export const updateProjectUnitCrewAssignment = async (
+  input: UpdateProjectUnitCrewAssignmentInput,
+): Promise<ProjectDetailSnapshot> => {
+  if (!window.bukowskiProjects) {
+    throw new Error("Projects bridge unavailable");
+  }
+
+  return window.bukowskiProjects.updateUnitCrewAssignment(input);
 };
 
 export const unassignCrewFromProjectUnit = async (

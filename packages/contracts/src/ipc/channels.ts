@@ -194,6 +194,7 @@ export const ipcChannels = {
     addDepartmentToUnit: "bukowskiProjects:addDepartmentToUnit",
     removeDepartmentFromUnit: "bukowskiProjects:removeDepartmentFromUnit",
     assignCrewToUnit: "bukowskiProjects:assignCrewToUnit",
+    updateUnitCrewAssignment: "bukowskiProjects:updateUnitCrewAssignment",
     unassignCrewFromUnit: "bukowskiProjects:unassignCrewFromUnit",
   },
   catalog: {
