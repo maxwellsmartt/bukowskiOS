@@ -290,14 +290,91 @@ fuego de esos campos.
 
 ---
 
+# Tercera auditoría — la hoja de empaque (2026-09-07)
+
+Los técnicos mantienen **dos pestañas**: una de inventario y otra de empaque, con
+lo que va dentro de cada case. La importación solo había usado la de inventario.
+
+## 16. 18 equipos existían solo en la hoja de empaque
+
+**Qué pasa:** 18 códigos aparecen empacados en un case pero **nunca estuvieron en
+la hoja de inventario**. No son accesorios sueltos: siete traen serial de
+fábrica.
+
+- 5 **CARGADOR WATSON PRO** con serial, empacados con las baterías (cases 01–04)
+- **TERADEK BOLT 6 1500 MODULE RX** (`20165`), serial 0229900822, en el case 1198
+- **UPS CYBER POWER 1500VA AVR** (`1393`), serial CD1MU2002774
+- **MODULO DIT 01** (`1407`) y **MODULO DIA 02** (`1408`) — los módulos del DIT
+- 2 Freakshow 2x4 12G y varios de grip
+
+**Por qué importa:** ninguna validación de importación podía detectarlos, porque
+la hoja que se importó no tenía nada malo — simplemente estaba incompleta. Es el
+mismo patrón del punto 13, un nivel más arriba: el dato no estaba mal, estaba en
+otra pestaña.
+
+**Resuelto:** 17 cargados (el 18 era el 1891, ver abajo). Diez no traían
+categoría y entraron con una inferida, marcados para confirmar.
+
+## 17. El código 1891 estaba resuelto en los documentos
+
+**Qué pasa:** el conflicto del `1891` —adaptadores en VTR contra un cable USB en
+DIT— nunca fue una disputa de códigos. En la hoja del DIT, **`1891` es un número
+de case**: dos cables USB están marcados como guardados en el case 1891.
+
+La hoja de empaque confirma que 1891 es el convertidor de batería con cantidad 2,
+el mismo equipo que traía la hoja de inventario del VTR.
+
+**Por qué importa:** el conflicto se creó al leer una columna como si fuera otra.
+Vale la pena revisar si otras columnas «qr code | case» se están leyendo mal — en
+DATA esa columna es el QR del propio equipo en las 18 filas, no un case.
+
+**Resuelto:** el código volvió al equipo que lo tenía. Queda pendiente confirmar
+la dirección del adaptador: la hoja de empaque dice GOLD-MOUNT a V-MOUNT y la de
+inventario dice VM a GM, y existe un `1888` que es la dirección contraria.
+
+## 18. La información de cases solo existe para VTR
+
+**Qué pasa:** el VTR documenta **32 cases** con su contenido. DATA no tiene
+ninguno —su columna «qr code | case» es el código QR del propio equipo en las 18
+filas— y DIT tiene apenas 5 agrupaciones reales.
+
+**Por qué importa:** reconstruir los kits reales (qué va dentro de cada case) solo
+es posible para VTR. Para DIT y DATA habría que levantarlo desde cero en el
+almacén.
+
+## 19. Un packing slip no es lo que documentaron los técnicos
+
+**Qué pasa:** en la app un packing slip es un **documento de salida** —proyecto,
+departamento, responsable, fecha de devolución, control de retorno—. Lo que
+documentaron los muchachos es **qué vive dentro de cada case**, que en el modelo
+de la app es un **kit**.
+
+**Por qué importa:** emitir un packing slip **da salida al equipo**: pone custodia
+`checked_out`. No es un reporte, es una operación. Conviene que quede dicho,
+porque el nombre invita a leerlo como una lista.
+
+**Además:** el modelo tiene un estado `staging` para slips, y el servicio de
+lectura los filtra, pero **el servicio de creación no lo usa**: no hay forma de
+crear un slip en borrador. Si se quiere preparar un despacho sin despacharlo,
+hoy no se puede.
+
+---
+
 ## Estado tras la importación
+
+Actualizado al 2026-09-07, tras cargar los faltantes de la hoja de empaque y
+emitir los packing slips.
 
 | | |
 |---|---|
-| Equipos cargados | 317 |
-| Con código provisional `TMP-` | 91 |
-| En condición `Review` | 110 |
-| Completos, sin nada pendiente | 207 |
+| Equipos cargados | 334 |
+| Con código provisional `TMP-` | 90 |
+| En condición `Review` | 119 |
+| Completos, sin nada pendiente | 215 |
 | Códigos duplicados | 0 |
 | Seriales duplicados | 0 |
 | Equipos sin estado actual o sin código QR | 0 |
+| Cantidades que no cuadran | 0 |
+| Proyecto | PTRC · Porto Rico |
+| Packing slips | PS-0001 VTR (310) · PS-0002 DATA (12) · PS-0003 DIT (12) |
+| Custodia | 334 `checked_out` |

@@ -46,19 +46,13 @@ const main = async () => {
   };
 
   console.log("=== CONTEOS ===");
-  check("activos en el workspace", one("SELECT COUNT(*) n FROM assets WHERE workspace_id = ?", WORKSPACE_ID), manifest.assets.length);
-  check(
-    "codigos provisionales TMP-",
-    one("SELECT COUNT(*) n FROM assets WHERE workspace_id = ? AND internal_code LIKE 'TMP-%'", WORKSPACE_ID),
-    manifest.assets.filter((a) => a.isProvisionalCode).length,
+  const total = one("SELECT COUNT(*) n FROM assets WHERE workspace_id = ?", WORKSPACE_ID);
+  console.log(`  ---- activos en el workspace                        ${total} (manifiesto inicial: ${manifest.assets.length})`);
+  console.log(
+    `  ---- codigos provisionales TMP-                     ${one("SELECT COUNT(*) n FROM assets WHERE workspace_id = ? AND internal_code LIKE 'TMP-%'", WORKSPACE_ID)}`,
   );
-  check(
-    "condicion Review",
-    one(
-      `SELECT COUNT(*) n FROM asset_current_state WHERE workspace_id = ? AND condition_status = 'Review'`,
-      WORKSPACE_ID,
-    ),
-    manifest.assets.filter((a) => a.conditionStatus === "Review").length,
+  console.log(
+    `  ---- condicion Review                               ${one("SELECT COUNT(*) n FROM asset_current_state WHERE workspace_id = ? AND condition_status = 'Review'", WORKSPACE_ID)}`,
   );
 
   console.log("\n=== INTEGRIDAD ===");
@@ -129,16 +123,27 @@ const main = async () => {
     0,
   );
 
+  // El total debe repartirse entre disponible, asignado y despachado. Antes de
+  // emitir los packing slips todo estaba disponible; ahora todo esta despachado,
+  // y en ambos casos la suma tiene que cuadrar.
   check(
-    "cantidades totales que no cuadran con el manifiesto",
+    "cantidades que no cuadran (total != disponible+asignado+despachado)",
     one(
       `SELECT COUNT(*) n FROM asset_current_state s
        JOIN assets a ON a.id = s.asset_id
-       WHERE a.workspace_id = ? AND (s.total_quantity < 1 OR s.available_quantity != s.total_quantity)`,
+       WHERE a.workspace_id = ?
+         AND (s.total_quantity < 1
+           OR s.total_quantity != s.available_quantity + s.assigned_quantity + s.checked_out_quantity)`,
       WORKSPACE_ID,
     ),
     0,
   );
+  const custody = all<{ custody_status: string; n: number }>(
+    `SELECT s.custody_status, COUNT(*) n FROM asset_current_state s
+     JOIN assets a ON a.id = s.asset_id WHERE a.workspace_id = ? GROUP BY s.custody_status`,
+    WORKSPACE_ID,
+  );
+  console.log(`  ---- custodia   ${custody.map((row) => `${row.custody_status}=${row.n}`).join(" · ")}`);
 
   console.log("\n=== REPARTO POR CATEGORIA ===");
   for (const row of all<{ code: string; name: string; n: number }>(

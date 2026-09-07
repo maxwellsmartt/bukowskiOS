@@ -78,6 +78,10 @@ def question_for(asset, kind: str) -> str:
         origin = re.search(r'traia el campo ("[^"]*"|vacio)', notes)
         marca = origin.group(1) if origin else "sin código"
         return f"Asignar el código real. En la hoja venía {marca}."
+    if kind == "categoria":
+        return "La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado."
+    if kind == "nombre":
+        return "Las hojas discrepan en el nombre. Confirmar cual es el correcto."
     if kind == "cantidad":
         detail = re.search(r"varias hojas \(([^)]+)\)", notes)
         total = re.search(r"Se cargo el total (\d+)", notes)
@@ -92,6 +96,8 @@ ACTIONS = [
     ("serial", "Leer seriales", "Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede reclamar a un seguro ni distinguir de un equipo ajeno."),
     ("codigo", "Asignar o confirmar códigos", "Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mientras tengan TMP- no se les puede imprimir etiqueta."),
     ("cantidad", "Contar lotes", "Accesorios sin serial reportados con cantidades distintas en dos hojas."),
+    ("categoria", "Confirmar categorias", "Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una por inferencia y hay que confirmarla."),
+    ("nombre", "Confirmar nombres", "Equipos que las hojas nombran de dos maneras distintas."),
 ]
 
 

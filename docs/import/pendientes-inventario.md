@@ -3,7 +3,7 @@
 Generado desde el inventario cargado en el sistema. Complementa el
 [correo al equipo técnico](correo-equipo-tecnico.md).
 
-**110 equipos** tienen algo pendiente, de 317 cargados.
+**119 equipos** tienen algo pendiente, de 334 cargados.
 
 ## Cómo usar esta lista
 
@@ -23,9 +23,11 @@ En el sistema los mismos equipos se encuentran así:
 | Trabajo | Equipos |
 |---|---|
 | Leer seriales | 15 |
-| Asignar o confirmar códigos | 93 |
+| Asignar o confirmar códigos | 92 |
 | Contar lotes | 4 |
-| Seriales faltantes detectados en la auditoría (aún sin marcar) | 31 |
+| Confirmar categorias | 9 |
+| Confirmar nombres | 1 |
+| Seriales faltantes detectados en la auditoría (aún sin marcar) | 33 |
 
 ---
 
@@ -35,7 +37,7 @@ Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede 
 
 ### Accesorios (ACC) — 1
 
-- [ ] **2385** · LW- 400
+- [ ] **2385** · LW-400
       Serial actual: SUYZ390239H · Cantidad: 1
       Confirmar cuál serial es el correcto: SUYZ390239 y SUYZ390239H.
 
@@ -92,7 +94,7 @@ Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede 
 
 ---
 
-## Asignar o confirmar códigos (93)
+## Asignar o confirmar códigos (92)
 
 Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mientras tengan TMP- no se les puede imprimir etiqueta.
 
@@ -159,105 +161,102 @@ Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mient
       Serial actual: — · Cantidad: 1
       Asignar el código real. En la hoja venía vacio.
 
-### Baterías (BATT) — 33
+### Baterías (BATT) — 32
 
-- [ ] **TMP-VTR-056** · ADAPTADORES DE VM A GM
-      Serial actual: — · Cantidad: 2
-      ¿Este equipo tiene pegada la etiqueta 1891? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-090** · BATERIA RYOBI ONE + 18V LITHIUM 4AH P102
-      Serial actual: CS21181N420494 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-060** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-060** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030274 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-061** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-061** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030277 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-062** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-062** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030224 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-063** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-063** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030388 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-064** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-064** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030148 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-065** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-065** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030146 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-066** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-066** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030158 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-067** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-067** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030173 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-068** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-068** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030166 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-069** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-069** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030268 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-070** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-070** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030278 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-071** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-071** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030234 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-072** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-072** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030280 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-073** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-073** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030229 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-074** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-074** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030373 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-075** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-075** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030168 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-076** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-076** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030261 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-077** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-077** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030325 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-078** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-078** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030244 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-079** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-079** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030306 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-080** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-080** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030180 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-081** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-081** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030262 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-082** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-082** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030396 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-083** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-083** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030354 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-084** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-084** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030320 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-085** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-085** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030336 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-086** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-086** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030228 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-087** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-087** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030358 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-088** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-088** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030333 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-089** · BATERIAS GOLD MOUNT 150WH
+- [ ] **TMP-VTR-089** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030289 · Cantidad: 1
       Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-057** · BATERÍAS RYOBI P102
+- [ ] **TMP-VTR-090** · BATERÍA RYOBI ONE + 18V LITHIUM 4AH P102
+      Serial actual: CS21181N420494 · Cantidad: 1
+      ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
+- [ ] **TMP-VTR-057** · BATERÍA RYOBI P102
       Serial actual: — · Cantidad: 1
       ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
 
@@ -305,7 +304,7 @@ Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mient
 
 ### Monitores (MON) — 2
 
-- [ ] **TMP-VTR-045** · Lilliput 8x2" 1RU Rackmount Monitors
+- [ ] **TMP-VTR-045** · LILLIPUT 8X2" 1RU RACKMOUNT MONITORS
       Serial actual: — · Cantidad: 1
       Asignar el código real. En la hoja venía vacio.
 - [ ] **20058** · SMALLHD OLED 22"
@@ -446,7 +445,73 @@ Accesorios sin serial reportados con cantidades distintas en dos hojas.
 
 ---
 
-## Detectado en la auditoría, todavía sin marcar (31)
+## Confirmar categorias (9)
+
+Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una por inferencia y hay que confirmarla.
+
+### Accesorios (ACC) — 1
+
+- [ ] **1900** · REGLETA IKEA BLANCA
+      Serial actual: — · Cantidad: 2
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### Baterías (BATT) — 1
+
+- [ ] **1393** · UPS CYBER POWER 1500VA AVR
+      Serial actual: CD1MU2002774 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### Cables BNC (BNC) — 1
+
+- [ ] **1342** · BARRILITOS
+      Serial actual: — · Cantidad: 16
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### Grip (GRIP) — 1
+
+- [ ] **1876** · PIN INDIVIDUAL
+      Serial actual: — · Cantidad: 2
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### Receptores (RX) — 1
+
+- [ ] **20165** · TERADEK BOLT 6 1500 MODULE RX
+      Serial actual: 0229900822 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### Video (VIDEO) — 2
+
+- [ ] **20141** · FREAKSHOW 2X4 12G
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20151** · FREAKSHOW 2X4 12G
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+### VTR (VTR) — 2
+
+- [ ] **1408** · MODULO DIA 02
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **1407** · MODULO DIT 01
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+
+---
+
+## Confirmar nombres (1)
+
+Equipos que las hojas nombran de dos maneras distintas.
+
+### Baterías (BATT) — 1
+
+- [ ] **1891** · ADAPTADORES DE VM A GM
+      Serial actual: — · Cantidad: 2
+      Las hojas discrepan en el nombre. Confirmar cual es el correcto.
+
+---
+
+## Detectado en la auditoría, todavía sin marcar (33)
 
 Equipos de categorías que sí llevan serial de fábrica y entraron sin ninguno.
 No los marcó la importación porque la hoja simplemente venía vacía en ese campo,
@@ -473,15 +538,15 @@ no porque hubiera un dato malo. Para un inventario profesional igual hacen falta
 
 ### Monitores (MON) — 1
 
-- [ ] **TMP-VTR-045** · Lilliput 8x2" 1RU Rackmount Monitors — leer y cargar el serial
+- [ ] **TMP-VTR-045** · LILLIPUT 8X2" 1RU RACKMOUNT MONITORS — leer y cargar el serial
 
 ### Receptores (RX) — 3
 
-- [ ] **20037** · TERADEK BOLT 1K XT DELUXE Antenna Array — leer y cargar el serial
-- [ ] **20038** · TERADEK BOLT 1K XT DELUXE Antenna Array — leer y cargar el serial
+- [ ] **20037** · TERADEK BOLT 1K XT DELUXE ANTENNA ARRAY — leer y cargar el serial
+- [ ] **20038** · TERADEK BOLT 1K XT DELUXE ANTENNA ARRAY — leer y cargar el serial
 - [ ] **TMP-VTR-011** · TERADEK BOLT 4K LT MAX RX — leer y cargar el serial
 
-### Video (VIDEO) — 17
+### Video (VIDEO) — 19
 
 - [ ] **20371** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **20372** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
@@ -494,6 +559,8 @@ no porque hubiera un dato malo. Para un inventario profesional igual hacen falta
 - [ ] **TMP-VTR-041** · DECIMATOR QUAD — leer y cargar el serial
 - [ ] **TMP-VTR-052** · DECIMATOR QUAD — leer y cargar el serial
 - [ ] **TMP-VTR-035** · DELTACAST 3G — leer y cargar el serial
+- [ ] **20141** · FREAKSHOW 2X4 12G — leer y cargar el serial
+- [ ] **20151** · FREAKSHOW 2X4 12G — leer y cargar el serial
 - [ ] **20373** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **20374** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **TMP-VTR-032** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
