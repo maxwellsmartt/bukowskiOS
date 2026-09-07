@@ -92,6 +92,31 @@ def question_for(asset, kind: str) -> str:
     return "Revisar."
 
 
+# Equipment found in the sheets that is NOT in the system, because loading it
+# would risk a duplicate. The warehouse decides, not us.
+NOT_LOADED = [
+    {
+        "code": "20077",
+        "name": "TANGENT COLOR BALLS",
+        "document": "DIT",
+        "question": (
+            "¿Es el mismo aparato que el 20046 TANGENT RIPPLE ELEMENTS ya cargado? "
+            "La hoja del DIT dice serial 209900449 y el cargado tiene 20900449 — un dígito de diferencia. "
+            "Si son dos aparatos distintos, lo cargamos; si es uno solo, hay que corregir el serial."
+        ),
+    },
+    {
+        "code": "3302-1",
+        "name": "ECOFLOW BATTERY",
+        "document": "DIT",
+        "question": (
+            "¿Es una tercera EcoFlow o es la 20152 ya cargada? "
+            "El serial de la 20152 termina en 3302, que es de donde parece salir este código. "
+            "Si es una tercera, la cargamos con su serial."
+        ),
+    },
+]
+
 ACTIONS = [
     ("serial", "Leer seriales", "Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede reclamar a un seguro ni distinguir de un equipo ajeno."),
     ("codigo", "Asignar o confirmar códigos", "Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mientras tengan TMP- no se les puede imprimir etiqueta."),
@@ -191,6 +216,18 @@ def build():
                 w(f"- [ ] **{asset['internal_code']}** · {asset['name']} — leer y cargar el serial")
             w("")
 
+    w("---")
+    w("")
+    w(f"## Equipos NO cargados, a confirmar antes ({len(NOT_LOADED)})")
+    w("")
+    w("Aparecen en las hojas pero **no están en el sistema**: cargarlos podría duplicar un")
+    w("equipo que ya existe. Hace falta confirmarlo mirando el aparato físico.")
+    w("")
+    for item in NOT_LOADED:
+        w(f"- [ ] **{item['code']}** · {item['name']} · hoja {item['document']}")
+        w(f"      {item['question']}")
+    w("")
+
     (DOCS / "pendientes-inventario.md").write_text("\n".join(lines))
 
     # CSV twin, for printing or opening in Numbers.
@@ -205,6 +242,11 @@ def build():
                     txt(asset["serial_number"]) or "", asset["total_quantity"],
                     question_for(asset, kind), "",
                 ])
+        for item in NOT_LOADED:
+            writer.writerow([
+                "NO cargado - confirmar antes", item["document"], item["code"], item["name"],
+                "", "", item["question"], "",
+            ])
         for asset in sorted(extra_serial, key=lambda a: (a["category"], a["name"])):
             writer.writerow([
                 "Serial faltante (sin marcar)", asset["category"], asset["internal_code"], asset["name"],

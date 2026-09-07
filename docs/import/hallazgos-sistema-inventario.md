@@ -360,6 +360,53 @@ hoy no se puede.
 
 ---
 
+# Cuarta auditoría — la regla que dejó 37 equipos fuera (2026-09-07)
+
+## 20. «Sin categoría» no significaba «accesorio de case»
+
+**Qué pasó:** la primera importación descartó toda fila sin categoría, tratándola
+como una línea de accesorio dentro de un case. Esa regla se validó contra el
+patrón dominante del VTR —SUN HOOD ×24, POWER CABLE ×24, Small bag ×15— y se
+aplicó a los tres documentos sin volver a comprobarla.
+
+Pero en estas hojas una fila anidada bajo un case puede ser **un accesorio
+genérico o un equipo real que viaja en ese case**. Quedaron fuera 37 equipos, 26
+con serial de fábrica: 8 piezas de Teradek Bolt 6 XT MAX, 3 Teradek 1500, 2
+módulos Teradek 750, 4 Atomx SDI, 2 Flanders BoxIO, un Blackmagic VideoHub, un
+switch TP-Link, un ViewSonic, 4 cargadores Watson y 2 UPS Forza.
+
+**Por qué no lo detectó nada:** la importación validaba lo que entraba —códigos
+duplicados, seriales repetidos, categorías inexistentes— pero **nada comparaba el
+resultado contra el documento de origen**. Un equipo que nunca entró no viola
+ninguna restricción.
+
+**El discriminante correcto** no es la categoría sino si la fila trae **código o
+serial propio**. Un accesorio de case no tiene ninguno de los dos; si los tiene,
+es un equipo.
+
+**Qué haría distinto:** cualquier importación futura debería terminar con un
+recuento contra la fuente —cuántas filas tenía el documento, cuántas se
+importaron, cuántas se descartaron y por qué— en vez de solo verificar que lo
+cargado sea coherente consigo mismo.
+
+## 21. Dos candidatos quedaron fuera a propósito
+
+`TANGENT COLOR BALLS` (20077, serial 209900449) contra el cargado
+`TANGENT RIPPLE ELEMENTS` (20046, serial 20900449): un dígito de diferencia.
+`ECOFLOW BATTERY` (3302-1) contra la cargada `ECOFLOW CLASSIC` 20152, cuyo serial
+**termina en 3302** — que es casi seguro de donde sale ese código.
+
+Cargar cualquiera de los dos podía duplicar un equipo existente, así que van a la
+lista de pendientes para que el almacén los confirme con el aparato delante.
+
+## 22. Los 37 nuevos no están en ningún packing slip
+
+Los tres slips se emitieron cuando el inventario tenía 334 equipos. Los 37
+recuperados entraron después y quedaron en custodia `available`, fuera de los
+slips que dicen representar lo que carga cada módulo.
+
+---
+
 ## Estado tras la importación
 
 Actualizado al 2026-09-07, tras cargar los faltantes de la hoja de empaque y
@@ -367,14 +414,14 @@ emitir los packing slips.
 
 | | |
 |---|---|
-| Equipos cargados | 334 |
-| Con código provisional `TMP-` | 90 |
-| En condición `Review` | 119 |
-| Completos, sin nada pendiente | 215 |
+| Equipos cargados | 371 |
+| Con código provisional `TMP-` | 93 |
+| En condición `Review` | 135 |
+| Completos, sin nada pendiente | 236 |
 | Códigos duplicados | 0 |
 | Seriales duplicados | 0 |
 | Equipos sin estado actual o sin código QR | 0 |
 | Cantidades que no cuadran | 0 |
 | Proyecto | PTRC · Porto Rico |
 | Packing slips | PS-0001 VTR (310) · PS-0002 DATA (12) · PS-0003 DIT (12) |
-| Custodia | 334 `checked_out` |
+| Custodia | 334 `checked_out` · 37 `available` (fuera de los slips) |

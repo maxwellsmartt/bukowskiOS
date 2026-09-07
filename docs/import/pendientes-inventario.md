@@ -3,7 +3,7 @@
 Generado desde el inventario cargado en el sistema. Complementa el
 [correo al equipo técnico](correo-equipo-tecnico.md).
 
-**119 equipos** tienen algo pendiente, de 334 cargados.
+**135 equipos** tienen algo pendiente, de 371 cargados.
 
 ## Cómo usar esta lista
 
@@ -23,11 +23,11 @@ En el sistema los mismos equipos se encuentran así:
 | Trabajo | Equipos |
 |---|---|
 | Leer seriales | 15 |
-| Asignar o confirmar códigos | 92 |
+| Asignar o confirmar códigos | 95 |
 | Contar lotes | 4 |
-| Confirmar categorias | 9 |
+| Confirmar categorias | 22 |
 | Confirmar nombres | 1 |
-| Seriales faltantes detectados en la auditoría (aún sin marcar) | 33 |
+| Seriales faltantes detectados en la auditoría (aún sin marcar) | 34 |
 
 ---
 
@@ -94,7 +94,7 @@ Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede 
 
 ---
 
-## Asignar o confirmar códigos (92)
+## Asignar o confirmar códigos (95)
 
 Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mientras tengan TMP- no se les puede imprimir etiqueta.
 
@@ -161,7 +161,7 @@ Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mient
       Serial actual: — · Cantidad: 1
       Asignar el código real. En la hoja venía vacio.
 
-### Baterías (BATT) — 32
+### Baterías (BATT) — 35
 
 - [ ] **TMP-VTR-060** · BATERÍA GOLD MOUNT 150WH
       Serial actual: 2025030274 · Cantidad: 1
@@ -259,6 +259,15 @@ Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mient
 - [ ] **TMP-VTR-057** · BATERÍA RYOBI P102
       Serial actual: — · Cantidad: 1
       ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
+- [ ] **TMP-VTR-091** · CARGADOR WATSON PRO
+      Serial actual: 2024100844 · Cantidad: 1
+      Asignar el código real. En la hoja venía sin código.
+- [ ] **TMP-VTR-092** · UPS FORZA POWER TECH 1000VA/600W
+      Serial actual: 251242501357 · Cantidad: 1
+      Asignar el código real. En la hoja venía sin código.
+- [ ] **TMP-VTR-093** · UPS FORZA POWER TECH 1000VA/600W
+      Serial actual: 251242501349 · Cantidad: 1
+      Asignar el código real. En la hoja venía sin código.
 
 ### Cómputo (COM) — 1
 
@@ -445,14 +454,38 @@ Accesorios sin serial reportados con cantidades distintas en dos hojas.
 
 ---
 
-## Confirmar categorias (9)
+## Confirmar categorias (22)
 
 Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una por inferencia y hay que confirmarla.
 
-### Accesorios (ACC) — 1
+### Accesorios (ACC) — 9
 
+- [ ] **20069** · ANDYCINE LUNCHBOX M-SATA MASTER CADDY
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20074** · ANDYCINE LUNCHBOX M-SATA MASTER CADDY
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20059** · ATOMX SDI 01
+      Serial actual: K6A94SDI57H69 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20060** · ATOMX SDI 01
+      Serial actual: K6A94SDI58D43 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20061** · ATOMX SDI 01
+      Serial actual: K6A94SDI58D47 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20065** · ATOMX SDI 01
+      Serial actual: K6A94SDI58D36 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
 - [ ] **1900** · REGLETA IKEA BLANCA
       Serial actual: — · Cantidad: 2
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20089** · SAMSUNG 1TB SSD
+      Serial actual: — · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20090** · SAMSUNG 1TB SSD
+      Serial actual: — · Cantidad: 1
       La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
 
 ### Baterías (BATT) — 1
@@ -473,8 +506,23 @@ Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una 
       Serial actual: — · Cantidad: 2
       La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
 
-### Receptores (RX) — 1
+### Receptores (RX) — 6
 
+- [ ] **20055** · TERADEK 1500
+      Serial actual: 72ES220330459 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20178** · TERADEK 1500
+      Serial actual: 0223902327 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20181** · TERADEK 1500
+      Serial actual: 0223901606 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20176** · TERADEK 750 MODULE
+      Serial actual: 0213900201 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+- [ ] **20179** · TERADEK 750 MODULE
+      Serial actual: 0213901768 · Cantidad: 1
+      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
 - [ ] **20165** · TERADEK BOLT 6 1500 MODULE RX
       Serial actual: 0229900822 · Cantidad: 1
       La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
@@ -511,7 +559,7 @@ Equipos que las hojas nombran de dos maneras distintas.
 
 ---
 
-## Detectado en la auditoría, todavía sin marcar (33)
+## Detectado en la auditoría, todavía sin marcar (34)
 
 Equipos de categorías que sí llevan serial de fábrica y entraron sin ninguno.
 No los marcó la importación porque la hoja simplemente venía vacía en ese campo,
@@ -546,13 +594,14 @@ no porque hubiera un dato malo. Para un inventario profesional igual hacen falta
 - [ ] **20038** · TERADEK BOLT 1K XT DELUXE ANTENNA ARRAY — leer y cargar el serial
 - [ ] **TMP-VTR-011** · TERADEK BOLT 4K LT MAX RX — leer y cargar el serial
 
-### Video (VIDEO) — 19
+### Video (VIDEO) — 20
 
 - [ ] **20371** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **20372** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **TMP-VTR-053** · AJA GEN10 — leer y cargar el serial
 - [ ] **TMP-VTR-047** · AJA IOXT — leer y cargar el serial
 - [ ] **TMP-VTR-048** · AJA IOXT — leer y cargar el serial
+- [ ] **20024** · BLACKMAGIC VIDEO HUB 12X12 — leer y cargar el serial
 - [ ] **TMP-VTR-042** · BM MULTIVIEW — leer y cargar el serial
 - [ ] **TMP-VTR-050** · BM VIDEOHUB 20X20 — leer y cargar el serial
 - [ ] **TMP-VTR-040** · BM VIDEOHUB 40X40 — leer y cargar el serial
@@ -567,3 +616,15 @@ no porque hubiera un dato malo. Para un inventario profesional igual hacen falta
 - [ ] **TMP-VTR-033** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
 - [ ] **TMP-VTR-051** · QOD+ — leer y cargar el serial
 - [ ] **TMP-VTR-036** · THUNDERFACE DUO — leer y cargar el serial
+
+---
+
+## Equipos NO cargados, a confirmar antes (2)
+
+Aparecen en las hojas pero **no están en el sistema**: cargarlos podría duplicar un
+equipo que ya existe. Hace falta confirmarlo mirando el aparato físico.
+
+- [ ] **20077** · TANGENT COLOR BALLS · hoja DIT
+      ¿Es el mismo aparato que el 20046 TANGENT RIPPLE ELEMENTS ya cargado? La hoja del DIT dice serial 209900449 y el cargado tiene 20900449 — un dígito de diferencia. Si son dos aparatos distintos, lo cargamos; si es uno solo, hay que corregir el serial.
+- [ ] **3302-1** · ECOFLOW BATTERY · hoja DIT
+      ¿Es una tercera EcoFlow o es la 20152 ya cargada? El serial de la 20152 termina en 3302, que es de donde parece salir este código. Si es una tercera, la cargamos con su serial.
