@@ -224,6 +224,114 @@ describe("project mutation service", () => {
     cleanup();
   });
 
+  it("moves a crew assignment to another person, keeping its role and dates", () => {
+    const { cleanup, database } = createTestDatabase("bukowski-project-crew-edit-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createProjectMutationService(database);
+
+    mutations.createProjectUnit({
+      projectId: "project-studio",
+      code: "EDT",
+      name: "Edit Unit",
+      startDate: "2026-04-10",
+      endDate: "2026-04-12",
+    });
+
+    const unit = reads.getProjectDetail("project-studio").units.find((row) => row.code === "EDT");
+    database
+      .prepare("INSERT OR IGNORE INTO project_unit_departments (project_unit_id, department_id, created_at) VALUES (?, ?, ?)")
+      .run(unit!.id, "dept-camera", new Date().toISOString());
+
+    mutations.assignCrewToProjectUnit({
+      projectId: "project-studio",
+      unitId: unit!.id,
+      departmentId: "dept-camera",
+      crewMemberId: "crew-user-paola",
+      roleLabel: "Camera",
+      startDate: "2026-04-10",
+      endDate: "2026-04-12",
+      notes: "Keeps its notes",
+    });
+
+    const assignment = reads
+      .getProjectDetail("project-studio")
+      .units.find((row) => row.id === unit!.id)!
+      .unitDepartments.flatMap((department) => department.crewAssignments)[0];
+
+    mutations.updateProjectUnitCrewAssignment({
+      projectId: "project-studio",
+      unitId: unit!.id,
+      assignmentId: assignment.id,
+      departmentId: "dept-camera",
+      crewMemberId: "crew-user-luis",
+      roleLabel: "Camera",
+      startDate: "2026-04-10",
+      endDate: "2026-04-12",
+      notes: "Keeps its notes",
+    });
+
+    const moved = reads
+      .getProjectDetail("project-studio")
+      .units.find((row) => row.id === unit!.id)!
+      .unitDepartments.flatMap((department) => department.crewAssignments);
+
+    expect(moved).toHaveLength(1);
+    expect(moved[0].id).toBe(assignment.id);
+    expect(moved[0].crewMemberId).toBe("crew-user-luis");
+    expect(moved[0].roleLabel).toBe("Camera");
+    expect(moved[0].notes).toBe("Keeps its notes");
+
+    cleanup();
+  });
+
+  it("refuses to move an assignment onto someone the unit already has", () => {
+    const { cleanup, database } = createTestDatabase("bukowski-project-crew-edit-dup-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createProjectMutationService(database);
+
+    mutations.createProjectUnit({
+      projectId: "project-studio",
+      code: "DUP",
+      name: "Dup Unit",
+      startDate: "2026-04-10",
+      endDate: "2026-04-12",
+    });
+
+    const unit = reads.getProjectDetail("project-studio").units.find((row) => row.code === "DUP");
+    database
+      .prepare("INSERT OR IGNORE INTO project_unit_departments (project_unit_id, department_id, created_at) VALUES (?, ?, ?)")
+      .run(unit!.id, "dept-camera", new Date().toISOString());
+
+    for (const crewMemberId of ["crew-user-paola", "crew-user-luis"]) {
+      mutations.assignCrewToProjectUnit({
+        projectId: "project-studio",
+        unitId: unit!.id,
+        departmentId: "dept-camera",
+        crewMemberId,
+        startDate: "2026-04-10",
+        endDate: "2026-04-12",
+      });
+    }
+
+    const assignments = reads
+      .getProjectDetail("project-studio")
+      .units.find((row) => row.id === unit!.id)!
+      .unitDepartments.flatMap((department) => department.crewAssignments);
+    const paola = assignments.find((row) => row.crewMemberId === "crew-user-paola")!;
+
+    expect(() =>
+      mutations.updateProjectUnitCrewAssignment({
+        projectId: "project-studio",
+        unitId: unit!.id,
+        assignmentId: paola.id,
+        departmentId: "dept-camera",
+        crewMemberId: "crew-user-luis",
+      }),
+    ).toThrow(/already linked/i);
+
+    cleanup();
+  });
+
   it("adds unit departments idempotently before assigning crew", () => {
     const { cleanup, database } = createTestDatabase("bukowski-project-unit-department-test");
     const reads = createFoundationReadService(database);

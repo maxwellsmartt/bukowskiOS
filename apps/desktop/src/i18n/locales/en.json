@@ -4877,7 +4877,7 @@
       },
       "crewEdit": {
         "title": "Edit {{name}}",
-        "body": "{{unit}} · {{department}}. To assign a different person, remove this one and add them.",
+        "body": "{{unit}} · {{department}}. Moving it to someone else keeps the role, dates and notes.",
         "confirm": "Save changes"
       }
     }

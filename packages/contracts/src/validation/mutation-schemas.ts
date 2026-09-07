@@ -796,6 +796,7 @@ export const updateProjectUnitCrewAssignmentSchema = z
     unitId: nonEmptyString,
     assignmentId: nonEmptyString,
     departmentId: nonEmptyString,
+    crewMemberId: optionalTrimmedString,
     roleLabel: optionalTrimmedString,
     startDate: optionalTrimmedString,
     endDate: optionalTrimmedString,

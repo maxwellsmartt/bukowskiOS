@@ -152,7 +152,7 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
     department: ProjectDetailSnapshot["units"][number]["unitDepartments"][number];
     assignment: ProjectDetailSnapshot["units"][number]["unitDepartments"][number]["crewAssignments"][number];
   } | null>(null);
-  const [crewEditDraft, setCrewEditDraft] = useState({ roleLabel: "", startDate: "", endDate: "", notes: "" });
+  const [crewEditDraft, setCrewEditDraft] = useState({ crewMemberId: "", roleLabel: "", startDate: "", endDate: "", notes: "" });
   const [error, setError] = useState<string | null>(null);
   const [dateChangeConfirmOpen, setDateChangeConfirmOpen] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
@@ -430,6 +430,19 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
       return left.fullName.localeCompare(right.fullName);
     });
 
+  // People selectable when reassigning an existing assignment: everyone in the
+  // department, minus those the unit already holds — a unit cannot have the same
+  // person twice — but always including whoever is currently assigned, so the
+  // select can show its own value.
+  const crewEditOptions = crewEditTarget?.department.departmentId
+    ? getCrewOptionsForDepartment(crewEditTarget.department.departmentId).filter((crewMember) => {
+        if (crewMember.id === crewEditDraft.crewMemberId || crewMember.id === crewEditTarget.assignment.crewMemberId) {
+          return true;
+        }
+        return !crewEditTarget.unit.crewAssignments.some((assignment) => assignment.crewMemberId === crewMember.id);
+      })
+    : [];
+
   const addUnitWindow = () => {
     setUnitDraft((current) => ({ ...current, windows: [...current.windows, createUnitWindowDraft()] }));
   };
@@ -550,6 +563,7 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
   ) => {
     setCrewEditTarget({ unit, department, assignment });
     setCrewEditDraft({
+      crewMemberId: assignment.crewMemberId,
       roleLabel: assignment.roleLabel ?? "",
       startDate: assignment.startDate ?? "",
       endDate: assignment.endDate ?? "",
@@ -570,6 +584,7 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
         unitId: crewEditTarget.unit.id,
         assignmentId: crewEditTarget.assignment.id,
         departmentId: crewEditTarget.department.departmentId,
+        crewMemberId: normalizeOptional(crewEditDraft.crewMemberId),
         roleLabel: normalizeOptional(crewEditDraft.roleLabel),
         startDate: normalizeOptional(crewEditDraft.startDate),
         endDate: normalizeOptional(crewEditDraft.endDate),
@@ -1235,9 +1250,21 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
           <div className="project-unit-modal-body">
             {error ? <div className="action-feedback action-feedback-error">{error}</div> : null}
             <div className="action-form-grid">
-              {/* Full width so the two dates pair up on the row below, instead
-                  of the role stealing a column and leaving the end date alone. */}
-              <label className="action-field action-field-wide">
+              <label className="action-field">
+                <span className="action-field-label">{t("projects.units.fields.crew")}</span>
+                <SelectField
+                  onChange={(event) => setCrewEditDraft((current) => ({ ...current, crewMemberId: event.target.value }))}
+                  value={crewEditDraft.crewMemberId}
+                >
+                  {crewEditOptions.map((crewMember) => (
+                    <option key={crewMember.id} value={crewMember.id}>
+                      {crewMember.fullName}
+                    </option>
+                  ))}
+                </SelectField>
+              </label>
+
+              <label className="action-field">
                 <span className="action-field-label">{t("projects.units.fields.role")}</span>
                 <input
                   className="action-field-control"

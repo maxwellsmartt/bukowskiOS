@@ -112,15 +112,18 @@ export type UnassignCrewFromProjectUnitInput = {
 };
 
 /**
- * Edits an assignment in place. The crew member is not editable: they are the
- * identity of the assignment, and a unit cannot hold the same person twice.
- * Swapping people means removing this assignment and adding another.
+ * Edits an assignment in place, the person included. Moving the assignment to
+ * someone else keeps its role, dates and notes, which is what "this job is now
+ * hers" means; the only thing forbidden is landing on a person the unit already
+ * has, since a unit cannot hold the same person twice.
  */
 export type UpdateProjectUnitCrewAssignmentInput = {
   projectId: string;
   unitId: string;
   assignmentId: string;
   departmentId: string;
+  /** Omit to keep the current person. */
+  crewMemberId?: string;
   roleLabel?: string;
   startDate?: string;
   endDate?: string;

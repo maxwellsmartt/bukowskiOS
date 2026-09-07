@@ -2527,7 +2527,12 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
     ).run(
-      `unit-crew-${Date.now().toString(36)}`,
+      // The crew member is part of the id, not just the timestamp: assigning
+      // several people in a loop — which the batch dialog does — can land two
+      // inserts in the same millisecond, and a bare timestamp gave them the same
+      // id and failed on the UNIQUE constraint. A unit cannot hold the same
+      // person twice, so unit + person is unique by definition.
+      `unit-crew-${slugify(input.crewMemberId)}-${Date.now().toString(36)}`,
       workspaceId,
       input.unitId,
       input.departmentId,
@@ -2550,12 +2555,13 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
   },
 
   /**
-   * Edits an existing assignment: its department, role, dates and notes.
+   * Edits an existing assignment: the person, department, role, dates and notes.
    *
-   * The crew member is deliberately not editable — a unit cannot hold the same
-   * person twice, so the person is the assignment's identity. Before this
-   * existed the only way to correct a role or a date was to remove the
-   * assignment and add it again, which threw away its notes and its history.
+   * Moving it to someone else keeps the role, dates and notes attached, which is
+   * what handing a job over actually means. The one thing refused is landing on
+   * a person the unit already has — a unit cannot hold the same person twice.
+   * Before this existed, correcting anything meant deleting the assignment and
+   * recreating it, which threw away its notes and its history.
    */
   updateProjectUnitCrewAssignment(input: UpdateProjectUnitCrewAssignmentInput) {
     const project = ensureProjectExists(db, input.projectId);
@@ -2579,6 +2585,28 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
       throw new Error("Crew assignment not found.");
     }
 
+    const nextCrewMemberId = input.crewMemberId?.trim() || assignment.crew_member_id;
+    if (nextCrewMemberId !== assignment.crew_member_id) {
+      ensureCrewMemberExists(db, nextCrewMemberId, workspaceId);
+
+      const alreadyLinked = db
+        .prepare(
+          `
+            SELECT id
+            FROM project_unit_crew_assignments
+            WHERE project_unit_id = ?
+              AND crew_member_id = ?
+              AND id != ?
+            LIMIT 1
+          `,
+        )
+        .get(input.unitId, nextCrewMemberId, input.assignmentId) as { id: string } | undefined;
+
+      if (alreadyLinked) {
+        throw new Error("This crew member is already linked to the selected unit.");
+      }
+    }
+
     const startDate = normalizeDateOnly(input.startDate);
     const endDate = normalizeDateOnly(input.endDate);
     const now = new Date().toISOString();
@@ -2594,6 +2622,7 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
         UPDATE project_unit_crew_assignments
         SET
           department_id = ?,
+          crew_member_id = ?,
           role_label = ?,
           start_date = ?,
           end_date = ?,
@@ -2603,6 +2632,7 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
       `,
     ).run(
       input.departmentId,
+      nextCrewMemberId,
       input.roleLabel?.trim() || null,
       startDate,
       endDate,
@@ -2619,7 +2649,7 @@ export const createProjectMutationService = (db: DatabaseSync, options: ProjectM
       payload: {
         projectId: input.projectId,
         unitId: input.unitId,
-        crewMemberId: assignment.crew_member_id,
+        crewMemberId: nextCrewMemberId,
         operation: "update_crew_assignment",
       },
     });

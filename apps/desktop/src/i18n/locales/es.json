@@ -4881,7 +4881,7 @@
       },
       "crewEdit": {
         "title": "Editar a {{name}}",
-        "body": "{{unit}} · {{department}}. Para asignar a otra persona, quita esta y agrega la nueva.",
+        "body": "{{unit}} · {{department}}. Si la pasas a otra persona, conserva el rol, las fechas y las notas.",
         "confirm": "Guardar cambios"
       }
     }
