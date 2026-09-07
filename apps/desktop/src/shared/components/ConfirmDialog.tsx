@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -33,7 +34,11 @@ export const ConfirmDialog = ({
     return null;
   }
 
-  return (
+  // Portalled to the body, like ModalShell. A confirmation is very often opened
+  // from inside a modal — "save this unit and move its crew", "delete this
+  // asset" — and rendered inline it stayed inside the page, underneath the open
+  // modal, invisible. The button appeared to do nothing.
+  return createPortal(
     <div aria-modal="true" className="confirm-dialog-backdrop" role="dialog">
       <div className="confirm-dialog">
         <div className="confirm-dialog-header">
@@ -62,6 +67,7 @@ export const ConfirmDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

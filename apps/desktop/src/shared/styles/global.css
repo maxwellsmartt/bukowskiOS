@@ -20642,7 +20642,10 @@ select.field-input {
 .confirm-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* Above .modal-shell-backdrop (1200): a confirmation is usually asked about
+     something inside an open modal, so it has to sit on top of it. At 60 it was
+     painted underneath and the dialog was invisible. */
+  z-index: 1300;
   display: flex;
   align-items: center;
   justify-content: center;
