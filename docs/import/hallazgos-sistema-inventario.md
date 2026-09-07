@@ -399,11 +399,31 @@ cargado sea coherente consigo mismo.
 Cargar cualquiera de los dos podía duplicar un equipo existente, así que van a la
 lista de pendientes para que el almacén los confirme con el aparato delante.
 
-## 22. Los 37 nuevos no están en ningún packing slip
+## 22. Un packing slip no se puede corregir — RESUELTO REEMITIENDO
 
-Los tres slips se emitieron cuando el inventario tenía 334 equipos. Los 37
-recuperados entraron después y quedaron en custodia `available`, fuera de los
-slips que dicen representar lo que carga cada módulo.
+**Qué pasó:** los tres slips se emitieron con 334 equipos. Los 37 recuperados
+entraron después y quedaron fuera de los documentos que dicen representar lo que
+carga cada módulo.
+
+**El problema de fondo:** la superficie de packing tiene exactamente dos
+operaciones de escritura, `create` y `returnItems`. **No hay forma de agregar un
+equipo a un slip ya emitido.** Un error de composición solo se arregla cerrando
+el documento y emitiéndolo de nuevo.
+
+**Qué se hizo:** se devolvieron los tres slips —lo que los deja en `Closed`— y se
+reemitieron completos: PS-0004 (VTR, 339), PS-0005 (DATA, 12), PS-0006 (DIT, 20).
+Los originales PS-0001 a PS-0003 quedan en el historial como cerrados.
+
+**El detalle que había que cuidar:** `returnPackingSlipItems` calcula la
+condición de vuelta como `conditionIn || condition_out || condition_status`. Si
+se le pasa un `conditionIn`, **aplana la condición de todo el slip** — habría
+borrado las 135 marcas de `Review` de un plumazo. Se omitió a propósito, y se
+verificó antes que `condition_out` coincidiera con la condición actual en las 334
+filas. Tras reemitir: 236 `Good` y 135 `Review`, idéntico a antes.
+
+**Qué haría:** una operación para agregar ítems a un slip abierto. Cerrar y
+reemitir funciona cuando nadie tiene el documento en la mano, pero deja un ciclo
+de salida y devolución que nunca ocurrió; con el papel ya firmado, no es opción.
 
 ---
 
@@ -423,5 +443,5 @@ emitir los packing slips.
 | Equipos sin estado actual o sin código QR | 0 |
 | Cantidades que no cuadran | 0 |
 | Proyecto | PTRC · Porto Rico |
-| Packing slips | PS-0001 VTR (310) · PS-0002 DATA (12) · PS-0003 DIT (12) |
-| Custodia | 334 `checked_out` · 37 `available` (fuera de los slips) |
+| Packing slips | PS-0004 VTR (339) · PS-0005 DATA (12) · PS-0006 DIT (20) |
+| Custodia | 371 `checked_out` |
