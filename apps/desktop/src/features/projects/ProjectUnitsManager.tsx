@@ -1235,7 +1235,9 @@ export const ProjectUnitsManager = ({ crewMembers, departments, focusedUnitId = 
           <div className="project-unit-modal-body">
             {error ? <div className="action-feedback action-feedback-error">{error}</div> : null}
             <div className="action-form-grid">
-              <label className="action-field">
+              {/* Full width so the two dates pair up on the row below, instead
+                  of the role stealing a column and leaving the end date alone. */}
+              <label className="action-field action-field-wide">
                 <span className="action-field-label">{t("projects.units.fields.role")}</span>
                 <input
                   className="action-field-control"
