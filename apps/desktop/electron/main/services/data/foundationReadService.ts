@@ -1804,7 +1804,8 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             COALESCE(users.full_name, '—') AS responsible,
             packing_slip_items.source_kit_id,
             kits.name AS kit_name,
-            kits.code AS kit_code
+            kits.code AS kit_code,
+            kits.description AS kit_description
           FROM packing_slip_items
           JOIN assets ON assets.id = packing_slip_items.asset_id
           JOIN asset_current_state ON asset_current_state.asset_id = assets.id
@@ -1836,6 +1837,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
       source_kit_id: string | null;
       kit_name: string | null;
       kit_code: string | null;
+      kit_description: string | null;
     }>;
 
     const returnedCount = slip.returned_count ?? 0;
@@ -1868,6 +1870,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
         kitId: row.source_kit_id,
         kitName: row.kit_name ?? "",
         kitCode: row.kit_code ?? "",
+        kitDescription: row.kit_description ?? "",
       };
     });
     const insuredTotal = items.reduce((total, row) => {

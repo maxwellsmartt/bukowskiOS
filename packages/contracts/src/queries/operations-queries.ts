@@ -82,6 +82,8 @@ export type PackingSlipItemRow = {
   kitId: string | null;
   kitName: string;
   kitCode: string;
+  /** Lo que el case contiene además del equipo con código; se imprime en el slip. */
+  kitDescription: string;
 };
 
 export type PackingSlipDetailSnapshot = {

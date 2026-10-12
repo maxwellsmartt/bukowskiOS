@@ -36,6 +36,7 @@ type PackingSlipPdfPayload = {
     kitId: string | null;
     kitName: string;
     kitCode: string;
+    kitDescription?: string;
   }>;
 };
 
@@ -416,6 +417,7 @@ export const createDocumentGenerationService = () => ({
             kitId: string | null;
             kitName: string;
             kitCode: string;
+            kitDescription: string;
           }
         >
       >((map, item) => {
@@ -439,6 +441,7 @@ export const createDocumentGenerationService = () => ({
           kitId: item.kitId,
           kitName: item.kitName,
           kitCode: item.kitCode,
+          kitDescription: item.kitDescription ?? "",
         });
         return map;
       }, new Map()),
@@ -577,6 +580,26 @@ export const createDocumentGenerationService = () => ({
             );
             document.font("Helvetica");
             cursorY += kitHeadingHeight + 5;
+
+            // What else travels in the case. These are the consumables the
+            // sheets list inside each case — cables, thumbscrews, bags, sun
+            // hoods — which are not assets of their own, so without printing
+            // them here nobody could check the case came back complete.
+            const contents = (item.kitDescription ?? "").trim();
+            if (contents) {
+              const contentsWidth = cardWidth - tableInset * 2;
+              const contentsHeight = document.fontSize(7).heightOfString(contents, { width: contentsWidth });
+              if (cursorY + contentsHeight + 34 > document.page.height - document.page.margins.bottom - footerReserve) {
+                document.addPage();
+                cursorY = document.page.margins.top;
+                drawTableHeader();
+              }
+              document.fillColor(surfaceMuted).fontSize(7).text(contents, cardLeft + tableInset, cursorY, {
+                width: contentsWidth,
+              });
+              cursorY += contentsHeight + 6;
+              document.fontSize(8);
+            }
           }
         }
         const rowValues = [

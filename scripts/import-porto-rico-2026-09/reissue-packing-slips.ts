@@ -33,6 +33,8 @@ const INTAKE = `${process.env.HOME}/Dev/bukowskiOS/.intake/porto-rico-2026-08`;
 const WORKSPACE_ID = "6e52fcda-6dae-40af-9a80-0cf22035844c";
 const PROJECT_CODE = "PTRC";
 const DRY_RUN = process.env.REISSUE_APPLY !== "1";
+/** Identifies this reissue round; change it for every new one. */
+const REISSUE_ROUND = process.env.REISSUE_ROUND ?? "pr2610-cases";
 
 const MODULES = [
   {
@@ -90,6 +92,12 @@ const main = async () => {
   const moduleByCode = new Map<string, ModuleKey>();
   for (const asset of [...readManifest("import-manifest.json"), ...readManifest("missing-assets-manifest.json")]) {
     moduleByCode.set(asset.internalCode, asset.document as ModuleKey);
+  }
+  // The equipment recovered from inside the cases is all VTR.
+  for (const asset of (JSON.parse(readFileSync(`${INTAKE}/case-equipment-manifest.json`, "utf8")) as {
+    assets: Array<{ internalCode: string }>;
+  }).assets) {
+    moduleByCode.set(asset.internalCode, "VTR");
   }
   for (const [code, moduleKey] of Object.entries(EXTRA_ASSIGNMENTS)) {
     moduleByCode.set(code, moduleKey);
@@ -151,7 +159,30 @@ const main = async () => {
     app.exit(1);
     return;
   }
-  console.log("validacion previa: OK (todos los equipos tienen modulo)");
+  // A kit only groups on the slip when every one of its members is on that same
+  // slip; a case split across two departments would silently lose its grouping
+  // and, worse, be refused as kit-protected.
+  const splitKits: string[] = [];
+  for (const kit of db
+    .prepare(
+      `SELECT k.code, k.name, GROUP_CONCAT(a.internal_code) AS members
+       FROM kits k JOIN kit_assets ka ON ka.kit_id = k.id JOIN assets a ON a.id = ka.asset_id
+       WHERE k.workspace_id = ? GROUP BY k.id`,
+    )
+    .all(WORKSPACE_ID) as Array<{ code: string; name: string; members: string }>) {
+    const modules = new Set((kit.members ?? "").split(",").map((code) => moduleByCode.get(code.trim())));
+    if (modules.size > 1) splitKits.push(`${kit.code} (${[...modules].join(", ")})`);
+  }
+  if (splitKits.length) {
+    console.log(`\nBLOQUEADO — ${splitKits.length} case(s) repartidos entre departamentos:`);
+    for (const kit of splitKits) console.log(`   ${kit}`);
+    db.close();
+    app.exit(1);
+    return;
+  }
+  console.log(`validacion previa: OK (todos con modulo; ${
+    (db.prepare("SELECT COUNT(*) n FROM kits WHERE workspace_id = ?").get(WORKSPACE_ID) as { n: number }).n
+  } cases, ninguno partido entre departamentos)`);
 
   if (DRY_RUN) {
     console.log("\n(previsualizacion: no se escribio nada. REISSUE_APPLY=1 para aplicar)");
@@ -207,7 +238,10 @@ const main = async () => {
     if (!bucket.length) continue;
     try {
       const result = packing.createPackingSlip({
-        commandId: `pr2609-reissue-${module.key.toLowerCase()}`,
+        // Bumped per reissue round: createPackingSlip is idempotent by commandId,
+        // so reusing an earlier one returns the old receipt and silently creates
+        // nothing — which is exactly what happened on the cases round.
+        commandId: `${REISSUE_ROUND}-${module.key.toLowerCase()}`,
         workspaceId: WORKSPACE_ID,
         assetIds: bucket,
         projectId: project.id,
