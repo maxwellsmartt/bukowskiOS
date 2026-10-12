@@ -80,6 +80,8 @@ def question_for(asset, kind: str) -> str:
         return f"Asignar el código real. En la hoja venía {marca}."
     if kind == "categoria":
         return "La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado."
+    if kind == "modelo":
+        return "Identificar la máquina y cargar su modelo. Ninguna hoja lo trae."
     if kind == "nombre":
         return "Las hojas discrepan en el nombre. Confirmar cual es el correcto."
     if kind == "cantidad":
@@ -123,6 +125,7 @@ ACTIONS = [
     ("cantidad", "Contar lotes", "Accesorios sin serial reportados con cantidades distintas en dos hojas."),
     ("categoria", "Confirmar categorias", "Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una por inferencia y hay que confirmarla."),
     ("nombre", "Confirmar nombres", "Equipos que las hojas nombran de dos maneras distintas."),
+    ("modelo", "Identificar modelos", "Equipos cuyo modelo no aparece en ninguna hoja: el VTR puso el nombre del equipo en esa columna. Hay que mirar la máquina."),
 ]
 
 

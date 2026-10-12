@@ -3,7 +3,7 @@
 Generado desde el inventario cargado en el sistema. Complementa el
 [correo al equipo técnico](correo-equipo-tecnico.md).
 
-**135 equipos** tienen algo pendiente, de 371 cargados.
+**137 equipos** tienen algo pendiente, de 371 cargados.
 
 ## Cómo usar esta lista
 
@@ -27,6 +27,7 @@ En el sistema los mismos equipos se encuentran así:
 | Contar lotes | 4 |
 | Confirmar categorias | 22 |
 | Confirmar nombres | 1 |
+| Identificar modelos | 3 |
 | Seriales faltantes detectados en la auditoría (aún sin marcar) | 34 |
 
 ---
@@ -556,6 +557,24 @@ Equipos que las hojas nombran de dos maneras distintas.
 - [ ] **1891** · ADAPTADORES DE VM A GM
       Serial actual: — · Cantidad: 2
       Las hojas discrepan en el nombre. Confirmar cual es el correcto.
+
+---
+
+## Identificar modelos (3)
+
+Equipos cuyo modelo no aparece en ninguna hoja: el VTR puso el nombre del equipo en esa columna. Hay que mirar la máquina.
+
+### Cómputo (COM) — 3
+
+- [ ] **TMP-VTR-034** · LAPTOP DE DATA H
+      Serial actual: JYJR042VQP · Cantidad: 1
+      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
+- [ ] **1293** · LAPTOP DE QTAKE G
+      Serial actual: FL99N9H3JL · Cantidad: 1
+      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
+- [ ] **1301** · LAPTOP LENOVO
+      Serial actual: PF3P1HHB · Cantidad: 1
+      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
 
 ---
 
