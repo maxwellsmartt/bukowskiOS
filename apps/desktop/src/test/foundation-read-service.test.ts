@@ -403,4 +403,53 @@ describe("foundation read service", () => {
 
     cleanup();
   });
+
+  it("finds an asset by what it is still missing, and by its notes", () => {
+    // The capability this replaced: the pending mark used to live in a note and
+    // the asset search did not look at notes, so "which equipment still needs a
+    // serial" had no answer inside the app.
+    //
+    // It also guards the shape of getAssets. The first version of this loaded
+    // the pending fields AFTER the filter that reads them, which typechecked
+    // and passed every unit test and then threw "Cannot access
+    // 'pendingByAssetId' before initialization" the first time it ran for real.
+    const { cleanup, database } = createTestDatabase("bukowski-pending-search-test");
+    const reads = createFoundationReadService(database);
+
+    const target = (database.prepare("SELECT id, name FROM assets WHERE is_active = 1 LIMIT 1").get() as {
+      id: string;
+      name: string;
+    });
+    database
+      .prepare("UPDATE assets SET notes = ? WHERE id = ?")
+      .run("Llego sin caja. Revisar el empaque cuando vuelva.", target.id);
+    database
+      .prepare(
+        "INSERT INTO asset_pending_fields (asset_id, field, note, created_at) VALUES (?, 'serial', ?, ?)",
+      )
+      .run(target.id, "Leer el serial de fabrica y cargarlo.", new Date().toISOString());
+
+    const baseQuery = { sortBy: "name" as const, sortDirection: "asc" as const };
+
+    // Found by the pending field's own name.
+    const bySerial = reads.getAssets({ ...baseQuery, search: "serial" });
+    expect(bySerial.map((row) => row.id)).toContain(target.id);
+    expect(bySerial.find((row) => row.id === target.id)?.pendingFields).toEqual(["serial"]);
+
+    // Found by the prose of the note, which was invisible before.
+    const byNote = reads.getAssets({ ...baseQuery, search: "empaque" });
+    expect(byNote.map((row) => row.id)).toContain(target.id);
+
+    // An asset with nothing outstanding reports an empty list, not undefined.
+    const all = reads.getAssets({ ...baseQuery, search: "" });
+    const untouched = all.find((row) => row.id !== target.id);
+    expect(untouched?.pendingFields).toEqual([]);
+
+    // A resolved pending is history: it stops matching.
+    database.prepare("UPDATE asset_pending_fields SET resolved_at = ? WHERE asset_id = ?").run(new Date().toISOString(), target.id);
+    const afterResolved = reads.getAssets({ ...baseQuery, search: "serial" });
+    expect(afterResolved.find((row) => row.id === target.id)?.pendingFields ?? []).toEqual([]);
+
+    cleanup();
+  });
 });

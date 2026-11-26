@@ -333,7 +333,8 @@
       "folderPath": "Folder path",
       "accessories": "Accessories",
       "source": "Source",
-      "openIssues": "Open issues"
+      "openIssues": "Open issues",
+      "pending": "Pending"
     },
     "detail": {
       "title": "Asset detail",
@@ -1028,6 +1029,15 @@
       "poor": "Poor",
       "damaged": "Damaged",
       "needsRepair": "Needs repair"
+    },
+    "pendingFields": {
+      "codigo": "code",
+      "serial": "serial",
+      "categoria": "category",
+      "ubicacion": "location",
+      "modelo": "model",
+      "cantidad": "quantity",
+      "nombre": "name"
     }
   },
   "finance": {

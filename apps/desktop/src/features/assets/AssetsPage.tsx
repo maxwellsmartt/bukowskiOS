@@ -484,6 +484,9 @@ const buildAssetListRowFromCatalogOption = (asset: CatalogAssetOptionRow, kit?: 
   linkedKitNames: asset.linkedKitNames.length ? asset.linkedKitNames : kit ? [kit.name] : [],
   // The group this row was built from only counts as locking when it is a kit;
   // a case groups without taking away individual assignment.
+  // The catalog snapshot does not carry pending fields; a row built from it is
+  // only ever used for selection, where they are not shown.
+  pendingFields: [],
   lockedKitCount: Math.max(asset.lockedKitCount, kit && kit.kind !== "case" ? 1 : 0),
   lockedKitCodes: asset.lockedKitCodes.length ? asset.lockedKitCodes : kit && kit.kind !== "case" ? [kit.code] : [],
 });
@@ -3136,6 +3139,28 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
           const presented = presentAssetCondition(row.condition, t);
           return <StatusBadge tone={presented.tone}>{presented.label}</StatusBadge>;
         },
+      },
+      {
+        // What this asset is still missing, as its own column. It used to be
+        // folded into Condition, which meant 175 assets read as "go inspect
+        // this" when the only thing wrong was an empty field — and the ones
+        // that genuinely needed inspecting were indistinguishable.
+        key: "pendingFields",
+        label: t("assets.columns.pending"),
+        width: 150,
+        minWidth: 120,
+        render: (row: (typeof assets)[number]) =>
+          row.pendingFields.length ? (
+            <span className="asset-pending-chips">
+              {row.pendingFields.map((field) => (
+                <StatusBadge key={field} tone="warning">
+                  {t(`assets.pendingFields.${field}`, { defaultValue: field })}
+                </StatusBadge>
+              ))}
+            </span>
+          ) : (
+            "—"
+          ),
       },
       { key: "custody", label: t("assets.columns.custody"), width: 112, minWidth: 96, render: (row: (typeof assets)[number]) => cleanDisplay(row.custody) },
       { key: "location", label: t("assets.columns.location"), width: 190, minWidth: 150, render: (row: (typeof assets)[number]) => row.location },

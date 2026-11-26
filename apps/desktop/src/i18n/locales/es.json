@@ -333,7 +333,8 @@
       "folderPath": "Ruta de carpeta",
       "accessories": "Accesorios",
       "source": "Origen",
-      "openIssues": "Incidencias abiertas"
+      "openIssues": "Incidencias abiertas",
+      "pending": "Pendiente"
     },
     "detail": {
       "title": "Detalle del equipo",
@@ -1030,6 +1031,15 @@
       "poor": "Malo",
       "damaged": "Dañado",
       "needsRepair": "Necesita reparación"
+    },
+    "pendingFields": {
+      "codigo": "código",
+      "serial": "serial",
+      "categoria": "categoría",
+      "ubicacion": "ubicación",
+      "modelo": "modelo",
+      "cantidad": "cantidad",
+      "nombre": "nombre"
     }
   },
   "finance": {

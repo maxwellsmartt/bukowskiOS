@@ -43,6 +43,15 @@ export type AssetListRow = {
    */
   lockedKitCount: number;
   lockedKitCodes: string[];
+  /**
+   * Which fields this asset is still missing: codigo, serial, categoria,
+   * ubicacion, modelo, cantidad, nombre. Empty means nothing is outstanding.
+   *
+   * Separate from `condition`, which means "something looks physically wrong".
+   * Conflating the two is what left 175 assets in Review for missing data and
+   * no way to find the ones that actually needed inspecting.
+   */
+  pendingFields: string[];
 };
 
 export type AssetSortField =
@@ -186,6 +195,15 @@ export type AssetDetailRow = {
    */
   lockedKitCount: number;
   lockedKitCodes: string[];
+  /**
+   * Which fields this asset is still missing: codigo, serial, categoria,
+   * ubicacion, modelo, cantidad, nombre. Empty means nothing is outstanding.
+   *
+   * Separate from `condition`, which means "something looks physically wrong".
+   * Conflating the two is what left 175 assets in Review for missing data and
+   * no way to find the ones that actually needed inspecting.
+   */
+  pendingFields: string[];
 };
 
 export type AssetEditorSnapshot = {

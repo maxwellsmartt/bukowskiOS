@@ -29,6 +29,7 @@ import packingSlipKitIdSql from "../migrations/0028_packing_slip_kit_id.sql?raw"
 import kitAssetsCascadeSql from "../migrations/0029_kit_assets_cascade.sql?raw";
 import kitKindSql from "../migrations/0030_kit_kind.sql?raw";
 import packingSlipItemAddedAtSql from "../migrations/0031_packing_slip_item_added_at.sql?raw";
+import assetPendingFieldsSql from "../migrations/0032_asset_pending_fields.sql?raw";
 
 const foundationMigrations = [
   { version: "0001_foundation", sql: foundationCoreSql },
@@ -62,6 +63,7 @@ const foundationMigrations = [
   { version: "0029_kit_assets_cascade", sql: kitAssetsCascadeSql },
   { version: "0030_kit_kind", sql: kitKindSql },
   { version: "0031_packing_slip_item_added_at", sql: packingSlipItemAddedAtSql },
+  { version: "0032_asset_pending_fields", sql: assetPendingFieldsSql },
 ] as const;
 
 const foundationMigrationSql = foundationMigrations.map((migration) => migration.sql).join("\n\n");

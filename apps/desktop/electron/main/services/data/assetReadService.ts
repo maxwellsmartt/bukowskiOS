@@ -57,6 +57,39 @@ type AssetKitMembershipRow = {
 
 const maxInlinePreviewBytes = 5 * 1024 * 1024;
 
+/**
+ * The data each asset is still missing. Open rows only — a resolved one is
+ * history, not work.
+ *
+ * This is what makes a pending mark findable. Before the table existed it lived
+ * in a note, and the asset search does not look at notes, so "which ones still
+ * need a serial" had no answer inside the app.
+ */
+const loadOpenPendingFields = (db: DatabaseSync, assetIds: string[]) => {
+  if (!assetIds.length) {
+    return new Map<string, Array<{ field: string; note: string | null }>>();
+  }
+
+  const rows = db
+    .prepare(
+      `
+        SELECT asset_id, field, note
+        FROM asset_pending_fields
+        WHERE resolved_at IS NULL
+          AND asset_id IN (${assetIds.map(() => "?").join(", ")})
+        ORDER BY field
+      `,
+    )
+    .all(...assetIds) as Array<{ asset_id: string; field: string; note: string | null }>;
+
+  const byAssetId = new Map<string, Array<{ field: string; note: string | null }>>();
+  rows.forEach((row) => {
+    byAssetId.set(row.asset_id, [...(byAssetId.get(row.asset_id) ?? []), { field: row.field, note: row.note }]);
+  });
+
+  return byAssetId;
+};
+
 const loadActiveKitMemberships = (db: DatabaseSync, assetIds: string[]) => {
   if (!assetIds.length) {
     return new Map<string, AssetKitMembershipRow[]>();
@@ -303,6 +336,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
               COALESCE(legacy_rentman_items.qr_code_value, assets.qr_code_value, '—') AS qr_code_value,
               COALESCE(legacy_rentman_items.warehouse_slot, '—') AS warehouse_slot,
               COALESCE(legacy_rentman_items.folder_path, '—') AS folder_path,
+              COALESCE(assets.notes, '') AS notes,
               CASE legacy_rentman_items.has_accessories
                 WHEN 1 THEN 'Yes'
                 WHEN 0 THEN 'No'
@@ -360,6 +394,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
         qr_code_value: string;
         warehouse_slot: string;
         folder_path: string;
+        notes: string;
         has_accessories: string;
         source_label: string;
         purchase_price: number | null;
@@ -371,7 +406,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
         incidents_open: number;
       }>;
 
-      const scopedRows = rows
+      const mappedRows = rows
         .map((row) => ({
           id: row.id,
           name: row.name,
@@ -403,6 +438,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           qrCode: row.qr_code_value,
           warehouseSlot: row.warehouse_slot,
           folderPath: row.folder_path,
+          notes: row.notes,
           hasAccessories: row.has_accessories,
           source: row.source_label,
           purchasePrice: deps.formatCurrency(row.purchase_price),
@@ -413,20 +449,29 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           createdAt: row.created_at,
           updatedAt: row.updated_at,
         }))
-        .filter((row) =>
-          deps.matchesSearch(query.search, [
-            row.name,
-            row.code,
-            row.category,
-            row.location,
-            row.project,
-            row.projectUnit,
-            row.currentDepartment,
-            row.responsible,
-            row.serialNumber,
-            row.qrCode,
-          ]),
-        );
+;
+
+      // Loaded for every candidate row, because the search below reads them: a
+      // pending mark has to be findable, which is the whole reason it stopped
+      // living in a note.
+      const pendingByAssetId = loadOpenPendingFields(db, mappedRows.map((row) => row.id));
+
+      const scopedRows = mappedRows.filter((row) =>
+        deps.matchesSearch(query.search, [
+          row.name,
+          row.code,
+          row.category,
+          row.location,
+          row.project,
+          row.projectUnit,
+          row.currentDepartment,
+          row.responsible,
+          row.serialNumber,
+          row.qrCode,
+          row.notes,
+          ...(pendingByAssetId.get(row.id) ?? []).flatMap((pending) => [pending.field, pending.note]),
+        ]),
+      );
 
       const kitMembershipsByAssetId = loadActiveKitMemberships(
         db,
@@ -443,6 +488,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCount: memberships.length,
           linkedKitCodes: memberships.map((membership) => membership.kit_code),
           linkedKitNames: memberships.map((membership) => membership.kit_name),
+          pendingFields: (pendingByAssetId.get(row.id) ?? []).map((pending) => pending.field),
           lockedKitCount: memberships.filter((membership) => membership.kit_kind !== "case").length,
           lockedKitCodes: memberships
             .filter((membership) => membership.kit_kind !== "case")
@@ -697,6 +743,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCount: kitMemberships.length,
           linkedKitCodes: kitMemberships.map((membership) => membership.kit_code),
           linkedKitNames: kitMemberships.map((membership) => membership.kit_name),
+          pendingFields: (loadOpenPendingFields(db, [assetId]).get(assetId) ?? []).map((pending) => pending.field),
           lockedKitCount: kitMemberships.filter((membership) => membership.kit_kind !== "case").length,
           lockedKitCodes: kitMemberships
             .filter((membership) => membership.kit_kind !== "case")

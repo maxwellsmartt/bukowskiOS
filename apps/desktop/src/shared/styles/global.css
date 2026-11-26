@@ -28812,3 +28812,11 @@ input[type="number"] {
   margin-top: 1px;
   color: var(--accent-warning);
 }
+
+/* Several pending fields on one row: they wrap rather than widening the column. */
+.asset-pending-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
