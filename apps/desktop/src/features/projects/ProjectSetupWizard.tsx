@@ -922,9 +922,12 @@ export const ProjectSetupWizard = ({
     ].filter(Boolean),
   );
 
+  // Only a kit locks its members. Being in a case says where the asset is kept,
+  // not that it cannot go out on its own, so this must not look at the linked
+  // count — that one also counts cases.
   const isAssetLockedInKit = (assetId: string) => {
     const asset = catalog.assetOptions.find((row) => row.id === assetId);
-    return Boolean(asset?.linkedKitCount);
+    return Boolean(asset?.lockedKitCount);
   };
 
   const selectedAssetIdsForSubmit = useMemo(
@@ -945,12 +948,12 @@ export const ProjectSetupWizard = ({
           };
         }
 
-        if (asset.linkedKitCount) {
+        if (asset.lockedKitCount) {
           return {
             assetId,
             label: formatAssetOptionLabel(asset),
             reason: t("projectSetup.validation.assetInKit", {
-              kits: asset.linkedKitCodes.length
+              kits: asset.lockedKitCodes.length
                 ? asset.linkedKitCodes.join(", ")
                 : asset.linkedKitNames.length
                   ? asset.linkedKitNames.join(", ")
@@ -1690,7 +1693,7 @@ export const ProjectSetupWizard = ({
                         assetAvailableRows.map((asset) => (
                           <div
                             key={asset.id}
-                            className={`project-setup-resource-row${isAssetOccupiedForNewProject(asset) || asset.linkedKitCount ? " is-blocked" : ""}`}
+                            className={`project-setup-resource-row${isAssetOccupiedForNewProject(asset) || asset.lockedKitCount ? " is-blocked" : ""}`}
                           >
                             <span className="project-setup-resource-copy">
                               <strong>{asset.code} · {asset.name}</strong>
@@ -1704,13 +1707,13 @@ export const ProjectSetupWizard = ({
                                   })}
                                 </span>
                               ) : null}
-                              {!isAssetOccupiedForNewProject(asset) && asset.linkedKitCount ? (
-                                <span>{t("projectSetup.assets.partOfKit", { kits: asset.linkedKitCodes.join(", ") })}</span>
+                              {!isAssetOccupiedForNewProject(asset) && asset.lockedKitCount ? (
+                                <span>{t("projectSetup.assets.partOfKit", { kits: asset.lockedKitCodes.join(", ") })}</span>
                               ) : null}
                             </span>
                             <span className="project-setup-resource-meta">
                               {isAssetOccupiedForNewProject(asset) ? <StatusBadge tone="critical">{t("projectSetup.assets.badges.unavailable")}</StatusBadge> : null}
-                              {!isAssetOccupiedForNewProject(asset) && asset.linkedKitCount ? <StatusBadge tone="warning">{t("projectSetup.assets.badges.inKit")}</StatusBadge> : null}
+                              {!isAssetOccupiedForNewProject(asset) && asset.lockedKitCount ? <StatusBadge tone="warning">{t("projectSetup.assets.badges.inKit")}</StatusBadge> : null}
                               {!isAssetOccupiedForNewProject(asset) && sameSetupAssetAssignmentsById.has(asset.id) ? (
                                 <StatusBadge tone="warning">{t("projectSetup.assets.badges.assignedAnotherUnit")}</StatusBadge>
                               ) : !isAssetOccupiedForNewProject(asset) && assignedAssetIdsInOtherUnits.has(asset.id) ? (
@@ -1720,9 +1723,9 @@ export const ProjectSetupWizard = ({
                                 <span className="project-setup-resource-occupancy">
                                   {t("projectSetup.assets.resolveCurrentAssignment")}
                                 </span>
-                              ) : asset.linkedKitCount ? (
+                              ) : asset.lockedKitCount ? (
                                 <span className="project-setup-resource-occupancy">
-                                  {t("projectSetup.assets.removeFromKitFirst", { kits: asset.linkedKitCodes.join(", ") })}
+                                  {t("projectSetup.assets.removeFromKitFirst", { kits: asset.lockedKitCodes.join(", ") })}
                                 </span>
                               ) : sameSetupAssetAssignmentsById.has(asset.id) ? (
                                 <span className="project-setup-resource-occupancy">
@@ -1785,7 +1788,7 @@ export const ProjectSetupWizard = ({
                             <span className="project-setup-resource-copy">
                               <strong>{asset.code} · {asset.name}</strong>
                               <span>{asset.category} · {asset.status}</span>
-                              {asset.linkedKitCount ? <span>{t("projectSetup.assets.partOfKit", { kits: asset.linkedKitCodes.join(", ") })}</span> : null}
+                              {asset.lockedKitCount ? <span>{t("projectSetup.assets.partOfKit", { kits: asset.lockedKitCodes.join(", ") })}</span> : null}
                             </span>
                             <button
                               aria-label={t("projectSetup.assets.removeAssetAria", { asset: asset.name, unit: activeAssignmentUnitMeta.label })}

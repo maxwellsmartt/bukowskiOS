@@ -3606,7 +3606,8 @@
       "supportEmail": "Support email",
       "telegram": "Telegram",
       "type": "Type",
-      "unitsInPackage": "Units in package"
+      "unitsInPackage": "Units in package",
+      "groupKind": "Group type"
     },
     "status": {
       "active": "Active",
@@ -3703,7 +3704,13 @@
       "blockedMaintenance": "This kit is blocked because these members are in maintenance:",
       "memberSummary": "{{members}} members · {{units}} units",
       "missingStock": "Missing stock for {{items}}.",
-      "returnReady": "Return them to ready state before using the full kit."
+      "returnReady": "Return them to ready state before using the full kit.",
+      "kind": {
+        "kit": "Kit",
+        "case": "Case",
+        "kitHint": "Ships and returns as one unit. While the kit is active, no member can be assigned on its own.",
+        "caseHint": "The box they live in. Groups them for packing and return checks, but each one stays usable on its own."
+      }
     },
     "editor": {
       "accountNumber": "Account {{number}}",

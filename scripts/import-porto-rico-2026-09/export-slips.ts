@@ -89,6 +89,7 @@ const main = async () => {
         kitId: item.kitId,
         kitName: item.kitName,
         kitCode: item.kitCode,
+        kitKind: item.kitKind,
         kitDescription: item.kitDescription,
       })),
     } as Parameters<typeof documents.createPackingSlipPdf>[0]);

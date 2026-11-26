@@ -51,6 +51,8 @@ type AssetKitMembershipRow = {
   kit_id: string;
   kit_code: string;
   kit_name: string;
+  /** "kit" locks the member from individual assignment; "case" does not. */
+  kit_kind: string;
 };
 
 const maxInlinePreviewBytes = 5 * 1024 * 1024;
@@ -68,7 +70,8 @@ const loadActiveKitMemberships = (db: DatabaseSync, assetIds: string[]) => {
           kit_assets.asset_id,
           kits.id AS kit_id,
           kits.code AS kit_code,
-          kits.name AS kit_name
+          kits.name AS kit_name,
+          kits.kind AS kit_kind
         FROM kit_assets
         JOIN kits ON kits.id = kit_assets.kit_id
         WHERE kits.is_active = 1
@@ -440,6 +443,10 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCount: memberships.length,
           linkedKitCodes: memberships.map((membership) => membership.kit_code),
           linkedKitNames: memberships.map((membership) => membership.kit_name),
+          lockedKitCount: memberships.filter((membership) => membership.kit_kind !== "case").length,
+          lockedKitCodes: memberships
+            .filter((membership) => membership.kit_kind !== "case")
+            .map((membership) => membership.kit_code),
         };
       });
     },
@@ -690,6 +697,10 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCount: kitMemberships.length,
           linkedKitCodes: kitMemberships.map((membership) => membership.kit_code),
           linkedKitNames: kitMemberships.map((membership) => membership.kit_name),
+          lockedKitCount: kitMemberships.filter((membership) => membership.kit_kind !== "case").length,
+          lockedKitCodes: kitMemberships
+            .filter((membership) => membership.kit_kind !== "case")
+            .map((membership) => membership.kit_code),
         },
         legacy: {
           source: asset.source_label,
@@ -958,6 +969,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
               kits.id AS kit_id,
               kits.code AS kit_code,
               kits.name AS kit_name,
+              kits.kind AS kit_kind,
               COALESCE(kits.description, '') AS kit_description,
               assets.id AS asset_id,
               assets.name AS asset_name,
@@ -976,6 +988,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
         kit_id: string;
         kit_code: string;
         kit_name: string;
+        kit_kind: string;
         kit_description: string;
         asset_id: string | null;
         asset_name: string | null;

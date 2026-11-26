@@ -5,8 +5,16 @@ type AvailabilityAsset = {
   quantity: number;
   assignedQuantity?: number;
   checkedOutQuantity?: number;
+  /** Every group the asset belongs to, kits and cases alike — for display. */
   linkedKitCount?: number;
   linkedKitCodes?: string[];
+  /**
+   * Only the groups that block individual assignment, i.e. kits. Being in a
+   * case says where the asset is kept, not that it is unavailable: taking one
+   * monitor out of a box to use it alone is ordinary warehouse work.
+   */
+  lockedKitCount?: number;
+  lockedKitCodes?: string[];
   projectId?: string | null;
   project?: string;
 };
@@ -28,16 +36,20 @@ export type AssetAvailability = {
 const hasMeaningfulProject = (project?: string | null) => Boolean(project && project !== "—");
 
 export const resolveAssetAvailability = (asset: AvailabilityAsset): AssetAvailability => {
-  const linkedKitCodes = asset.linkedKitCodes?.filter(Boolean) ?? [];
+  // Fall back to the linked counts when the caller predates the kit/case split,
+  // so an older payload keeps the stricter reading instead of silently
+  // unlocking every grouped asset.
+  const lockedKitCodes = (asset.lockedKitCodes ?? asset.linkedKitCodes)?.filter(Boolean) ?? [];
+  const lockedKitCount = asset.lockedKitCount ?? asset.linkedKitCount ?? 0;
 
-  if ((asset.linkedKitCount ?? 0) > 0) {
+  if (lockedKitCount > 0) {
     return {
       key: "inKit",
       isAvailable: false,
       label: "In kit",
-      reason: linkedKitCodes.length ? `In kit ${linkedKitCodes.join(", ")}.` : "Part of an active kit.",
+      reason: lockedKitCodes.length ? `In kit ${lockedKitCodes.join(", ")}.` : "Part of an active kit.",
       nextAction: "Remove from kit to use separately.",
-      values: { kitCodes: linkedKitCodes.join(", ") },
+      values: { kitCodes: lockedKitCodes.join(", ") },
       tone: "warning",
     };
   }

@@ -31,6 +31,8 @@ export type AssetAssignSelectionRow = {
   status: string;
   project?: string;
   linkedKitCount?: number;
+  lockedKitCount?: number;
+  lockedKitCodes?: string[];
   linkedKitCodes?: string[];
   serialNumber?: string;
 };
@@ -65,7 +67,9 @@ const resolveAssignableAssetQuantity = (asset: AssetAssignSelectionRow) => {
     return asset.quantity;
   }
 
-  if ((asset.linkedKitCount ?? 0) > 0 && asset.checkedOutQuantity <= 0 && (asset.totalQuantity ?? 0) > 0) {
+  // A kit member shows its kit-held quantity as assignable once the kit is
+  // released; a case member is never held, so only kits take this branch.
+  if ((asset.lockedKitCount ?? 0) > 0 && asset.checkedOutQuantity <= 0 && (asset.totalQuantity ?? 0) > 0) {
     return asset.assignedQuantity > 0 ? asset.assignedQuantity : (asset.totalQuantity ?? 0);
   }
 
@@ -240,7 +244,7 @@ export const AssetAssignMovePanel = ({
   );
   const totalAssignQuantity = selectedAssetDetails.reduce((sum, asset) => sum + asset.requestedQuantity, 0);
   const hasVariableQuantityAssets = !lockedAssetSelections?.length && selectedAssetDetails.some((asset) => asset.sourceQuantity > 1);
-  const unavailableAssignAssets = selectedAssetDetails.filter((asset) => !asset.linkedKitCount && !resolveAssetAvailability(asset).isAvailable);
+  const unavailableAssignAssets = selectedAssetDetails.filter((asset) => !asset.lockedKitCount && !resolveAssetAvailability(asset).isAvailable);
 
   const handleQuantityChange = (assetId: string, availableQuantity: number, rawValue: string) => {
     const parsedValue = Number.parseInt(rawValue, 10);

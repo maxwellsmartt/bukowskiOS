@@ -82,6 +82,11 @@ export type PackingSlipItemRow = {
   kitId: string | null;
   kitName: string;
   kitCode: string;
+  /**
+   * "case" or "kit". The printed slip names the group by what it is, because on
+   * paper the technician has to know whether taking one item out is allowed.
+   */
+  kitKind: string;
   /** Lo que el case contiene además del equipo con código; se imprime en el slip. */
   kitDescription: string;
 };
@@ -361,6 +366,13 @@ export type CatalogAssetOptionRow = {
   linkedKitCount: number;
   linkedKitCodes: string[];
   linkedKitNames: string[];
+  /**
+   * Groups that actually block individual assignment — kits only. A case groups
+   * its members for packing and return but leaves each one assignable, so
+   * `linkedKit*` counts every group while these count only the locking ones.
+   */
+  lockedKitCount: number;
+  lockedKitCodes: string[];
 };
 
 export type CatalogKitAssetSelectionRow = {
@@ -368,10 +380,18 @@ export type CatalogKitAssetSelectionRow = {
   quantity: number;
 };
 
+export type CatalogKitKind = "kit" | "case";
+
 export type CatalogKitRow = {
   id: string;
   code: string;
   name: string;
+  /**
+   * What the grouping means. A "kit" ships and returns as one working unit, so
+   * its members cannot be assigned individually. A "case" is a box: it groups
+   * for packing and return, and members stay assignable on their own.
+   */
+  kind: CatalogKitKind;
   description: string;
   notes: string;
   isActive: boolean;

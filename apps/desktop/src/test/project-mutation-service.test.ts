@@ -802,6 +802,96 @@ describe("project mutation service", () => {
     cleanup();
   });
 
+  it("lets a case member be assigned individually, unlike a kit member", () => {
+    // A case is a box. Taking one monitor out of a box to use it alone is
+    // ordinary warehouse work, so a case must NOT lock its members — otherwise
+    // the app tells the technician to dismantle the case, which loses the
+    // grouping that lets the case be checked complete on return. Loading the 57
+    // Porto Rico cases as kits put 183 assets behind that refusal.
+    const { cleanup, database } = createTestDatabase("bukowski-project-blueprint-case-unlocked-test");
+    const catalogMutations = createCatalogMutationService(database);
+    const mutations = createProjectMutationService(database);
+
+    catalogMutations.createEntity({
+      workspaceId: "workspace-metadata",
+      entityType: "kit",
+      kind: "case",
+      code: "CASE-1007",
+      name: "CASE 1007 · SmallHD Cine 24",
+      assetSelections: [{ assetId: "asset-aputure-600d", quantity: 1 }],
+    });
+
+    const result = mutations.createProjectBlueprint({
+      workspaceId: LOCAL_FALLBACK_WORKSPACE_ID,
+      generalInfo: {
+        name: "Case Member Setup",
+        status: "Prep",
+        startDate: "2026-05-12",
+        endDate: "2026-05-20",
+        colorKey: "moss",
+        departmentIds: ["dept-video"],
+      },
+      mainUnit: {
+        name: "Main Unit",
+        windows: [{ startDate: "2026-05-12", endDate: "2026-05-20", sortOrder: 0 }],
+        departmentIds: ["dept-video"],
+        unitDepartments: [buildBucket("dept-video", { assetIds: ["asset-aputure-600d"] })],
+      },
+      additionalUnits: [],
+    });
+
+    expect(result.projectId).toBeTruthy();
+
+    // The asset still belongs to the case: it was assigned, not removed.
+    const membership = database
+      .prepare(
+        `SELECT kits.code AS code, kits.kind AS kind
+           FROM kit_assets JOIN kits ON kits.id = kit_assets.kit_id
+          WHERE kit_assets.asset_id = ?`,
+      )
+      .get("asset-aputure-600d") as { code: string; kind: string } | undefined;
+    expect(membership).toEqual({ code: "CASE-1007", kind: "case" });
+
+    cleanup();
+  });
+
+  it("keeps a renamed case a case, so its members do not get re-locked", () => {
+    // An edit that omits `kind` must leave it alone. If a rename silently reset
+    // it to "kit", every member of that case would quietly become unassignable.
+    const { cleanup, database } = createTestDatabase("bukowski-case-rename-keeps-kind-test");
+    const catalogMutations = createCatalogMutationService(database);
+
+    catalogMutations.createEntity({
+      workspaceId: "workspace-metadata",
+      entityType: "kit",
+      kind: "case",
+      code: "CASE-2001",
+      name: "CASE 2001",
+      assetSelections: [{ assetId: "asset-aputure-600d", quantity: 1 }],
+    });
+
+    const kitId = (
+      database.prepare("SELECT id FROM kits WHERE code = ?").get("CASE-2001") as { id: string }
+    ).id;
+
+    catalogMutations.updateEntity({
+      workspaceId: "workspace-metadata",
+      entityType: "kit",
+      id: kitId,
+      code: "CASE-2001",
+      name: "CASE 2001 · renombrado",
+      assetSelections: [{ assetId: "asset-aputure-600d", quantity: 1 }],
+    });
+
+    const row = database.prepare("SELECT kind, name FROM kits WHERE id = ?").get(kitId) as
+      | { kind: string; name: string }
+      | undefined;
+    expect(row?.name).toBe("CASE 2001 · renombrado");
+    expect(row?.kind).toBe("case");
+
+    cleanup();
+  });
+
   it("persists multiple windows for an additional unit and exposes them in the timeline", () => {
     const { cleanup, database } = createTestDatabase("bukowski-project-blueprint-multi-window-test");
     const reads = createFoundationReadService(database);

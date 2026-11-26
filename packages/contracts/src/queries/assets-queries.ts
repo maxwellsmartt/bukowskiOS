@@ -36,6 +36,13 @@ export type AssetListRow = {
   linkedKitCount: number;
   linkedKitCodes: string[];
   linkedKitNames: string[];
+  /**
+   * Groups that actually block individual assignment — kits only. A case groups
+   * its members for packing and return but leaves each one assignable, so
+   * `linkedKit*` counts every group while these count only the locking ones.
+   */
+  lockedKitCount: number;
+  lockedKitCodes: string[];
 };
 
 export type AssetSortField =
@@ -172,6 +179,13 @@ export type AssetDetailRow = {
   linkedKitCount: number;
   linkedKitCodes: string[];
   linkedKitNames: string[];
+  /**
+   * Groups that actually block individual assignment — kits only. A case groups
+   * its members for packing and return but leaves each one assignable, so
+   * `linkedKit*` counts every group while these count only the locking ones.
+   */
+  lockedKitCount: number;
+  lockedKitCodes: string[];
 };
 
 export type AssetEditorSnapshot = {

@@ -698,14 +698,15 @@ export const createCatalogMutationService = (db: DatabaseSync) => {
 
             db.prepare(
               `
-                INSERT INTO kits (id, workspace_id, code, name, description, notes, is_active, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                INSERT INTO kits (id, workspace_id, code, name, kind, description, notes, is_active, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
               `,
             ).run(
               kitId,
               workspaceId,
               code,
               ensureValue(input.name, "Kit name"),
+              input.kind ?? "kit",
               optionalValue(input.description),
               optionalValue(input.notes),
               now,
@@ -929,15 +930,19 @@ export const createCatalogMutationService = (db: DatabaseSync) => {
             const assetIds = assetSelections.map((selection) => selection.assetId);
             assertUniqueCode(db, "kits", workspaceId, code, input.id);
             assertAssetIdsExist(db, workspaceId, assetIds);
+            // `kind` is left alone when the caller omits it: an edit that only
+            // renames a case must not silently turn it back into a kit and
+            // re-lock its members.
             const result = db.prepare(
               `
                 UPDATE kits
-                SET code = ?, name = ?, description = ?, notes = ?, updated_at = ?
+                SET code = ?, name = ?, kind = COALESCE(?, kind), description = ?, notes = ?, updated_at = ?
                 WHERE id = ? AND workspace_id = ?
               `,
             ).run(
               code,
               ensureValue(input.name, "Kit name"),
+              input.kind ?? null,
               optionalValue(input.description),
               optionalValue(input.notes),
               now,

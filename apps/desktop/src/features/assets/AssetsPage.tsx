@@ -492,6 +492,10 @@ const buildAssetListRowFromCatalogOption = (asset: CatalogAssetOptionRow, kit?: 
   linkedKitCount: Math.max(asset.linkedKitCount, kit ? 1 : 0),
   linkedKitCodes: asset.linkedKitCodes.length ? asset.linkedKitCodes : kit ? [kit.code] : [],
   linkedKitNames: asset.linkedKitNames.length ? asset.linkedKitNames : kit ? [kit.name] : [],
+  // The group this row was built from only counts as locking when it is a kit;
+  // a case groups without taking away individual assignment.
+  lockedKitCount: Math.max(asset.lockedKitCount, kit && kit.kind !== "case" ? 1 : 0),
+  lockedKitCodes: asset.lockedKitCodes.length ? asset.lockedKitCodes : kit && kit.kind !== "case" ? [kit.code] : [],
 });
 
 const clampOperationQuantity = (

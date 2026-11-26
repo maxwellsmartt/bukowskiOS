@@ -693,6 +693,7 @@ app.whenReady().then(async () => {
           kitId: item.kitId,
           kitName: item.kitName,
           kitCode: item.kitCode,
+          kitKind: item.kitKind,
           kitDescription: item.kitDescription,
         })),
       });

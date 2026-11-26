@@ -285,6 +285,17 @@ const ensureDepartmentIdsExist = (db: DatabaseSync, departmentIds: string[], lab
   departmentIds.forEach((departmentId) => ensureDepartmentExists(db, departmentId, label));
 };
 
+/**
+ * A kit member may not be assigned on its own: a kit is a working unit that
+ * ships and returns as one, and letting a single member leave is how a module
+ * reaches set incomplete.
+ *
+ * A case member may. A case is a box, and taking one monitor out of a box to
+ * use it alone is ordinary warehouse work — so `kind` decides. Applying the kit
+ * rule to a case used to tell the technician to "remove it from the kit", i.e.
+ * to dismantle the case, which loses the grouping that lets the case be checked
+ * complete on return.
+ */
 const ensureAssetsAreNotLockedInActiveKits = (db: DatabaseSync, assetIds: string[], label: string) => {
   if (!assetIds.length) {
     return;
@@ -301,6 +312,7 @@ const ensureAssetsAreNotLockedInActiveKits = (db: DatabaseSync, assetIds: string
         JOIN kits ON kits.id = kit_assets.kit_id
         JOIN assets ON assets.id = kit_assets.asset_id
         WHERE kits.is_active = 1
+          AND kits.kind = 'kit'
           AND kit_assets.asset_id IN (${assetIds.map(() => "?").join(", ")})
         ORDER BY kits.name, kits.code
         LIMIT 1

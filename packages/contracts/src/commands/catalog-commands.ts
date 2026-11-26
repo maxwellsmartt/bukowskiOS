@@ -102,6 +102,15 @@ export type CreateCatalogKitInput = {
   entityType: "kit";
   code: string;
   name: string;
+  /**
+   * Whether the group locks its members. A "kit" ships and returns as one unit,
+   * so a member cannot be assigned individually; a "case" is a box and leaves
+   * its members assignable. Omitted means "kit" — the stricter reading.
+   *
+   * On an update, omitting it keeps the stored value: renaming a case must not
+   * turn it back into a kit and re-lock its contents.
+   */
+  kind?: "kit" | "case";
   description?: string;
   notes?: string;
   assetIds?: string[];

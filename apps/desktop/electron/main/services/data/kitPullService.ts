@@ -10,6 +10,8 @@ export type RemoteKitRow = {
   workspace_id: string;
   code?: string | null;
   name?: string | null;
+  /** Absent on rows written by a client that predates the kit/case split. */
+  kind?: string | null;
   description?: string | null;
   notes?: string | null;
   is_active?: boolean | number | null;
@@ -75,11 +77,12 @@ const upsertKitRow = (db: DatabaseSync, row: RemoteKitRow) => {
   db
     .prepare(
       `
-        INSERT INTO kits (id, workspace_id, code, name, description, notes, is_active, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM kits WHERE id = ?), ?), ?)
+        INSERT INTO kits (id, workspace_id, code, name, kind, description, notes, is_active, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT created_at FROM kits WHERE id = ?), ?), ?)
         ON CONFLICT(id) DO UPDATE SET
           code = excluded.code,
           name = excluded.name,
+          kind = excluded.kind,
           description = excluded.description,
           notes = excluded.notes,
           is_active = excluded.is_active,
@@ -91,6 +94,11 @@ const upsertKitRow = (db: DatabaseSync, row: RemoteKitRow) => {
       row.workspace_id,
       row.code ?? "",
       row.name ?? "",
+      // A row from a client that predates `kind` arrives without it. Reading it
+      // as a kit keeps the member lock on, which is the safe direction: a kit
+      // only ever over-protects, while mistaking a kit for a case would let a
+      // module leave for set incomplete.
+      row.kind === "case" ? "case" : "kit",
       row.description ?? null,
       row.notes ?? null,
       activeFlag(row),

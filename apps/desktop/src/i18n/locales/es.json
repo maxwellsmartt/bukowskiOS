@@ -3610,7 +3610,8 @@
       "supportEmail": "Correo de soporte",
       "telegram": "Telegram",
       "type": "Tipo",
-      "unitsInPackage": "Unidades en paquete"
+      "unitsInPackage": "Unidades en paquete",
+      "groupKind": "Tipo de grupo"
     },
     "status": {
       "active": "Activo",
@@ -3707,7 +3708,13 @@
       "blockedMaintenance": "Este kit está bloqueado porque estos miembros están en mantenimiento:",
       "memberSummary": "{{members}} miembros · {{units}} unidades",
       "missingStock": "Falta stock para {{items}}.",
-      "returnReady": "Devuélvelos a estado listo antes de usar el kit completo."
+      "returnReady": "Devuélvelos a estado listo antes de usar el kit completo.",
+      "kind": {
+        "kit": "Kit",
+        "case": "Case",
+        "kitHint": "Sale y vuelve como una unidad. Mientras el kit esté activo, ningún equipo se puede asignar por separado.",
+        "caseHint": "Es la caja donde viven. Agrupa para empacar y para chequear al devolver, pero cada equipo se puede usar por separado."
+      }
     },
     "editor": {
       "accountNumber": "Cuenta {{number}}",

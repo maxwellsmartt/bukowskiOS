@@ -205,11 +205,13 @@ export const PackingSlipBuilderPanel = ({
   const totalIssueQuantity = selectedAssetDetails.reduce((sum, asset) => sum + asset.requestedQuantity, 0);
   const issueQuantityLabel = t("packing.builder.itemCount", { count: totalIssueQuantity });
   const hasVariableQuantityAssets = selectedAssetDetails.some((asset) => asset.quantity > 1);
-  const kitLockedAssets = selectedAssetDetails.filter((asset) => asset.linkedKitCount > 0 && !sourceKitId);
+  // Cases do not lock: a case member can ship on a slip of its own. Only kit
+  // members raise the "issuing part of a kit" warning.
+  const kitLockedAssets = selectedAssetDetails.filter((asset) => asset.lockedKitCount > 0 && !sourceKitId);
   const unavailableAssets = selectedAssetDetails.filter(
     (asset) => !resolveAssetPackingAvailability(asset, normalizeOptional(projectId), sourceKitId).isAvailable,
   );
-  const kitLockSummary = kitLockedAssets.map((asset) => `${asset.code} (${asset.linkedKitCodes.join(", ")})`).join(", ");
+  const kitLockSummary = kitLockedAssets.map((asset) => `${asset.code} (${asset.lockedKitCodes.join(", ")})`).join(", ");
   const availableSummaryLabel = unavailableAssets.length
     ? t("packing.builder.blocked", { count: unavailableAssets.length })
     : kitLockedAssets.length

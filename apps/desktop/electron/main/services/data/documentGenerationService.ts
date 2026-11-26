@@ -36,6 +36,8 @@ type PackingSlipPdfPayload = {
     kitId: string | null;
     kitName: string;
     kitCode: string;
+    /** "case" prints a CASE header, anything else prints KIT. */
+    kitKind?: string | null;
     kitDescription?: string;
   }>;
 };
@@ -417,6 +419,7 @@ export const createDocumentGenerationService = () => ({
             kitId: string | null;
             kitName: string;
             kitCode: string;
+            kitKind: string;
             kitDescription: string;
           }
         >
@@ -441,6 +444,7 @@ export const createDocumentGenerationService = () => ({
           kitId: item.kitId,
           kitName: item.kitName,
           kitCode: item.kitCode,
+          kitKind: item.kitKind ?? "kit",
           kitDescription: item.kitDescription ?? "",
         });
         return map;
@@ -573,7 +577,7 @@ export const createDocumentGenerationService = () => ({
             }
             document.roundedRect(cardLeft, cursorY - 3, cardWidth, kitHeadingHeight, 7).fill(kitHeaderBackground);
             document.font("Helvetica-Bold").fillColor("#eef2f8").fontSize(8).text(
-              `PAQUETE · ${item.kitName}${item.kitCode ? ` (${item.kitCode})` : ""}`,
+              `${item.kitKind === "case" ? "CASE" : "KIT"} · ${item.kitName}${item.kitCode ? ` (${item.kitCode})` : ""}`,
               cardLeft + tableInset,
               cursorY + 6,
               { width: cardWidth - tableInset * 2, lineBreak: false, ellipsis: true },

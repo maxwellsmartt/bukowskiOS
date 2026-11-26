@@ -468,7 +468,8 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
                 AND entity_id = kits.id
                 AND is_primary = 1
               LIMIT 1
-            ), 'Pending') AS primary_code_value
+            ), 'Pending') AS primary_code_value,
+            kits.kind AS kind
           FROM kits
           WHERE kits.workspace_id = ?
           ORDER BY kits.is_active DESC, kits.name
@@ -484,6 +485,7 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
       asset_count: number;
       asset_ids: string;
       primary_code_value: string;
+      kind: string;
     }>;
 
     const kitAssetSelections = db
@@ -556,7 +558,29 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
               WHERE kit_assets.asset_id = assets.id
                 AND kits.is_active = 1
                 AND kits.workspace_id = assets.workspace_id
-            ), '') AS linked_kit_names
+            ), '') AS linked_kit_names,
+            -- Only a kit locks its members. A case groups them for packing and
+            -- return without taking away individual assignment, so the "locked"
+            -- counts filter on kind while the "linked" ones above keep counting
+            -- every group the asset belongs to, for display.
+            (
+              SELECT COUNT(*)
+              FROM kit_assets
+              JOIN kits ON kits.id = kit_assets.kit_id
+              WHERE kit_assets.asset_id = assets.id
+                AND kits.is_active = 1
+                AND kits.kind = 'kit'
+                AND kits.workspace_id = assets.workspace_id
+            ) AS locked_kit_count,
+            COALESCE((
+              SELECT group_concat(kits.code, ',')
+              FROM kit_assets
+              JOIN kits ON kits.id = kit_assets.kit_id
+              WHERE kit_assets.asset_id = assets.id
+                AND kits.is_active = 1
+                AND kits.kind = 'kit'
+                AND kits.workspace_id = assets.workspace_id
+            ), '') AS locked_kit_codes
           FROM assets
           JOIN asset_categories ON asset_categories.id = assets.category_id
           JOIN asset_current_state ON asset_current_state.asset_id = assets.id
@@ -590,6 +614,8 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
       linked_kit_count: number;
       linked_kit_codes: string;
       linked_kit_names: string;
+      locked_kit_count: number;
+      locked_kit_codes: string;
     }>;
 
     return {
@@ -672,6 +698,9 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
         id: row.id,
         code: row.code,
         name: row.name,
+        // Anything that is not explicitly a case reads as a kit, so a row from
+        // before the split keeps its member lock rather than quietly losing it.
+        kind: row.kind === "case" ? ("case" as const) : ("kit" as const),
         description: row.description,
         notes: row.notes,
         isActive: Boolean(row.is_active),
@@ -707,6 +736,8 @@ export const createCatalogReadService = (db: DatabaseSync, _deps: CatalogReadDep
         linkedKitCount: row.linked_kit_count,
         linkedKitCodes: row.linked_kit_codes ? row.linked_kit_codes.split(",").filter(Boolean) : [],
         linkedKitNames: row.linked_kit_names ? row.linked_kit_names.split(",").filter(Boolean) : [],
+        lockedKitCount: row.locked_kit_count,
+        lockedKitCodes: row.locked_kit_codes ? row.locked_kit_codes.split(",").filter(Boolean) : [],
       })).sort(compareCatalogRows((row) => row.name)),
     };
   },

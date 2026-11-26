@@ -589,6 +589,21 @@ export const CatalogPage = () => {
           { key: "code", label: t("catalog.fields.code"), width: 90, minWidth: 76, render: (row) => row.code as string },
           { key: "name", label: t("catalog.entities.kit.singular"), width: 180, minWidth: 144, render: (row) => row.name as string },
           {
+            // A case and a kit look identical in a list, and behave the
+            // opposite way: only the kit stops a member going out alone. The
+            // technician has to be able to tell them apart at a glance.
+            key: "kind",
+            label: t("catalog.fields.groupKind"),
+            width: 104,
+            minWidth: 92,
+            render: (row) =>
+              row.kind === "case" ? (
+                <StatusBadge tone="info">{t("catalog.kit.kind.case")}</StatusBadge>
+              ) : (
+                <StatusBadge tone="warning">{t("catalog.kit.kind.kit")}</StatusBadge>
+              ),
+          },
+          {
             key: "memberCount",
             label: t("catalog.fields.package"),
             width: 172,
@@ -673,6 +688,8 @@ export const CatalogPage = () => {
             project: asset.currentProject ?? undefined,
             linkedKitCount: asset.linkedKitCount,
             linkedKitCodes: asset.linkedKitCodes,
+            lockedKitCount: asset.lockedKitCount,
+            lockedKitCodes: asset.lockedKitCodes,
           } satisfies AssetAssignSelectionRow;
         })
         .filter((asset): asset is AssetAssignSelectionRow => Boolean(asset)),

@@ -985,6 +985,15 @@ const createCatalogKitSchema = z
     entityType: z.literal("kit"),
     code: nonEmptyString,
     name: nonEmptyString,
+    /**
+     * What the grouping means, which is the only difference between the two.
+     * A `kit` ships and returns as one unit, so a member may not be assigned on
+     * its own. A `case` is a box: taking one item out to use it alone is
+     * ordinary, so members stay individually assignable.
+     *
+     * Defaults to `kit` — the stricter reading, since a kit only over-protects.
+     */
+    kind: z.enum(["kit", "case"]).optional(),
     description: optionalTrimmedString,
     notes: optionalTrimmedString,
     assetIds: z.array(nonEmptyString).optional(),

@@ -1805,6 +1805,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             packing_slip_items.source_kit_id,
             kits.name AS kit_name,
             kits.code AS kit_code,
+            kits.kind AS kit_kind,
             kits.description AS kit_description
           FROM packing_slip_items
           JOIN assets ON assets.id = packing_slip_items.asset_id
@@ -1837,6 +1838,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
       source_kit_id: string | null;
       kit_name: string | null;
       kit_code: string | null;
+      kit_kind: string | null;
       kit_description: string | null;
     }>;
 
@@ -1870,6 +1872,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
         kitId: row.source_kit_id,
         kitName: row.kit_name ?? "",
         kitCode: row.kit_code ?? "",
+        kitKind: row.kit_kind ?? "kit",
         kitDescription: row.kit_description ?? "",
       };
     });

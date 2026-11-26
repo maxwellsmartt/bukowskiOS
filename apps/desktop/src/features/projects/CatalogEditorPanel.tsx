@@ -183,6 +183,7 @@ export const CatalogEditorPanel = ({
   const [rnc, setRnc] = useState("");
   const [pur, setPur] = useState("");
   const [notes, setNotes] = useState("");
+  const [kitKind, setKitKind] = useState<"kit" | "case">("kit");
   const [kitAssetSelections, setKitAssetSelections] = useState<KitAssetSelectionDraft[]>([]);
   const [bankAccounts, setBankAccounts] = useState<CrewBankAccountDraft[]>([]);
   const [isCrewDropActive, setIsCrewDropActive] = useState(false);
@@ -208,6 +209,7 @@ export const CatalogEditorPanel = ({
     setNotes(readString(initialValue, "notes"));
     setKitAssetSelections(readKitAssetSelections(initialValue));
     setBankAccounts(readBankAccounts(initialValue));
+    setKitKind(initialValue?.kind === "case" ? "case" : "kit");
   }, [entityType, initialValue]);
 
   const submit = async () => {
@@ -299,6 +301,7 @@ export const CatalogEditorPanel = ({
           ...baseId,
           code: code.trim().toUpperCase(),
           name: name.trim(),
+          kind: kitKind,
           description: normalizeOptional(description),
           notes: normalizeOptional(notes),
           assetIds: kitAssetSelections.map((selection) => selection.assetId),
@@ -335,6 +338,19 @@ export const CatalogEditorPanel = ({
           <span className="action-field-label">{entityType === "crew" ? t("catalog.fields.fullName") : t("catalog.fields.name")}</span>
           <input className="action-field-control" onChange={(event) => setName(event.target.value)} value={name} />
         </label>
+
+        {entityType === "kit" ? (
+          <label className="action-field">
+            <span className="action-field-label">{t("catalog.fields.groupKind")}</span>
+            <SelectField onChange={(event) => setKitKind(event.target.value === "case" ? "case" : "kit")} value={kitKind}>
+              <option value="kit">{t("catalog.kit.kind.kit")}</option>
+              <option value="case">{t("catalog.kit.kind.case")}</option>
+            </SelectField>
+            <span className="field-hint field-hint-info">
+              {kitKind === "case" ? t("catalog.kit.kind.caseHint") : t("catalog.kit.kind.kitHint")}
+            </span>
+          </label>
+        ) : null}
 
         {entityType === "location" ? (
           <label className="action-field">
