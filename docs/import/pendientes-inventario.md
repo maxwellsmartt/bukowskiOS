@@ -1,649 +1,510 @@
 # Pendientes del inventario — lista de revisión
 
-Generado desde el inventario cargado en el sistema. Complementa el
-[correo al equipo técnico](correo-equipo-tecnico.md).
+Generado del sistema el 2026-11-26 con `scripts/guias/build-pendientes.ts`. **No se edita a mano:** se vuelve a generar.
 
-**137 equipos** tienen algo pendiente, de 371 cargados.
+**177 equipos** tienen algo pendiente, de 412 cargados — 252 pendientes en total, porque un equipo puede tener más de uno.
 
 ## Cómo usar esta lista
 
-Está ordenada por **tipo de trabajo**, no por categoría, porque cada bloque es una
-actividad distinta: leer seriales es una pasada por el almacén, confirmar etiquetas
-es otra, contar lotes es otra. Dentro de cada bloque van ordenados por categoría
-para poder recorrerlos sin brincar de un estante a otro.
+Está ordenada por **tipo de trabajo**, no por categoría, porque cada bloque es una actividad distinta: leer seriales es una pasada por el almacén, confirmar etiquetas es otra, contar lotes es otra. Dentro de cada bloque van por categoría para poder recorrerlos sin brincar de un estante a otro.
 
-En el sistema los mismos equipos se encuentran así:
+En el app los mismos equipos se encuentran así:
 
-- Buscando `TMP` en el inventario → los que no tienen código real
-- Filtrando condición `Review` → todos los que tienen algo pendiente
-- Cada equipo trae una nota que dice exactamente qué le falta
-
-**No imprimir etiquetas de códigos que empiecen con `TMP-`.**
+- Buscar el nombre del campo —`serial`, `categoria`, `codigo`— trae los que lo tienen pendiente.
+- La columna **Pendiente** de la tabla de equipos dice qué le falta a cada uno.
+- La condición `Revisar` ya **no** significa «falta un dato»: significa que hay algo físicamente raro. Son dos cosas distintas y ahora se filtran por separado.
 
 | Trabajo | Equipos |
 |---|---|
-| Leer seriales | 15 |
-| Asignar o confirmar códigos | 95 |
-| Contar lotes | 4 |
-| Confirmar categorias | 22 |
-| Confirmar nombres | 1 |
-| Identificar modelos | 3 |
-| Seriales faltantes detectados en la auditoría (aún sin marcar) | 34 |
+| Confirmar la etiqueta y asignar el código real | 135 |
+| Leer el serial del equipo | 55 |
+| Confirmar la categoría | 54 |
+| Contar el lote | 4 |
+| Confirmar el modelo | 3 |
+| Confirmar el nombre | 1 |
 
 ---
 
-## Leer seriales (15)
+## Confirmar la etiqueta y asignar el código real
 
-Equipos cuyo serial no se pudo usar. Es lo más urgente: sin serial no se puede reclamar a un seguro ni distinguir de un equipo ajeno.
+**135 equipos.** Estos equipos entraron con un código provisional (`TMP-...`) porque la hoja no traía uno, o porque el que traía ya estaba en uso por otro equipo. Hay que ver el equipo, leer la etiqueta pegada, y cargar ese número. Si no tiene etiqueta, se le asigna el siguiente libre y se etiqueta.
 
-### Accesorios (ACC) — 1
+> No imprimir etiquetas de códigos que empiecen con `TMP-`: son provisionales.
 
-- [ ] **2385** · LW-400
-      Serial actual: SUYZ390239H · Cantidad: 1
-      Confirmar cuál serial es el correcto: SUYZ390239 y SUYZ390239H.
+### ABA · Abanicos (2)
 
-### iPads (IPAD) — 1
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-058` | ABANICO LENUX | — | — |
+| ☐ | `TMP-VTR-059` | ABANICO LENUX | — | — |
 
-- [ ] **20370** · IPAD #2
-      Serial actual: — · Cantidad: 1
-      Leer el serial completo. La hoja lo traía con caracteres tapados (#####).
+### ACC · Accesorios (14)
 
-### Monitores (MON) — 6
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-119` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1323 |
+| ☐ | `TMP-VTR-122` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1325 |
+| ☐ | `TMP-VTR-104` | CONVERGENT DESIGN 512GB SSD | — | CASE-1070 |
+| ☐ | `TMP-VTR-106` | CONVERGENT DESIGN 512GB SSD | — | CASE-1077 |
+| ☐ | `20049` | ELGATO STREAMDECK | AL45K2C55196 | — |
+| ☐ | `TMP-VTR-039` | ELGATO STREAMDECK | — | CASE-10006 |
+| ☐ | `TMP-VTR-095` | SSD MASTER CADDY II | — | CASE-1118 |
+| ☐ | `TMP-VTR-097` | SSD MASTER CADDY II | — | CASE-1102 |
+| ☐ | `TMP-VTR-099` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-100` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-116` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-117` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-120` | SSD MASTER CADDY II | — | CASE-1325 |
+| ☐ | `TMP-DIT-001` | USB A - USB 3.0 | — | — |
 
-- [ ] **20173** · SMALLHD 702" TOUCH
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20174** · SMALLHD 702" TOUCH
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía el nombre del equipo en esa columna.
-- [ ] **20175** · SMALLHD 702" TOUCH
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20177** · SMALLHD 702" TOUCH
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20180** · SMALLHD 702" TOUCH
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20182** · SMALLHD CINE 13"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
+### AP · Access points (8)
 
-### Grabadores (REC) — 7
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-027` | RUCKUS R720 | 101903005279 | CASE-1327 |
+| ☐ | `TMP-VTR-029` | RUCKUS R720 | 391703008080 | CASE-1414 |
+| ☐ | `TMP-VTR-030` | RUCKUS R720 | 351703002242 | CASE-1414 |
+| ☐ | `TMP-VTR-031` | STARLINK GEN 1 | — | — |
+| ☐ | `TMP-VTR-018` | TERADEK LINK | 5002389 | CASE-1265 |
+| ☐ | `TMP-VTR-019` | TERADEK LINK | 5002243 | CASE-1265 |
+| ☐ | `TMP-VTR-020` | TERADEK LINK | 5002448 | CASE-1265 |
+| ☐ | `TMP-VTR-021` | TERADEK LINK | 5002422 | CASE-1265 |
 
-- [ ] **TMP-VTR-001** · APOLLO 7"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **TMP-VTR-002** · APOLLO 7"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20111** · ATOMOS SUMO 19"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20122** · ATOMOS SUMO 19"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20125** · ATOMOS SUMO 19"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20172** · ODYSSEY 7Q"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
-- [ ] **20376** · ODYSSEY 7Q"
-      Serial actual: — · Cantidad: 1
-      Leer el serial físico. La hoja traía un serial repetido en 12 equipos.
+### AUDIO · Audio (4)
 
----
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-044` | POWER MUTE | — | CASE-10006 |
+| ☐ | `TMP-VTR-037` | SCARLETT 2I2 | — | CASE-10006 |
+| ☐ | `TMP-VTR-049` | SCARLETT 2I2 | — | CASE-1406 |
+| ☐ | `TMP-VTR-043` | WHIRLWIND SP1X2 | — | CASE-10006 |
 
-## Asignar o confirmar códigos (95)
+### BATT · Baterías (38)
 
-Equipos sin código real (aparecen como TMP-) o con un código en disputa. Mientras tengan TMP- no se les puede imprimir etiqueta.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-094` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1118 |
+| ☐ | `TMP-VTR-096` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1102 |
+| ☐ | `TMP-VTR-098` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1094 |
+| ☐ | `TMP-VTR-060` | BATERÍA GOLD MOUNT 150WH | 2025030274 | — |
+| ☐ | `TMP-VTR-061` | BATERÍA GOLD MOUNT 150WH | 2025030277 | — |
+| ☐ | `TMP-VTR-062` | BATERÍA GOLD MOUNT 150WH | 2025030224 | — |
+| ☐ | `TMP-VTR-063` | BATERÍA GOLD MOUNT 150WH | 2025030388 | — |
+| ☐ | `TMP-VTR-064` | BATERÍA GOLD MOUNT 150WH | 2025030148 | — |
+| ☐ | `TMP-VTR-065` | BATERÍA GOLD MOUNT 150WH | 2025030146 | — |
+| ☐ | `TMP-VTR-066` | BATERÍA GOLD MOUNT 150WH | 2025030158 | — |
+| ☐ | `TMP-VTR-067` | BATERÍA GOLD MOUNT 150WH | 2025030173 | — |
+| ☐ | `TMP-VTR-068` | BATERÍA GOLD MOUNT 150WH | 2025030166 | — |
+| ☐ | `TMP-VTR-069` | BATERÍA GOLD MOUNT 150WH | 2025030268 | — |
+| ☐ | `TMP-VTR-070` | BATERÍA GOLD MOUNT 150WH | 2025030278 | — |
+| ☐ | `TMP-VTR-071` | BATERÍA GOLD MOUNT 150WH | 2025030234 | — |
+| ☐ | `TMP-VTR-072` | BATERÍA GOLD MOUNT 150WH | 2025030280 | — |
+| ☐ | `TMP-VTR-073` | BATERÍA GOLD MOUNT 150WH | 2025030229 | — |
+| ☐ | `TMP-VTR-074` | BATERÍA GOLD MOUNT 150WH | 2025030373 | — |
+| ☐ | `TMP-VTR-075` | BATERÍA GOLD MOUNT 150WH | 2025030168 | — |
+| ☐ | `TMP-VTR-076` | BATERÍA GOLD MOUNT 150WH | 2025030261 | — |
+| ☐ | `TMP-VTR-077` | BATERÍA GOLD MOUNT 150WH | 2025030325 | — |
+| ☐ | `TMP-VTR-078` | BATERÍA GOLD MOUNT 150WH | 2025030244 | — |
+| ☐ | `TMP-VTR-079` | BATERÍA GOLD MOUNT 150WH | 2025030306 | — |
+| ☐ | `TMP-VTR-080` | BATERÍA GOLD MOUNT 150WH | 2025030180 | — |
+| ☐ | `TMP-VTR-081` | BATERÍA GOLD MOUNT 150WH | 2025030262 | — |
+| ☐ | `TMP-VTR-082` | BATERÍA GOLD MOUNT 150WH | 2025030396 | — |
+| ☐ | `TMP-VTR-083` | BATERÍA GOLD MOUNT 150WH | 2025030354 | — |
+| ☐ | `TMP-VTR-084` | BATERÍA GOLD MOUNT 150WH | 2025030320 | — |
+| ☐ | `TMP-VTR-085` | BATERÍA GOLD MOUNT 150WH | 2025030336 | — |
+| ☐ | `TMP-VTR-086` | BATERÍA GOLD MOUNT 150WH | 2025030228 | — |
+| ☐ | `TMP-VTR-087` | BATERÍA GOLD MOUNT 150WH | 2025030358 | — |
+| ☐ | `TMP-VTR-088` | BATERÍA GOLD MOUNT 150WH | 2025030333 | — |
+| ☐ | `TMP-VTR-089` | BATERÍA GOLD MOUNT 150WH | 2025030289 | — |
+| ☐ | `TMP-VTR-090` | BATERÍA RYOBI ONE + 18V LITHIUM 4AH P102 | CS21181N420494 | CASE-1309 |
+| ☐ | `TMP-VTR-057` | BATERÍA RYOBI P102 | — | — |
+| ☐ | `TMP-VTR-091` | CARGADOR WATSON PRO | 2024100844 | — |
+| ☐ | `TMP-VTR-092` | UPS FORZA POWER TECH 1000VA/600W | 251242501357 | — |
+| ☐ | `TMP-VTR-093` | UPS FORZA POWER TECH 1000VA/600W | 251242501349 | — |
 
-### Abanicos (ABA) — 2
+### CAR · Carros (1)
 
-- [ ] **TMP-VTR-058** · ABANICO LENUX
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "*".
-- [ ] **TMP-VTR-059** · ABANICO LENUX
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "*".
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-133` | CARRO PROAIM 32’ | — | — |
 
-### Accesorios (ACC) — 3
+### COM · Cómputo (1)
 
-- [ ] **20049** · ELGATO STREAMDECK
-      Serial actual: AL45K2C55196 · Cantidad: 1
-      Confirmar cuál etiqueta está pegada. DIT lo registro como 20048.
-- [ ] **TMP-VTR-039** · ELGATO STREAMDECK
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-DIT-001** · USB A - USB 3.0
-      Serial actual: — · Cantidad: 2
-      ¿Este equipo tiene pegada la etiqueta 1891? Si no, asignarle código nuevo.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-034` | LAPTOP DE DATA H | JYJR042VQP | — |
 
-### Access points (AP) — 8
+### DOCK · Docks (2)
 
-- [ ] **TMP-VTR-027** · RUCKUS R720
-      Serial actual: 101903005279 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-029** · RUCKUS R720
-      Serial actual: 391703008080 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-030** · RUCKUS R720
-      Serial actual: 351703002242 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-031** · STARLINK GEN 1
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-018** · TERADEK LINK
-      Serial actual: 5002389 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-019** · TERADEK LINK
-      Serial actual: 5002243 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-020** · TERADEK LINK
-      Serial actual: 5002448 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-021** · TERADEK LINK
-      Serial actual: 5002422 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-054` | OWC THUNDERBOLT 3 DOCK | — | CASE-1406 |
+| ☐ | `TMP-VTR-046` | TREBLET MAC MINI DOCK | — | CASE-10006 |
 
-### Audio (AUDIO) — 4
+### ENC · Encoders (2)
 
-- [ ] **TMP-VTR-044** · POWER MUTE
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-037** · SCARLETT 2I2
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-049** · SCARLETT 2I2
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-043** · WHIRLWIND SP1X2
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-016` | TERADEK SERV PRO | 65404472 | CASE-1265 |
+| ☐ | `TMP-VTR-017` | TERADEK SERV PRO | 65404506 | CASE-1265 |
 
-### Baterías (BATT) — 35
+### GRIP · Grip (1)
 
-- [ ] **TMP-VTR-060** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030274 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-061** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030277 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-062** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030224 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-063** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030388 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-064** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030148 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-065** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030146 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-066** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030158 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-067** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030173 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-068** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030166 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-069** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030268 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-070** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030278 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-071** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030234 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-072** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030280 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-073** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030229 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-074** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030373 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-075** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030168 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-076** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030261 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-077** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030325 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-078** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030244 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-079** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030306 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-080** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030180 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-081** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030262 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-082** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030396 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-083** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030354 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-084** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030320 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-085** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030336 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-086** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030228 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-087** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030358 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-088** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030333 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-089** · BATERÍA GOLD MOUNT 150WH
-      Serial actual: 2025030289 · Cantidad: 1
-      Asignar el código real. En la hoja venía "N/A".
-- [ ] **TMP-VTR-090** · BATERÍA RYOBI ONE + 18V LITHIUM 4AH P102
-      Serial actual: CS21181N420494 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-057** · BATERÍA RYOBI P102
-      Serial actual: — · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 20416? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-091** · CARGADOR WATSON PRO
-      Serial actual: 2024100844 · Cantidad: 1
-      Asignar el código real. En la hoja venía sin código.
-- [ ] **TMP-VTR-092** · UPS FORZA POWER TECH 1000VA/600W
-      Serial actual: 251242501357 · Cantidad: 1
-      Asignar el código real. En la hoja venía sin código.
-- [ ] **TMP-VTR-093** · UPS FORZA POWER TECH 1000VA/600W
-      Serial actual: 251242501349 · Cantidad: 1
-      Asignar el código real. En la hoja venía sin código.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-113` | MATTHEWS MONITOR MOUNT FOR BABY (5/8") SPIGOT | — | CASE-1421 |
 
-### Cómputo (COM) — 1
+### MANT · Mantenimiento (5)
 
-- [ ] **TMP-VTR-034** · LAPTOP DE DATA H
-      Serial actual: JYJR042VQP · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-025` | LINTERNA | — | — |
+| ☐ | `TMP-VTR-026` | LINTERNA | — | — |
+| ☐ | `TMP-VTR-024` | RYOBI R18PI-0 COMPRESSOR | — | — |
+| ☐ | `TMP-VTR-022` | RYOBI RCF18-0 FAN | — | — |
+| ☐ | `TMP-VTR-023` | RYOBI RHV18-0 VACCUMN | — | — |
 
-### Docks (DOCK) — 2
+### MON · Monitores (2)
 
-- [ ] **TMP-VTR-054** · OWC THUNDERBOLT 3 DOCK
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-046** · TREBLET MAC MINI DOCK
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-045` | LILLIPUT 8X2" 1RU RACKMOUNT MONITORS | — | CASE-10006 |
+| ☐ | `20058` | SMALLHD OLED 22" | 22AS202200005 | CASE-1418 |
 
-### Encoders (ENC) — 2
+### REC · Grabadores (2)
 
-- [ ] **TMP-VTR-016** · TERADEK SERV PRO
-      Serial actual: 65404472 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-017** · TERADEK SERV PRO
-      Serial actual: 65404506 · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 1265? Si no, asignarle código nuevo.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-001` | APOLLO 7" | — | CASE-1449 |
+| ☐ | `TMP-VTR-002` | APOLLO 7" | — | CASE-1453 |
 
-### Mantenimiento (MANT) — 5
+### RIG · Rigs (20)
 
-- [ ] **TMP-VTR-025** · LINTERNA
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
-- [ ] **TMP-VTR-026** · LINTERNA
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
-- [ ] **TMP-VTR-024** · RYOBI R18PI-0 COMPRESSOR
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
-- [ ] **TMP-VTR-022** · RYOBI RCF18-0 FAN
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
-- [ ] **TMP-VTR-023** · RYOBI RHV18-0 VACCUMN
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "-".
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-112` | MONITOR HANDLE VESA COMPILANT INOVATIV | — | CASE-1421 |
+| ☐ | `TMP-VTR-123` | SMALLRIG ARTICULATING ARM | — | CASE-1174 |
+| ☐ | `TMP-VTR-124` | SMALLRIG ARTICULATING ARM | — | CASE-1157 |
+| ☐ | `TMP-VTR-125` | SMALLRIG ARTICULATING ARM | — | CASE-1142 |
+| ☐ | `TMP-VTR-126` | SMALLRIG ARTICULATING ARM | — | CASE-1126 |
+| ☐ | `TMP-VTR-114` | SMALLRIG ATOMX CAGE | — | CASE-1319 |
+| ☐ | `TMP-VTR-115` | SMALLRIG ATOMX CAGE | — | CASE-1321 |
+| ☐ | `TMP-VTR-118` | SMALLRIG ATOMX CAGE | — | CASE-1323 |
+| ☐ | `TMP-VTR-121` | SMALLRIG ATOMX CAGE | — | CASE-1325 |
+| ☐ | `TMP-VTR-101` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1449 |
+| ☐ | `TMP-VTR-102` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1453 |
+| ☐ | `TMP-VTR-103` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1070 |
+| ☐ | `TMP-VTR-105` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1077 |
+| ☐ | `TMP-VTR-107` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1198 |
+| ☐ | `TMP-VTR-108` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1185 |
+| ☐ | `TMP-VTR-109` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1192 |
+| ☐ | `TMP-VTR-110` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1211 |
+| ☐ | `TMP-VTR-111` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1204 |
+| ☐ | `TMP-VTR-127` | WOODEN CAMERA MONITOR MOUNT | — | — |
+| ☐ | `TMP-VTR-128` | WOODEN CAMERA MONITOR MOUNT | — | — |
 
-### Monitores (MON) — 2
+### RX · Receptores (9)
 
-- [ ] **TMP-VTR-045** · LILLIPUT 8X2" 1RU RACKMOUNT MONITORS
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **20058** · SMALLHD OLED 22"
-      Serial actual: 22AS202200005 · Cantidad: 1
-      Confirmar cuál etiqueta está pegada. DIT lo registro como 1042.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-013` | TERADEK BOLT 1000XT RX | 196702887 | CASE-1217 |
+| ☐ | `TMP-VTR-015` | TERADEK BOLT 1000XT RX | 196701938 | — |
+| ☐ | `TMP-VTR-008` | TERADEK BOLT 4K LT MAX RX | 222205747 | — |
+| ☐ | `TMP-VTR-009` | TERADEK BOLT 4K LT MAX RX | 221200688 | — |
+| ☐ | `TMP-VTR-010` | TERADEK BOLT 4K LT MAX RX | 221206762 | — |
+| ☐ | `TMP-VTR-011` | TERADEK BOLT 4K LT MAX RX | — | — |
+| ☐ | `TMP-VTR-004` | TERADEK BOLT 4K MAX RX | 212200962 | CASE-1157 |
+| ☐ | `TMP-VTR-005` | TERADEK BOLT 4K MAX RX | 212200963 | CASE-1157 |
+| ☐ | `TMP-VTR-006` | TERADEK BOLT 4K MAX RX | 222208578 | CASE-1157 |
 
-### Grabadores (REC) — 2
+### SWITCH · Switches (3)
 
-- [ ] **TMP-VTR-001** · APOLLO 7"
-      Serial actual: — · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 20375? Si no, asignarle código nuevo.
-- [ ] **TMP-VTR-002** · APOLLO 7"
-      Serial actual: — · Cantidad: 1
-      ¿Este equipo tiene pegada la etiqueta 20375? Si no, asignarle código nuevo.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-055` | NETGEAR 4 PORT ETHERNET SWITCH | — | CASE-1406 |
+| ☐ | `TMP-VTR-038` | NETGEAR POE+ ETHERNET 10 PORT SWITCH | — | CASE-10006 |
+| ☐ | `TMP-VTR-028` | NETGEAR POE+ SWITCH 8 PORTS | 77D155DMD04AF | CASE-1327 |
 
-### Receptores (RX) — 9
+### TX · Transmisores (4)
 
-- [ ] **TMP-VTR-013** · TERADEK BOLT 1000XT RX
-      Serial actual: 196702887 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-015** · TERADEK BOLT 1000XT RX
-      Serial actual: 196701938 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-008** · TERADEK BOLT 4K LT MAX RX
-      Serial actual: 222205747 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-009** · TERADEK BOLT 4K LT MAX RX
-      Serial actual: 221200688 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-010** · TERADEK BOLT 4K LT MAX RX
-      Serial actual: 221206762 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-011** · TERADEK BOLT 4K LT MAX RX
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-004** · TERADEK BOLT 4K MAX RX
-      Serial actual: 212200962 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-005** · TERADEK BOLT 4K MAX RX
-      Serial actual: 212200963 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-006** · TERADEK BOLT 4K MAX RX
-      Serial actual: 222208578 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-012` | TERADEK BOLT 1000XT TX | 196602164 | CASE-1217 |
+| ☐ | `TMP-VTR-014` | TERADEK BOLT 1000XT TX | 196601449 | — |
+| ☐ | `TMP-VTR-007` | TERADEK BOLT 4K LT MAX TX | 222106234 | — |
+| ☐ | `TMP-VTR-003` | TERADEK BOLT 4K MAX TX | 212100559 | CASE-1157 |
 
-### Switches (SWITCH) — 3
+### VIDEO · Video (17)
 
-- [ ] **TMP-VTR-055** · NETGEAR 4 PORT ETHERNET SWITCH
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-038** · NETGEAR POE+ ETHERNET 10 PORT SWITCH
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-028** · NETGEAR POE+ SWITCH 8 PORTS
-      Serial actual: 77D155DMD04AF · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-
-### Transmisores (TX) — 4
-
-- [ ] **TMP-VTR-012** · TERADEK BOLT 1000XT TX
-      Serial actual: 196602164 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-014** · TERADEK BOLT 1000XT TX
-      Serial actual: 196601449 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-007** · TERADEK BOLT 4K LT MAX TX
-      Serial actual: 222106234 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-003** · TERADEK BOLT 4K MAX TX
-      Serial actual: 212100559 · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-
-### Video (VIDEO) — 13
-
-- [ ] **TMP-VTR-053** · AJA GEN10
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-047** · AJA IOXT
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-048** · AJA IOXT
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-042** · BM MULTIVIEW
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-050** · BM VIDEOHUB 20X20
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-040** · BM VIDEOHUB 40X40
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-041** · DECIMATOR QUAD
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-052** · DECIMATOR QUAD
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-035** · DELTACAST 3G
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-032** · FREAKSHOW DIGITAL AMPLIFIER
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-033** · FREAKSHOW DIGITAL AMPLIFIER
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía "DEFINIR".
-- [ ] **TMP-VTR-051** · QOD+
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
-- [ ] **TMP-VTR-036** · THUNDERFACE DUO
-      Serial actual: — · Cantidad: 1
-      Asignar el código real. En la hoja venía vacio.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-053` | AJA GEN10 | — | CASE-1406 |
+| ☐ | `TMP-VTR-047` | AJA IOXT | — | CASE-1406 |
+| ☐ | `TMP-VTR-048` | AJA IOXT | — | CASE-1406 |
+| ☐ | `TMP-VTR-130` | BM DECKLINK | — | — |
+| ☐ | `TMP-VTR-132` | BM DECKLINK | — | — |
+| ☐ | `TMP-VTR-042` | BM MULTIVIEW | — | CASE-10006 |
+| ☐ | `TMP-VTR-129` | BM VIDEOHUB 12X12 | — | — |
+| ☐ | `TMP-VTR-131` | BM VIDEOHUB 12X12 | — | — |
+| ☐ | `TMP-VTR-050` | BM VIDEOHUB 20X20 | — | CASE-1406 |
+| ☐ | `TMP-VTR-040` | BM VIDEOHUB 40X40 | — | CASE-10006 |
+| ☐ | `TMP-VTR-041` | DECIMATOR QUAD | — | CASE-10006 |
+| ☐ | `TMP-VTR-052` | DECIMATOR QUAD | — | CASE-1406 |
+| ☐ | `TMP-VTR-035` | DELTACAST 3G | — | CASE-10006 |
+| ☐ | `TMP-VTR-032` | FREAKSHOW DIGITAL AMPLIFIER | — | CASE-DEFINIR |
+| ☐ | `TMP-VTR-033` | FREAKSHOW DIGITAL AMPLIFIER | — | CASE-DEFINIR |
+| ☐ | `TMP-VTR-051` | QOD+ | — | CASE-1406 |
+| ☐ | `TMP-VTR-036` | THUNDERFACE DUO | — | CASE-10006 |
 
 ---
 
-## Contar lotes (4)
+## Leer el serial del equipo
 
-Accesorios sin serial reportados con cantidades distintas en dos hojas.
+**55 equipos.** Entraron sin serial, o con uno que estaba repetido en varias filas de la hoja (el caso del `13DS222570029`, que aparecía en 12 equipos de 5 modelos distintos). Hay que leerlo del equipo físico, uno por uno. Si de verdad no tiene serial visible, se marca N/A y queda cerrado.
 
-### Accesorios (ACC) — 3
+### ACC · Accesorios (12)
 
-- [ ] **1458** · THUNDERBOLT 2 CABLE
-      Serial actual: — · Cantidad: 3
-      Contar el lote. Reportado como DATA 2 + DIT 1; cargado como 3. ¿Es un lote o son lotes separados?
-- [ ] **2150** · THUNDERBOLT 2 TO 3 ADAPTER
-      Serial actual: — · Cantidad: 3
-      Contar el lote. Reportado como DATA 1 + DIT 2; cargado como 3. ¿Es un lote o son lotes separados?
-- [ ] **2376** · THUNDERBOLT 3 CABLE
-      Serial actual: — · Cantidad: 3
-      Contar el lote. Reportado como DATA 1 + DIT 2; cargado como 3. ¿Es un lote o son lotes separados?
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-119` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1323 |
+| ☐ | `TMP-VTR-122` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1325 |
+| ☐ | `TMP-VTR-104` | CONVERGENT DESIGN 512GB SSD | — | CASE-1070 |
+| ☐ | `TMP-VTR-106` | CONVERGENT DESIGN 512GB SSD | — | CASE-1077 |
+| ☐ | `2385` | LW-400 | SUYZ390239H | — |
+| ☐ | `TMP-VTR-095` | SSD MASTER CADDY II | — | CASE-1118 |
+| ☐ | `TMP-VTR-097` | SSD MASTER CADDY II | — | CASE-1102 |
+| ☐ | `TMP-VTR-099` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-100` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-116` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-117` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-120` | SSD MASTER CADDY II | — | CASE-1325 |
 
-### Hubs (HUB) — 1
+### BATT · Baterías (3)
 
-- [ ] **2178** · SATECHI HUB
-      Serial actual: — · Cantidad: 2
-      Contar el lote. Reportado como DATA 1 + DIT 1; cargado como 2. ¿Es un lote o son lotes separados?
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-094` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1118 |
+| ☐ | `TMP-VTR-096` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1102 |
+| ☐ | `TMP-VTR-098` | ATOMOS BATTWING DUAL BATTERY PLATE ADAPTER | — | CASE-1094 |
 
----
+### CAR · Carros (1)
 
-## Confirmar categorias (22)
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-133` | CARRO PROAIM 32’ | — | — |
 
-Equipos que venian solo en la hoja de empaque, sin categoria. Se les asigno una por inferencia y hay que confirmarla.
+### GRIP · Grip (1)
 
-### Accesorios (ACC) — 9
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-113` | MATTHEWS MONITOR MOUNT FOR BABY (5/8") SPIGOT | — | CASE-1421 |
 
-- [ ] **20069** · ANDYCINE LUNCHBOX M-SATA MASTER CADDY
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20074** · ANDYCINE LUNCHBOX M-SATA MASTER CADDY
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20059** · ATOMX SDI 01
-      Serial actual: K6A94SDI57H69 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20060** · ATOMX SDI 01
-      Serial actual: K6A94SDI58D43 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20061** · ATOMX SDI 01
-      Serial actual: K6A94SDI58D47 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20065** · ATOMX SDI 01
-      Serial actual: K6A94SDI58D36 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **1900** · REGLETA IKEA BLANCA
-      Serial actual: — · Cantidad: 2
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20089** · SAMSUNG 1TB SSD
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20090** · SAMSUNG 1TB SSD
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+### IPAD · iPads (1)
 
-### Baterías (BATT) — 1
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `20370` | IPAD #2 | — | — |
 
-- [ ] **1393** · UPS CYBER POWER 1500VA AVR
-      Serial actual: CD1MU2002774 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+### MON · Monitores (6)
 
-### Cables BNC (BNC) — 1
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `20173` | SMALLHD 702" TOUCH | — | CASE-1211 |
+| ☐ | `20174` | SMALLHD 702" TOUCH | — | CASE-1198 |
+| ☐ | `20175` | SMALLHD 702" TOUCH | — | CASE-1204 |
+| ☐ | `20177` | SMALLHD 702" TOUCH | — | CASE-1192 |
+| ☐ | `20180` | SMALLHD 702" TOUCH | — | CASE-1185 |
+| ☐ | `20182` | SMALLHD CINE 13" | — | CASE-1089 |
 
-- [ ] **1342** · BARRILITOS
-      Serial actual: — · Cantidad: 16
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+### REC · Grabadores (7)
 
-### Grip (GRIP) — 1
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-001` | APOLLO 7" | — | CASE-1449 |
+| ☐ | `TMP-VTR-002` | APOLLO 7" | — | CASE-1453 |
+| ☐ | `20111` | ATOMOS SUMO 19" | — | CASE-1118 |
+| ☐ | `20122` | ATOMOS SUMO 19" | — | CASE-1094 |
+| ☐ | `20125` | ATOMOS SUMO 19" | — | CASE-1102 |
+| ☐ | `20172` | ODYSSEY 7Q" | — | CASE-1077 |
+| ☐ | `20376` | ODYSSEY 7Q" | — | CASE-1070 |
 
-- [ ] **1876** · PIN INDIVIDUAL
-      Serial actual: — · Cantidad: 2
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+### RIG · Rigs (20)
 
-### Receptores (RX) — 6
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-112` | MONITOR HANDLE VESA COMPILANT INOVATIV | — | CASE-1421 |
+| ☐ | `TMP-VTR-123` | SMALLRIG ARTICULATING ARM | — | CASE-1174 |
+| ☐ | `TMP-VTR-124` | SMALLRIG ARTICULATING ARM | — | CASE-1157 |
+| ☐ | `TMP-VTR-125` | SMALLRIG ARTICULATING ARM | — | CASE-1142 |
+| ☐ | `TMP-VTR-126` | SMALLRIG ARTICULATING ARM | — | CASE-1126 |
+| ☐ | `TMP-VTR-114` | SMALLRIG ATOMX CAGE | — | CASE-1319 |
+| ☐ | `TMP-VTR-115` | SMALLRIG ATOMX CAGE | — | CASE-1321 |
+| ☐ | `TMP-VTR-118` | SMALLRIG ATOMX CAGE | — | CASE-1323 |
+| ☐ | `TMP-VTR-121` | SMALLRIG ATOMX CAGE | — | CASE-1325 |
+| ☐ | `TMP-VTR-101` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1449 |
+| ☐ | `TMP-VTR-102` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1453 |
+| ☐ | `TMP-VTR-103` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1070 |
+| ☐ | `TMP-VTR-105` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1077 |
+| ☐ | `TMP-VTR-107` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1198 |
+| ☐ | `TMP-VTR-108` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1185 |
+| ☐ | `TMP-VTR-109` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1192 |
+| ☐ | `TMP-VTR-110` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1211 |
+| ☐ | `TMP-VTR-111` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1204 |
+| ☐ | `TMP-VTR-127` | WOODEN CAMERA MONITOR MOUNT | — | — |
+| ☐ | `TMP-VTR-128` | WOODEN CAMERA MONITOR MOUNT | — | — |
 
-- [ ] **20055** · TERADEK 1500
-      Serial actual: 72ES220330459 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20178** · TERADEK 1500
-      Serial actual: 0223902327 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20181** · TERADEK 1500
-      Serial actual: 0223901606 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20176** · TERADEK 750 MODULE
-      Serial actual: 0213900201 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20179** · TERADEK 750 MODULE
-      Serial actual: 0213901768 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20165** · TERADEK BOLT 6 1500 MODULE RX
-      Serial actual: 0229900822 · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+### VIDEO · Video (4)
 
-### Video (VIDEO) — 2
-
-- [ ] **20141** · FREAKSHOW 2X4 12G
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **20151** · FREAKSHOW 2X4 12G
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-
-### VTR (VTR) — 2
-
-- [ ] **1408** · MODULO DIA 02
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
-- [ ] **1407** · MODULO DIT 01
-      Serial actual: — · Cantidad: 1
-      La hoja de empaque no traia categoria; la asignamos por inferencia. Confirmar que esta bien clasificado.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-130` | BM DECKLINK | — | — |
+| ☐ | `TMP-VTR-132` | BM DECKLINK | — | — |
+| ☐ | `TMP-VTR-129` | BM VIDEOHUB 12X12 | — | — |
+| ☐ | `TMP-VTR-131` | BM VIDEOHUB 12X12 | — | — |
 
 ---
 
-## Confirmar nombres (1)
+## Confirmar la categoría
 
-Equipos que las hojas nombran de dos maneras distintas.
+**54 equipos.** La hoja no traía categoría y se infirió por el nombre. Hay que confirmar que la que quedó es la correcta. Se puede hacer desde la pantalla, sin tener el equipo en la mano.
 
-### Baterías (BATT) — 1
+### ACC · Accesorios (20)
 
-- [ ] **1891** · ADAPTADORES DE VM A GM
-      Serial actual: — · Cantidad: 2
-      Las hojas discrepan en el nombre. Confirmar cual es el correcto.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `20069` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1321 |
+| ☐ | `20074` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1319 |
+| ☐ | `TMP-VTR-119` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1323 |
+| ☐ | `TMP-VTR-122` | ANDYCINE LUNCHBOX M-SATA MASTER CADDY | — | CASE-1325 |
+| ☐ | `20059` | ATOMX SDI 01 | K6A94SDI57H69 | CASE-1321 |
+| ☐ | `20060` | ATOMX SDI 01 | K6A94SDI58D43 | CASE-1323 |
+| ☐ | `20061` | ATOMX SDI 01 | K6A94SDI58D47 | CASE-1325 |
+| ☐ | `20065` | ATOMX SDI 01 | K6A94SDI58D36 | CASE-1319 |
+| ☐ | `TMP-VTR-104` | CONVERGENT DESIGN 512GB SSD | — | CASE-1070 |
+| ☐ | `TMP-VTR-106` | CONVERGENT DESIGN 512GB SSD | — | CASE-1077 |
+| ☐ | `1900` | REGLETA IKEA BLANCA | — | — |
+| ☐ | `20089` | SAMSUNG 1TB SSD | — | CASE-1453 |
+| ☐ | `20090` | SAMSUNG 1TB SSD | — | CASE-1449 |
+| ☐ | `TMP-VTR-095` | SSD MASTER CADDY II | — | CASE-1118 |
+| ☐ | `TMP-VTR-097` | SSD MASTER CADDY II | — | CASE-1102 |
+| ☐ | `TMP-VTR-099` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-100` | SSD MASTER CADDY II | — | CASE-1094 |
+| ☐ | `TMP-VTR-116` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-117` | SSD MASTER CADDY II | — | CASE-1323 |
+| ☐ | `TMP-VTR-120` | SSD MASTER CADDY II | — | CASE-1325 |
+
+### BATT · Baterías (1)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `1393` | UPS CYBER POWER 1500VA AVR | CD1MU2002774 | — |
+
+### BNC · Cables BNC (1)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `1342` | BARRILITOS | — | — |
+
+### GRIP · Grip (2)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-113` | MATTHEWS MONITOR MOUNT FOR BABY (5/8") SPIGOT | — | CASE-1421 |
+| ☐ | `1876` | PIN INDIVIDUAL | — | — |
+
+### RIG · Rigs (20)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-112` | MONITOR HANDLE VESA COMPILANT INOVATIV | — | CASE-1421 |
+| ☐ | `TMP-VTR-123` | SMALLRIG ARTICULATING ARM | — | CASE-1174 |
+| ☐ | `TMP-VTR-124` | SMALLRIG ARTICULATING ARM | — | CASE-1157 |
+| ☐ | `TMP-VTR-125` | SMALLRIG ARTICULATING ARM | — | CASE-1142 |
+| ☐ | `TMP-VTR-126` | SMALLRIG ARTICULATING ARM | — | CASE-1126 |
+| ☐ | `TMP-VTR-114` | SMALLRIG ATOMX CAGE | — | CASE-1319 |
+| ☐ | `TMP-VTR-115` | SMALLRIG ATOMX CAGE | — | CASE-1321 |
+| ☐ | `TMP-VTR-118` | SMALLRIG ATOMX CAGE | — | CASE-1323 |
+| ☐ | `TMP-VTR-121` | SMALLRIG ATOMX CAGE | — | CASE-1325 |
+| ☐ | `TMP-VTR-101` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1449 |
+| ☐ | `TMP-VTR-102` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1453 |
+| ☐ | `TMP-VTR-103` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1070 |
+| ☐ | `TMP-VTR-105` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1077 |
+| ☐ | `TMP-VTR-107` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1198 |
+| ☐ | `TMP-VTR-108` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1185 |
+| ☐ | `TMP-VTR-109` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1192 |
+| ☐ | `TMP-VTR-110` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1211 |
+| ☐ | `TMP-VTR-111` | WOODEN CAMERA DIRECTORS MONITOR CAGE V3 | — | CASE-1204 |
+| ☐ | `TMP-VTR-127` | WOODEN CAMERA MONITOR MOUNT | — | — |
+| ☐ | `TMP-VTR-128` | WOODEN CAMERA MONITOR MOUNT | — | — |
+
+### RX · Receptores (6)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `20055` | TERADEK 1500 | 72ES220330459 | CASE-1204 |
+| ☐ | `20178` | TERADEK 1500 | 0223902327 | CASE-1192 |
+| ☐ | `20181` | TERADEK 1500 | 0223901606 | CASE-1185 |
+| ☐ | `20176` | TERADEK 750 MODULE | 0213900201 | — |
+| ☐ | `20179` | TERADEK 750 MODULE | 0213901768 | — |
+| ☐ | `20165` | TERADEK BOLT 6 1500 MODULE RX | 0229900822 | — |
+
+### VIDEO · Video (2)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `20141` | FREAKSHOW 2X4 12G | — | — |
+| ☐ | `20151` | FREAKSHOW 2X4 12G | — | — |
+
+### VTR · VTR (2)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `1408` | MODULO DIA 02 | — | — |
+| ☐ | `1407` | MODULO DIT 01 | — | — |
 
 ---
 
-## Identificar modelos (3)
+## Contar el lote
 
-Equipos cuyo modelo no aparece en ninguna hoja: el VTR puso el nombre del equipo en esa columna. Hay que mirar la máquina.
+**4 equipos.** Son lotes donde la cantidad de la hoja no cuadraba o no estaba. Hay que contarlos físicamente.
 
-### Cómputo (COM) — 3
+### ACC · Accesorios (3)
 
-- [ ] **TMP-VTR-034** · LAPTOP DE DATA H
-      Serial actual: JYJR042VQP · Cantidad: 1
-      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
-- [ ] **1293** · LAPTOP DE QTAKE G
-      Serial actual: FL99N9H3JL · Cantidad: 1
-      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
-- [ ] **1301** · LAPTOP LENOVO
-      Serial actual: PF3P1HHB · Cantidad: 1
-      Identificar la máquina y cargar su modelo. Ninguna hoja lo trae.
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `1458` | THUNDERBOLT 2 CABLE | — | — |
+| ☐ | `2150` | THUNDERBOLT 2 TO 3 ADAPTER | — | — |
+| ☐ | `2376` | THUNDERBOLT 3 CABLE | — | — |
 
----
+### HUB · Hubs (1)
 
-## Detectado en la auditoría, todavía sin marcar (34)
-
-Equipos de categorías que sí llevan serial de fábrica y entraron sin ninguno.
-No los marcó la importación porque la hoja simplemente venía vacía en ese campo,
-no porque hubiera un dato malo. Para un inventario profesional igual hacen falta.
-
-### Access points (AP) — 2
-
-- [ ] **TMP-VTR-031** · STARLINK GEN 1 — leer y cargar el serial
-- [ ] **20047** · TP-LINK AC1750 WIFI RANGE EXTENDER — leer y cargar el serial
-
-### Audio (AUDIO) — 7
-
-- [ ] **1759** · 2CAN SOLO INTERCOM TALKBACK — leer y cargar el serial
-- [ ] **20427** · POWER MUTE — leer y cargar el serial
-- [ ] **TMP-VTR-044** · POWER MUTE — leer y cargar el serial
-- [ ] **TMP-VTR-037** · SCARLETT 2I2 — leer y cargar el serial
-- [ ] **TMP-VTR-049** · SCARLETT 2I2 — leer y cargar el serial
-- [ ] **20426** · WHIRLWIND SP1X2 — leer y cargar el serial
-- [ ] **TMP-VTR-043** · WHIRLWIND SP1X2 — leer y cargar el serial
-
-### Color (COLOR) — 1
-
-- [ ] **1304** · SPYDER CHECKR COLOR CHART 24 — leer y cargar el serial
-
-### Monitores (MON) — 1
-
-- [ ] **TMP-VTR-045** · LILLIPUT 8X2" 1RU RACKMOUNT MONITORS — leer y cargar el serial
-
-### Receptores (RX) — 3
-
-- [ ] **20037** · TERADEK BOLT 1K XT DELUXE ANTENNA ARRAY — leer y cargar el serial
-- [ ] **20038** · TERADEK BOLT 1K XT DELUXE ANTENNA ARRAY — leer y cargar el serial
-- [ ] **TMP-VTR-011** · TERADEK BOLT 4K LT MAX RX — leer y cargar el serial
-
-### Video (VIDEO) — 20
-
-- [ ] **20371** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **20372** · AJA DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **TMP-VTR-053** · AJA GEN10 — leer y cargar el serial
-- [ ] **TMP-VTR-047** · AJA IOXT — leer y cargar el serial
-- [ ] **TMP-VTR-048** · AJA IOXT — leer y cargar el serial
-- [ ] **20024** · BLACKMAGIC VIDEO HUB 12X12 — leer y cargar el serial
-- [ ] **TMP-VTR-042** · BM MULTIVIEW — leer y cargar el serial
-- [ ] **TMP-VTR-050** · BM VIDEOHUB 20X20 — leer y cargar el serial
-- [ ] **TMP-VTR-040** · BM VIDEOHUB 40X40 — leer y cargar el serial
-- [ ] **TMP-VTR-041** · DECIMATOR QUAD — leer y cargar el serial
-- [ ] **TMP-VTR-052** · DECIMATOR QUAD — leer y cargar el serial
-- [ ] **TMP-VTR-035** · DELTACAST 3G — leer y cargar el serial
-- [ ] **20141** · FREAKSHOW 2X4 12G — leer y cargar el serial
-- [ ] **20151** · FREAKSHOW 2X4 12G — leer y cargar el serial
-- [ ] **20373** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **20374** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **TMP-VTR-032** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **TMP-VTR-033** · FREAKSHOW DIGITAL AMPLIFIER — leer y cargar el serial
-- [ ] **TMP-VTR-051** · QOD+ — leer y cargar el serial
-- [ ] **TMP-VTR-036** · THUNDERFACE DUO — leer y cargar el serial
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `2178` | SATECHI HUB | — | — |
 
 ---
 
-## Equipos NO cargados, a confirmar antes (2)
+## Confirmar el modelo
 
-Aparecen en las hojas pero **no están en el sistema**: cargarlos podría duplicar un
-equipo que ya existe. Hace falta confirmarlo mirando el aparato físico.
+**3 equipos.** Falta el modelo, o el que trae la hoja no corresponde al equipo. Se lee del equipo, no de la caja.
 
-- [ ] **20077** · TANGENT COLOR BALLS · hoja DIT
-      ¿Es el mismo aparato que el 20046 TANGENT RIPPLE ELEMENTS ya cargado? La hoja del DIT dice serial 209900449 y el cargado tiene 20900449 — un dígito de diferencia. Si son dos aparatos distintos, lo cargamos; si es uno solo, hay que corregir el serial.
-- [ ] **3302-1** · ECOFLOW BATTERY · hoja DIT
-      ¿Es una tercera EcoFlow o es la 20152 ya cargada? El serial de la 20152 termina en 3302, que es de donde parece salir este código. Si es una tercera, la cargamos con su serial.
+### COM · Cómputo (3)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `TMP-VTR-034` | LAPTOP DE DATA H | JYJR042VQP | — |
+| ☐ | `1293` | LAPTOP DE QTAKE G | FL99N9H3JL | — |
+| ☐ | `1301` | LAPTOP LENOVO | PF3P1HHB | — |
+
+---
+
+## Confirmar el nombre
+
+**1 equipos.** El nombre de la hoja era genérico o ambiguo. Con la marca y el modelo correctos, el app lo arma solo.
+
+### BATT · Baterías (1)
+
+| | Código | Equipo | Serial | Case |
+|---|---|---|---|---|
+| ☐ | `1891` | ADAPTADORES DE VM A GM | — | — |
+

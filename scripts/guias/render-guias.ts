@@ -17,6 +17,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { BrowserWindow, app } from "electron";
 
+import { MANUAL_SECTIONS, type ManualSection } from "./manual-sections";
+
 const REPO = `${process.env.HOME}/Dev/bukowskiOS`;
 const DATA = `${REPO}/.intake/guias/guia-data.json`;
 const OUT = process.env.GUIAS_OUT ?? `${process.env.HOME}/Desktop/guias-inventario`;
@@ -585,6 +587,213 @@ th { padding: 0 6pt 2.5pt 0; }
 // the second loadFile fail with a bare ERR_FAILED.
 let renderWindow: BrowserWindow | null = null;
 
+/** Minimal inline markdown: **bold**, `code`. Escaped first, so prose is safe. */
+const inline = (value: string) =>
+  escapeHtml(value)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+
+const buildManual = (data: GuiaData) => {
+  const vocabRows = (key: string) => {
+    const block = data.vocabularies[key];
+    return `<table>
+      <thead><tr><th style="width:20%">Lo que muestra el app</th><th style="width:18%">Valor guardado</th><th>Cuándo se usa</th></tr></thead>
+      <tbody>${block.values
+        .map(
+          (value) => `<tr>
+            <td><span class="chip tone-${value.tone}">${escapeHtml(value.label)}</span></td>
+            <td class="mono">${escapeHtml(value.stored)}</td>
+            <td>${escapeHtml(value.when)}</td>
+          </tr>`,
+        )
+        .join("")}</tbody></table>`;
+  };
+
+  const tables: Record<string, () => string> = {
+    columns: () => `<table>
+      <thead><tr><th style="width:14%">Campo</th><th style="width:11%"></th><th>Qué se escribe</th><th style="width:20%">Ejemplo</th></tr></thead>
+      <tbody>${data.columns
+        .map(
+          (column) => `<tr>
+            <td><strong>${escapeHtml(column.field)}</strong></td>
+            <td><span class="${column.required ? "req" : "opt"}">${column.required ? "obligatorio" : "si tiene"}</span></td>
+            <td>${escapeHtml(column.what)}</td>
+            <td class="mono">${escapeHtml(column.example)}</td>
+          </tr>`,
+        )
+        .join("")}</tbody></table>`,
+    condicion: () =>
+      `${vocabRows("condicion")}<p class="axis-caption">Y los otros dos ejes:</p>${vocabRows("custodia")}${vocabRows("propiedad")}`,
+    custodia: () => vocabRows("custodia"),
+    propiedad: () => vocabRows("propiedad"),
+    categorias: () =>
+      `<div class="cats">${data.categories
+        .map((row) => {
+          const flag = row.n === 0 ? " is-empty" : row.n === 1 ? " is-thin" : "";
+          return `<span class="cat${flag}"><b class="mono">${escapeHtml(row.code)}</b> ${escapeHtml(row.name)} <i>${row.n}</i></span>`;
+        })
+        .join("")}</div>
+      <p class="cats-note">El número es cuántos equipos hay hoy. ${
+        data.singleAssetCategories.length
+          ? `En ámbar, las que tienen un solo equipo (${data.singleAssetCategories.join(", ")}). `
+          : ""
+      }${data.emptyCategories.length ? `En gris, las que quedaron vacías (${data.emptyCategories.join(", ")}). ` : ""}Esta lista sale de la base: es la que el app ofrece hoy.</p>`,
+    pendientes: () =>
+      data.pendingFields.length
+        ? `<table>
+            <thead><tr><th style="width:24%">Campo pendiente</th><th style="width:16%">Equipos</th><th>Qué hay que hacer</th></tr></thead>
+            <tbody>${data.pendingFields
+              .map(
+                (row) => `<tr>
+                  <td><span class="chip tone-warn">${escapeHtml(row.field)}</span></td>
+                  <td class="mono">${row.n}</td>
+                  <td>Buscar <code class="mono">${escapeHtml(row.field)}</code> en Equipos los trae todos.</td>
+                </tr>`,
+              )
+              .join("")}</tbody></table>
+            <p class="cats-note">Son los pendientes abiertos hoy. La lista equipo por equipo está en <code class="mono">docs/import/pendientes-inventario.md</code>, que se genera del sistema.</p>`
+        : `<p class="cats-note">Hoy no hay ningún pendiente abierto.</p>`,
+    grupos: () => `<div class="pair">
+      <div class="card tone-info" style="border-left:4pt solid var(--info)">
+        <h3>${escapeHtml(data.groupKinds.case.label)}</h3>
+        <p>${escapeHtml(data.groupKinds.case.hint)}</p>
+      </div>
+      <div class="card tone-warn" style="border-left:4pt solid var(--warn)">
+        <h3>${escapeHtml(data.groupKinds.kit.label)}</h3>
+        <p>${escapeHtml(data.groupKinds.kit.hint)}</p>
+      </div>
+    </div>`,
+  };
+
+  const renderSection = (section: ManualSection) => `
+    <section class="chapter">
+      <div class="chapter-head">
+        <span class="chapter-number">${escapeHtml(section.number)}</span>
+        <h2>${escapeHtml(section.title)}</h2>
+      </div>
+      ${section.lede ? `<p class="chapter-lede">${inline(section.lede)}</p>` : ""}
+      ${(section.body ?? []).map((paragraph) => `<p>${inline(paragraph)}</p>`).join("")}
+      ${(section.list ?? [])
+        .map(
+          (group) => `<div class="steps">
+            <h3>${escapeHtml(group.title)}</h3>
+            <ol>${group.items.map((item) => `<li>${inline(item)}</li>`).join("")}</ol>
+          </div>`,
+        )
+        .join("")}
+      ${section.table ? tables[section.table]() : ""}
+      ${
+        section.checklist
+          ? `<div class="checklist">${section.checklist.map((item) => `<div>${inline(item)}</div>`).join("")}</div>`
+          : ""
+      }
+      ${(section.callouts ?? [])
+        .map(
+          (callout) => `<div class="callout tone-${
+            callout.kind === "note" ? "info" : callout.kind === "warn" ? "warn" : callout.kind === "bad" ? "bad" : "ok"
+          }">
+            ${callout.title ? `<strong>${escapeHtml(callout.title)}</strong>` : ""}
+            <p>${inline(callout.body)}</p>
+          </div>`,
+        )
+        .join("")}
+    </section>`;
+
+  return `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Manual de inventario</title><style>
+${SHARED_CSS}
+@page { size: A4; margin: 16mm 15mm 14mm; }
+body { font-size: 9.5pt; line-height: 1.5; }
+
+.cover { height: 232mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+.cover h1 { margin: 0; font-size: 44pt; line-height: 1; letter-spacing: -0.025em; font-weight: 700; }
+.cover .sub { margin: 14pt 0 0; font-size: 14pt; line-height: 1.4; color: var(--ink-soft); max-width: 46ch; }
+.cover .facts { display: flex; gap: 26pt; flex-wrap: wrap; }
+.cover .fact b { display: block; font-size: 22pt; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cover .fact span { font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.cover .foot { font-size: 8.5pt; color: var(--ink-faint); border-top: 1pt solid var(--rule); padding-top: 8pt; }
+
+.toc { page-break-after: always; }
+.toc h2 { margin: 0 0 10pt; font-size: 9pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.toc ol { margin: 0; padding: 0; list-style: none; }
+.toc li { display: flex; gap: 10pt; padding: 4pt 0; border-bottom: 0.5pt solid var(--rule-soft); font-size: 10.5pt; }
+.toc li b { font-family: "SFMono-Regular", Menlo, monospace; color: var(--ink-faint); font-size: 9pt; min-width: 20pt; }
+
+.chapter { page-break-inside: avoid; margin-top: 18pt; }
+.chapter:first-of-type { margin-top: 0; }
+.chapter-head { display: flex; align-items: baseline; gap: 9pt; border-bottom: 2pt solid var(--ink); padding-bottom: 5pt; margin-bottom: 9pt; }
+.chapter-number { font-family: "SFMono-Regular", Menlo, monospace; font-size: 12pt; color: var(--ink-faint); font-weight: 700; }
+.chapter h2 { margin: 0; font-size: 16pt; letter-spacing: -0.015em; font-weight: 700; }
+.chapter-lede { margin: 0 0 8pt; font-size: 11pt; line-height: 1.45; color: var(--ink-soft); }
+.chapter p { margin: 0 0 7pt; }
+.axis-caption { margin: 9pt 0 4pt !important; font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
+
+.steps { margin: 4pt 0 9pt; }
+.steps h3 { margin: 0 0 5pt; font-size: 8pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
+.steps ol { margin: 0; padding-left: 16pt; }
+.steps li { margin-bottom: 4.5pt; line-height: 1.45; }
+
+.callout { margin: 8pt 0; padding: 8pt 11pt; border-left: 4pt solid var(--tone); background: var(--tone-bg); border-radius: 0 4pt 4pt 0; }
+.callout strong { display: block; font-size: 9pt; color: var(--tone); margin-bottom: 2pt; }
+.callout p { margin: 0 !important; font-size: 9pt; line-height: 1.45; }
+
+.req { font-size: 7pt; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--bad); }
+.opt { font-size: 7pt; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--ink-faint); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin: 6pt 0; }
+.card { border: 1pt solid var(--rule); border-radius: 4pt; padding: 8pt 10pt; }
+.card h3 { margin: 0 0 3pt; font-size: 10.5pt; }
+.card p { margin: 0 !important; font-size: 9pt; line-height: 1.4; color: var(--ink-soft); }
+
+.cats { display: flex; flex-wrap: wrap; gap: 3.5pt; margin: 4pt 0; }
+.cat { display: inline-flex; align-items: baseline; gap: 4pt; padding: 2.5pt 6pt; border: 0.75pt solid var(--rule); border-radius: 3pt; font-size: 8pt; }
+.cat i { font-style: normal; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.cat.is-thin { border-color: var(--warn); background: var(--warn-bg); }
+.cat.is-empty { border-color: var(--rule-soft); color: var(--ink-faint); background: var(--paper-tint); }
+.cats-note { font-size: 8.5pt; color: var(--ink-soft); }
+
+.checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 16pt; margin: 4pt 0 8pt; }
+.checklist div { font-size: 9pt; line-height: 1.4; padding-left: 15pt; position: relative; }
+.checklist div::before { content: ""; position: absolute; left: 0; top: 2pt; width: 8pt; height: 8pt; border: 1pt solid var(--ink-soft); border-radius: 1.5pt; }
+
+code.mono { background: var(--paper-tint); padding: 0.5pt 3pt; border-radius: 2pt; }
+</style></head><body>
+
+<div class="cover">
+  <div>
+    <div class="kicker">Metadata Cine · Operaciones de almacén</div>
+    <h1>Cómo inventariamos<br>los equipos</h1>
+    <p class="sub">
+      Un inventario sirve cuando cualquiera puede responder tres preguntas sin llamar a nadie:
+      qué es, dónde está y si se puede usar. Esta guía fija las reglas para lograrlo — y cada una
+      nace de un error real que encontramos en nuestros propios documentos.
+    </p>
+  </div>
+  <div class="facts">
+    <div class="fact"><b>${data.totals.assets}</b><span>equipos</span></div>
+    <div class="fact"><b>${data.totals.categories}</b><span>categorías</span></div>
+    <div class="fact"><b>${data.totals.cases}</b><span>cases</span></div>
+    <div class="fact"><b>${data.totals.departments}</b><span>departamentos</span></div>
+    <div class="fact"><b>${data.totals.withPending}</b><span>con algo pendiente</span></div>
+  </div>
+  <div class="foot">
+    Versión 2.0 · ${data.generatedAt.slice(0, 10)} · Aplica a VTR · DIT · Data · Cámara · Grip<br>
+    Las tablas de valores, categorías y conteos se generan del sistema. Lo demás se escribe a mano.
+  </div>
+</div>
+
+<div class="toc">
+  <h2>Contenido</h2>
+  <ol>
+    ${MANUAL_SECTIONS.map((section) => `<li><b>${escapeHtml(section.number)}</b> ${escapeHtml(section.title)}</li>`).join("")}
+  </ol>
+</div>
+
+${MANUAL_SECTIONS.map(renderSection).join("")}
+
+</body></html>`;
+};
+
 const renderPdf = async (html: string, fileName: string, landscape = false) => {
   if (!renderWindow) {
     renderWindow = new BrowserWindow({ show: false, width: 1240, height: 1754 });
@@ -613,9 +822,11 @@ const main = async () => {
   console.log(`\n═══ guías imprimibles ═══\n`);
   await renderPdf(buildPoster(data), "afiche-almacen.pdf");
   await renderPdf(buildSheet(data), "referencia-inventario.pdf");
+  await renderPdf(buildManual(data), "manual-inventario.pdf");
 
   console.log(`\n  afiche     A3, para la pared`);
   console.log(`  referencia A4 a dos caras, para el clipboard`);
+  console.log(`  manual     A4, el documento completo`);
   console.log(`\n-> ${OUT}`);
   renderWindow?.destroy();
   app.exit(0);

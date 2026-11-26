@@ -1,149 +1,112 @@
 # Correo para el equipo técnico
 
 **Para:** equipo VTR, DATA y DIT
-**Asunto:** Inventario cargado al sistema — lo que necesitamos que confirmen (sin prisa)
+**Asunto:** El sistema de inventario ya está listo para probarlo — lo que necesitamos de ustedes
+
+> Reescrito el 2026-11-26. La versión anterior era del 2 de septiembre y hablaba de 317 equipos
+> cuando hoy hay 412; también describía un sistema que cambió bastante desde entonces.
+> Los números de aquí salen del sistema: si pasa tiempo antes de enviarlo, conviene correr
+> `scripts/guias/build-guia-data.ts` y actualizarlos.
 
 ---
 
 Buenas a todos,
 
-Ya cargamos al sistema el inventario que levantaron: **317 equipos**. Gracias, en serio
-— la información estaba mucho más completa de lo que esperábamos y eso hizo posible
-cargar todo de una vez.
+Gracias por el levantamiento que hicieron en agosto. Quiero ser claro con algo desde el
+principio: **ese inventario fue, además de un inventario, una prueba.** Queríamos ver qué
+pasa cuando se levanta equipo sin una guía clara y sin un sistema que ayude, para después
+construir el sistema que evite exactamente esos tropiezos.
 
-Sé que están en set, así que **esto no es urgente y no hay que hacerlo de un tirón**.
-La idea es que lo vayan resolviendo en los ratos libres. Todo el inventario ya está
-cargado y funcionando; lo que falta son detalles que solo se pueden confirmar con el
-equipo en la mano.
+Y funcionó. Encontramos cosas muy concretas, y **cada una de ellas ya es un cambio en la
+aplicación.** No les vamos a pedir que recuerden reglas: la mayoría de esas reglas ahora las
+aplica el app sola.
 
-## Cómo funciona el sistema, en corto
+## Lo que encontramos, y qué hicimos con cada cosa
 
-Tres cosas que conviene entender porque explican todo lo demás:
+**Un serial aparecía en 12 equipos distintos.** El `13DS222570029` estaba en un SmallHD Cine
+13", tres Atomos Sumo, dos Apollo, dos Odyssey y cuatro SmallHD 702. Es el resultado de
+llenar la primera celda y arrastrarla hacia abajo — le pasa a todo el mundo.
+→ **Ahora el app lo detecta** al importar y lo dice antes de guardar nada, con el serial y en
+cuántas filas está.
 
-**1. El código es la identidad del equipo.** Es único: dos equipos no pueden tener el
-mismo código, igual que dos personas no pueden tener la misma cédula. Si dos equipos
-comparten código, el sistema no puede guardar el segundo.
+**Seis equipos tenían el número del case como código.** El `1265` era el case donde estaban
+los cuatro Teradek, no el código de cada uno.
+→ **Ahora el app avisa** si el código que escribes coincide con el código de un case.
 
-**2. El serial es del fabricante y no se repite nunca.** Por eso el serial es lo que
-usamos para saber si dos líneas de dos hojas distintas son el mismo equipo o son dos
-equipos diferentes. Es el dato más valioso que nos pueden dar.
+**La cantidad quedaba dentro del nombre** (`SDI CABLES 12" - 4`), la marca quedaba al final
+(`STREAMDECK ELGATO`), o faltaba del todo (`LW-PX300`). 151 de 411 nombres tenían algo de eso.
+→ **Ya no se escribe el nombre.** Llenas marca y modelo, y el app lo arma. La cantidad tiene
+su propia casilla, así que no puede entrar; la marca va primera por construcción.
 
-**3. Un equipo que existe pero no está registrado, para el sistema no existe.** No se
-puede asignar a un proyecto, no se puede rastrear y no se puede reclamar si se pierde.
-Por eso cargamos **todo**, incluso lo que estaba incompleto, en vez de dejarlo fuera.
+**Había tres formas de decir «todavía no tiene código»:** 21 filas con `POR DEFINIR`, 8 con un
+guion o un asterisco, y el resto en blanco.
+→ **El app reconoce las tres** y asigna el siguiente código libre.
 
-## Lo que encontramos
+**530 de 857 filas no traían categoría.**
+→ **El app lo cuenta** en la vista previa antes de importar.
 
-Nada de esto es un regaño. Son cosas normales cuando se llena una hoja de cálculo entre
-varias personas y en distintos momentos. Las listo para que se entienda el porqué de lo
-que les vamos a pedir.
+## Tres cosas que cambiaron y conviene que sepan
 
-### El serial 13DS222570029 quedó repetido en 12 equipos
+**1. El nombre lo arma el app.** Marca + modelo. Si de verdad hace falta escribirlo a mano,
+puedes, y el app te avisa si quedó algo raro — pero te deja guardar. Nunca te va a trancar.
 
-Aparece en 12 equipos de 5 modelos distintos: SmallHD Cine 13", Atomos Sumo 19",
-Apollo 7", Odyssey 7Q" y SmallHD 702" Touch. Como un serial no se puede repetir, es
-casi seguro que se arrastró la celda hacia abajo al llenar la hoja.
+**2. «Pendiente» ahora es un campo de verdad.** Antes, si no sabías un dato, lo único que
+podías hacer era dejarlo vacío o escribir una nota que nadie volvía a encontrar. Ahora lo
+marcas como pendiente, aparece como etiqueta en la tabla, y **se puede buscar**: escribir
+«serial» en el buscador trae los equipos a los que les falta el serial.
 
-Esos 12 equipos entraron **sin serial**, porque un serial equivocado es peor que uno
-vacío: si mañana buscamos por ese número, aparecen 12 equipos y no sabemos cuál es.
-
-### Un mismo código en varios equipos
-
-El caso más grande es el **1265**, que quedó en 6 equipos distintos: 2 Teradek Serv Pro
-y 4 Teradek Link. Cada uno tiene su serial propio, así que son 6 equipos reales — pero
-un solo código no alcanza para seis.
-
-Pasó parecido con el **1891** (unos adaptadores VM a GM en la hoja de VTR y un cable
-USB en la de DIT) y con el **20416** (dos baterías Ryobi).
-
-Como no sabemos cuál de esos equipos es el que tiene la etiqueta pegada, **ninguno se
-quedó con el código original**. Todos entraron con código provisional y el código
-original quedó libre, esperando que ustedes nos digan cuál lo tiene.
-
-### Equipos que aparecían en dos hojas
-
-Varios equipos estaban en dos hojas a la vez. Cuando el serial coincidía, supimos que
-era el mismo equipo y lo unificamos en un solo registro:
-
-- La impresora de etiquetas Epson LW-PX300 estaba en VTR y en DATA
-- El SmallHD OLED 22" estaba en VTR y en DIT
-- Un Ruckus R710 estaba dos veces en la misma hoja de VTR
-
-Ese último es un buen ejemplo de por qué el serial importa tanto: una línea decía "POR
-DEFINIR" en el código y la otra ya traía el 20431. Gracias al serial supimos que era el
-mismo aparato y no cargamos dos.
-
-En cambio hubo dos casos donde el mismo serial trae **códigos distintos** y ahí sí
-necesitamos que confirmen:
-
-- **SmallHD OLED 22"** — VTR dice `20058`, DIT dice `1042`
-- **Elgato Streamdeck** — VTR dice `20049`, DIT dice `20048`
-
-### Dos seriales que no se pudieron leer
-
-- El **SmallHD 702" Touch (código 20174)** tiene el nombre del equipo escrito en la
-  columna del serial
-- El **iPad #2 (código 20370)** tiene el serial con caracteres tapados: `GG7DR#####GF`
-
-### Accesorios contados en dos hojas
-
-Cables Thunderbolt, adaptadores y el hub Satechi aparecen en DATA y en DIT con el mismo
-código y cantidades distintas. Como no tienen serial, no hay manera de saber si es un
-solo lote que se contó dos veces o si cada equipo tiene el suyo. Por ahora sumamos las
-cantidades.
-
-### Equipos sin código
-
-Hay equipos que entraron sin código asignado, entre ellos cosas de valor: los Teradek
-Bolt, los Ruckus, el Starlink y las 30 baterías Gold Mount. Todos existen y todos están
-cargados; solo les falta el código.
+**3. «Revisar» significa otra cosa.** Antes se usaba para «le falta un dato» y para «esto está
+raro físicamente», las dos. Resultado: 175 equipos aparecían como «hay que inspeccionar»
+cuando lo único que les faltaba era una casilla, y los que de verdad había que mirar quedaban
+perdidos entre ellos. Ahora son dos campos: **Revisar** es el estado físico, y **Pendiente**
+es el dato que falta.
 
 ## Lo que necesitamos de ustedes
 
-**Todo lo que está pendiente aparece marcado en el sistema de dos formas:**
+**252 pendientes repartidos en 177 equipos.** No es poco, pero está organizado **por tipo de
+trabajo**, no por categoría, porque cada bloque es una pasada distinta por el almacén:
 
-- Si el código empieza con **`TMP-`**, es un código provisional. Búsquenlo escribiendo
-  `TMP` en el buscador de inventario y sale la lista completa.
-- Si la condición dice **`Review`**, es que a ese equipo le falta confirmar algún dato.
-  Cada uno tiene una nota que dice exactamente qué falta.
+| Trabajo | Equipos |
+|---|---|
+| Confirmar la etiqueta y asignar el código real | 135 |
+| Leer el serial del equipo | 55 |
+| Confirmar la categoría (se hace en pantalla) | 54 |
+| Contar el lote | 4 |
+| Confirmar el modelo | 3 |
+| Confirmar el nombre | 1 |
 
-**Una regla importante: no impriman etiquetas de códigos que empiecen con `TMP-`.** Ese
-código va a cambiar cuando nos den el real, y la etiqueta quedaría inservible.
+La lista completa, equipo por equipo y con casillas para marcar, está en el documento
+**«Pendientes del inventario»**. Está ordenada para poder recorrerla sin brincar de un estante
+a otro.
 
-En orden de importancia, lo que más ayuda:
+**Una cosa importante: no impriman etiquetas de códigos que empiecen con `TMP-`.** Son
+provisionales: significan «este equipo no tenía código o el que tenía ya estaba en uso». El
+código real se confirma mirando la etiqueta pegada.
 
-**1. Los seriales de los 12 equipos del serial repetido.** Son monitores y grabadores
-caros; sin serial no los podemos reclamar a un seguro ni identificar si se confunden con
-los de otra casa.
+## Cómo va a ser la prueba
 
-**2. Cuál equipo tiene pegado el código 1265** (y el 1891 y el 20416). Con mirar la
-etiqueta física basta.
+No les vamos a entregar el sistema y desaparecer. El plan es:
 
-**3. Los códigos de los equipos que están con `TMP-`.** Si un equipo nunca ha tenido
-código, díganlo también — le asignamos uno nuevo.
+1. Instalamos la última versión en la computadora que definamos para el almacén.
+2. Imprimimos las guías: **un afiche para la pared** y **una hoja de dos caras** que se llevan.
+3. Hacemos **un día piloto con un par de módulos**, ustedes trabajando solos, nosotros mirando.
+4. Anotamos dónde se traban, qué falla, qué se puede hacer más obvio.
+5. Corregimos el app, la guía, o las dos, según lo que salga.
 
-**4. Los dos códigos en conflicto:** el SmallHD OLED 22" y el Elgato Streamdeck. Nos
-dicen cuál etiqueta está pegada y listo.
+Ese día, **lo que más nos sirve es lo que no funcione.** Si tienen que preguntar algo que el
+afiche debería contestar, el afiche está mal y lo arreglamos. Si una pantalla no se entiende,
+la pantalla está mal. No es una evaluación de ustedes: es la última pasada al sistema antes de
+darlo por terminado.
 
-**5. Los seriales del SmallHD 702" Touch y del iPad #2.**
+## Y una pregunta que nos falta resolver
 
-**6. Las cantidades reales de los cables y adaptadores.**
+Hay tres grupos cargados como cases que se llaman **MÓDULO VTR 01**, **MÓDULO VTR 02** y
+**KIT MANTENIMIENTO**. La diferencia entre un case y un kit en el sistema es una sola: de un
+case puedes sacar un equipo para usarlo solo, de un kit no.
 
-## Cómo pasarnos la información
+Entonces: **¿esos tres salen siempre completos, o a veces se saca una pieza?** Si salen
+siempre completos son kits y el sistema debe protegerlos. Si a veces se saca una pieza son
+cases. Ustedes saben esto mejor que nosotros.
 
-Como sea más cómodo: una foto de la etiqueta por WhatsApp sirve perfectamente. Si es una
-foto, que se lea el código y el serial. No hace falta llenar ninguna planilla.
-
-De aquí en adelante, para que esto no se vuelva a acumular, tres costumbres ayudan
-muchísimo:
-
-- **Cada equipo, su propio código.** Nunca el mismo código en dos equipos, aunque sean
-  idénticos.
-- **El serial se copia del equipo, nunca de la fila de arriba.** Si no se puede leer,
-  mejor dejarlo vacío que poner cualquier cosa.
-- **Si algo no aplica, dejarlo vacío.** No hace falta escribir "N/A".
-
-Cualquier duda me escriben. Y de nuevo, gracias — con esto ya podemos empezar a trabajar
-de verdad sobre el inventario.
-
-Ernesto
+Gracias de nuevo. Cualquier duda, se pregunta antes de escribir — un dato inventado es peor
+que uno ausente, porque el ausente se ve y el inventado se confía.
