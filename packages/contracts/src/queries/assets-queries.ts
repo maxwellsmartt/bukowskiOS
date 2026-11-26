@@ -223,6 +223,10 @@ export type AssetEditorSnapshot = {
   replacementValue: number | null;
   currentBookValue: number | null;
   ownershipType: string;
+  /** Who we rented it from; empty when the equipment is ours. */
+  rentalSupplier: string;
+  /** When it goes back to its owner; empty when the equipment is ours. */
+  rentalReturnDue: string;
   isActive: boolean;
   qrCodeValue: string;
   primaryCodeValue: string;

@@ -1008,7 +1008,10 @@
         "brandNotFirst": "La marca va primero, porque es como se busca.",
         "missingBrand": "Falta la marca. Si el equipo no tiene marca, está bien dejarlo así.",
         "notUppercase": "Los nombres van en mayúsculas, para que el buscador encuentre siempre lo mismo."
-      }
+      },
+      "rentalSupplier": "Rentado a",
+      "rentalReturnDue": "Devolver antes de",
+      "rentalReturnDueHint": "Cuándo hay que devolvérselo al dueño. No es lo mismo que cuándo vuelve del proyecto al almacén."
     },
     "status": {
       "available": "Disponible",

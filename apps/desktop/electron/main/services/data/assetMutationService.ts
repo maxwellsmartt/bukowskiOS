@@ -1347,6 +1347,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
             replacement_value,
             current_book_value,
             ownership_type,
+            rental_supplier,
+            rental_return_due,
             default_location_id,
             qr_code_value,
             notes,
@@ -1354,7 +1356,7 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
             created_at,
             updated_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
       ).run(
         assetId,
@@ -1371,6 +1373,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
         typeof input.replacementValue === "number" ? input.replacementValue : null,
         typeof input.currentBookValue === "number" ? input.currentBookValue : null,
         normalizeOptionalText(input.ownershipType) ?? "owned",
+        normalizeOptionalText(input.rentalSupplier),
+        normalizeOptionalText(input.rentalReturnDue),
         input.defaultLocationId?.trim() || null,
         primaryCode.codeValue,
         normalizeOptionalText(input.notes),
@@ -1642,6 +1646,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
             replacement_value = ?,
             current_book_value = ?,
             ownership_type = ?,
+            rental_supplier = ?,
+            rental_return_due = ?,
             default_location_id = ?,
             qr_code_value = ?,
             notes = ?,
@@ -1662,6 +1668,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
         typeof input.replacementValue === "number" ? input.replacementValue : null,
         typeof input.currentBookValue === "number" ? input.currentBookValue : null,
         normalizeOptionalText(input.ownershipType) ?? "owned",
+        normalizeOptionalText(input.rentalSupplier),
+        normalizeOptionalText(input.rentalReturnDue),
         resolvedDefaultLocationId,
         primaryCode.codeValue,
         normalizeOptionalText(input.notes),

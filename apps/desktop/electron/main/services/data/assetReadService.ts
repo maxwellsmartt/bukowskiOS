@@ -522,6 +522,8 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
               assets.default_location_id,
               assets.notes,
               assets.ownership_type,
+              assets.rental_supplier,
+              assets.rental_return_due,
               assets.is_active,
               asset_current_state.condition_status,
               asset_current_state.custody_status,
@@ -575,6 +577,8 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
             default_location_id: string | null;
             notes: string | null;
             ownership_type: string | null;
+            rental_supplier: string | null;
+            rental_return_due: string | null;
             is_active: number;
             condition_status: string;
             custody_status: string;
@@ -776,6 +780,8 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           replacementValue: asset.replacement_value,
           currentBookValue: asset.current_book_value,
           ownershipType: asset.ownership_type ?? "owned",
+          rentalSupplier: asset.rental_supplier ?? "",
+          rentalReturnDue: asset.rental_return_due ?? "",
           isActive: Boolean(asset.is_active),
           qrCodeValue: asset.qr_code_value === "—" ? "" : asset.qr_code_value,
           primaryCodeValue: primaryCodeValue ?? "",

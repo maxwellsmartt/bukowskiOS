@@ -1006,7 +1006,10 @@
         "brandNotFirst": "The brand goes first, because that is how people search.",
         "missingBrand": "No brand. If the equipment has none, leaving it out is fine.",
         "notUppercase": "Names go in uppercase, so search always finds the same thing."
-      }
+      },
+      "rentalSupplier": "Rented from",
+      "rentalReturnDue": "Return by",
+      "rentalReturnDueHint": "When it has to go back to its owner. Not the same as when it comes back from a project to the warehouse."
     },
     "status": {
       "available": "Available",

@@ -142,6 +142,16 @@ export type AssetEditorInput = {
   replacementValue?: number;
   currentBookValue?: number;
   ownershipType?: string;
+  /**
+   * Who we rented it from, and when it has to go back to them. Only meaningful
+   * when ownershipType is "rented" or "consigned".
+   *
+   * Not the same as an assignment's expected_return_at, which is the return from
+   * a project to our own warehouse. This one is money: missing it means paying
+   * for days we did not use.
+   */
+  rentalSupplier?: string;
+  rentalReturnDue?: string;
   qrCodeValue?: string;
   isActive?: boolean;
   totalQuantity?: number;

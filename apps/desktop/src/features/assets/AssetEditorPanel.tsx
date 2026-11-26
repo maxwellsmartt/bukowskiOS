@@ -25,6 +25,8 @@ export type AssetEditorDraft = {
   replacementValue?: number;
   currentBookValue?: number;
   ownershipType?: string;
+  rentalSupplier?: string;
+  rentalReturnDue?: string;
   qrCodeValue?: string;
 };
 
@@ -97,6 +99,8 @@ export const AssetEditorPanel = ({
     typeof initialValue?.currentBookValue === "number" ? String(initialValue.currentBookValue) : "",
   );
   const [ownershipType, setOwnershipType] = useState(initialValue?.ownershipType ?? "owned");
+  const [rentalSupplier, setRentalSupplier] = useState(initialValue?.rentalSupplier ?? "");
+  const [rentalReturnDue, setRentalReturnDue] = useState(initialValue?.rentalReturnDue ?? "");
   const [qrCodeValue, setQrCodeValue] = useState(initialValue?.qrCodeValue ?? initialValue?.primaryCodeValue ?? "");
 
   const title = mode === "create" ? t("assets.editor.titleNew") : t("assets.editor.titleEdit");
@@ -260,6 +264,30 @@ export const AssetEditorPanel = ({
               </SelectField>
             </label>
 
+            {ownershipType !== "owned" ? (
+              <>
+                <label className="action-field">
+                  <span className="action-field-label">{t("assets.editor.rentalSupplier")}</span>
+                  <input
+                    className="action-field-control"
+                    onChange={(event) => setRentalSupplier(event.target.value)}
+                    value={rentalSupplier}
+                  />
+                </label>
+
+                <label className="action-field">
+                  <span className="action-field-label">{t("assets.editor.rentalReturnDue")}</span>
+                  <input
+                    className="action-field-control"
+                    onChange={(event) => setRentalReturnDue(event.target.value)}
+                    type="date"
+                    value={rentalReturnDue ? rentalReturnDue.slice(0, 10) : ""}
+                  />
+                  <span className="field-hint field-hint-info">{t("assets.editor.rentalReturnDueHint")}</span>
+                </label>
+              </>
+            ) : null}
+
             <div className="action-form-section-label action-field-wide">{t("assets.editor.insuranceValues")}</div>
 
             <label className="action-field">
@@ -366,6 +394,11 @@ export const AssetEditorPanel = ({
               brand: normalizeOptional(brand),
               model: normalizeOptional(model),
               serialNumber: normalizeOptional(serialNumber),
+              // Only sent when the equipment is not ours; switching back to
+              // "owned" clears them rather than leaving a stale return date
+              // that nothing will ever act on.
+              rentalSupplier: ownershipType === "owned" ? undefined : normalizeOptional(rentalSupplier),
+              rentalReturnDue: ownershipType === "owned" ? undefined : normalizeOptional(rentalReturnDue),
               description: normalizeOptional(description),
               defaultLocationId: normalizeOptional(defaultLocationId),
               conditionStatus,

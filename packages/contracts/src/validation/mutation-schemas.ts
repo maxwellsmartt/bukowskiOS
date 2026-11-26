@@ -380,6 +380,8 @@ const assetEditorSchema = z
     replacementValue: z.number().finite().nonnegative().optional(),
     currentBookValue: z.number().finite().nonnegative().optional(),
     ownershipType: optionalTrimmedString,
+    rentalSupplier: optionalTrimmedString,
+    rentalReturnDue: optionalTrimmedString,
     qrCodeValue: optionalTrimmedString,
     isActive: z.boolean().optional(),
     totalQuantity: z.number().int().nonnegative().optional(),
