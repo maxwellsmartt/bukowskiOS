@@ -901,7 +901,13 @@
       "moreRowErrors_other": "{{count}} more row errors.",
       "reviewEditsTitle": "Review row edits",
       "moreRowIssues_one": "{{count}} more row issue.",
-      "moreRowIssues_other": "{{count}} more row issues."
+      "moreRowIssues_other": "{{count}} more row issues.",
+      "guards": {
+        "serialRepeatedInFile": "The same serial is on several rows: {{serial}} appears on {{rows}} ({{examples}}). A serial identifies one single unit — this is nearly always a cell dragged down. {{count}} serial(s) repeat in this file.",
+        "codeMatchesGroup": "Code {{code}} is already a {{groupKind}}'s code, not an asset's. {{name}} is using it. This happens when the case number gets written as the code for what is inside it. Affects {{count}} row(s).",
+        "rowsWithoutCategory": "{{count}} of {{total}} rows have no category. They can be imported and classified later, but they will not show up when filtering.",
+        "codePlaceholder": "{{count}} row(s) write the code as “{{spellings}}”, which means they do not have one yet. The app will assign the next free code instead of storing that text."
+      }
     },
     "reconciliation": {
       "apply": "Reconcile quantities",

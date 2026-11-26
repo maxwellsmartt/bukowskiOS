@@ -1,22 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import {
-  Boxes,
-  ChevronDown,
-  ChevronUp,
-  ClipboardList,
-  ExternalLink,
-  FileUp,
-  GitCompareArrows,
-  Import,
-  MoveRight,
-  OctagonX,
-  Plus,
-  ShieldCheck,
-  Siren,
-  SquarePen,
-  Trash2,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Boxes, ChevronDown, ChevronUp, ClipboardList, ExternalLink, FileUp, GitCompareArrows, Import, MoveRight, OctagonX, Plus, ShieldCheck, Siren, SquarePen, Trash2, X } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -63,6 +46,7 @@ import { uiPreferenceKeys, writePreference } from "@shared/lib/preferences";
 import { AssetAssignMovePanel, type AssetAssignMoveFormValue } from "./AssetAssignMovePanel";
 import { AssignToKitPanel, type AssignToKitFormValue } from "./AssignToKitPanel";
 import { mergeKitAssetSelections } from "./kitMergeSelection";
+import { findAssetImportGuards, isMissingValuePlaceholder, type AssetImportGuard } from "@shared/lib/assetImportGuards";
 import { notifyWorkspaceDataChanged } from "@shared/hooks/useWorkspaceDataRefresh";
 import { ModalShell } from "@shared/components/ModalShell";
 
@@ -334,6 +318,12 @@ type AssetCsvPreview = {
     allRowsExist: boolean;
     stockSource: "declaredQuantity" | "mergedRows";
     warnings: string[];
+    /**
+     * Mistakes the August sheets actually contained, caught before anything is
+     * written: a serial dragged down the column, a case number used as a code,
+     * rows with no category, a code that is really "no code yet".
+     */
+    guards: AssetImportGuard[];
   };
 };
 
@@ -917,10 +907,13 @@ const assignGeneratedAssetCsvCodes = (
 
   return {
     drafts: drafts.map((draft) => {
-      if (draft.internalCode.trim()) {
+      if (draft.internalCode.trim() && !isMissingValuePlaceholder(draft.internalCode)) {
         return draft;
       }
 
+      // "POR DEFINIR", "-" and "*" are three ways of writing "not yet", not
+      // three codes. Left alone they import as literal codes that every row
+      // using the same word would share.
       generatedCount += 1;
       const generatedCode = generateCode(draft.categoryId);
 
@@ -1106,6 +1099,8 @@ const buildAssetCsvPreview = ({
   catalog: {
     categories: AssetCsvCatalogOption[];
     locations: AssetCsvCatalogOption[];
+    /** Cases and kits, so a group's number used as an asset code is caught. */
+    kits?: Array<{ code: string; kind: string }>;
   };
   csvText: string;
   fileName: string;
@@ -1359,6 +1354,18 @@ const buildAssetCsvPreview = ({
       allRowsExist: drafts.length > 0 && importableDrafts.length === 0,
       stockSource,
       warnings: Array.from(warnings),
+      guards: findAssetImportGuards({
+        // The raw drafts, before codes are generated and rows merged: this has
+        // to see what the file said, not what the importer made of it.
+        rows: sanitizedRawDrafts.map((draft) => ({
+          rowNumber: draft.importRowNumber,
+          name: draft.name,
+          internalCode: draft.internalCode,
+          serialNumber: draft.serialNumber,
+          categoryId: draft.categoryId,
+        })),
+        existingGroupCodes: catalog.kits?.map((kit) => ({ code: kit.code, kind: kit.kind })) ?? [],
+      }),
     },
   };
 };
@@ -3963,6 +3970,24 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
                   {t("assets.csv.stats.errors")}
                 </span>
               </div>
+
+              {/*
+                The mistakes the August sheets actually contained, named before
+                anything is written. Each one is a counted error from
+                .intake/caso-estudio-porto-rico/evidencia-hojas.json, and none
+                of them blocks the import — a technician who cannot import
+                writes the inventory somewhere else, and then it does not exist.
+              */}
+              {csvImportPreview.summary.guards.length ? (
+                <div className="asset-import-guards">
+                  {csvImportPreview.summary.guards.map((guard) => (
+                    <div className="asset-import-guard" key={guard.kind}>
+                      <AlertTriangle size={14} />
+                      <span>{t(`assets.csv.guards.${guard.kind}`, guard.values)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
 
               {csvReviewDrafts.length ? (
                 <div className="asset-import-review">

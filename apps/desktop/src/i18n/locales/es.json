@@ -903,7 +903,13 @@
       "moreRowErrors_other": "{{count}} errores de fila más.",
       "reviewEditsTitle": "Revisar ediciones de filas",
       "moreRowIssues_one": "{{count}} problema de fila más.",
-      "moreRowIssues_other": "{{count}} problemas de fila más."
+      "moreRowIssues_other": "{{count}} problemas de fila más.",
+      "guards": {
+        "serialRepeatedInFile": "El mismo serial aparece en varias filas: {{serial}} está en {{rows}} ({{examples}}). Un serial identifica un solo equipo — esto casi siempre es una celda arrastrada hacia abajo. Hay {{count}} serial(es) repetido(s) en el archivo.",
+        "codeMatchesGroup": "El código {{code}} ya es el código de un {{groupKind}}, no de un equipo. {{name}} lo está usando. Pasa cuando se escribe el número del case como código de lo que va adentro. Afecta {{count}} fila(s).",
+        "rowsWithoutCategory": "{{count}} de {{total}} filas no traen categoría. Se pueden importar y clasificar después, pero no van a aparecer al filtrar.",
+        "codePlaceholder": "{{count}} fila(s) escriben el código como «{{spellings}}», que significa que todavía no tienen. El app les va a asignar el siguiente código libre en vez de guardar ese texto."
+      }
     },
     "reconciliation": {
       "apply": "Conciliar cantidades",

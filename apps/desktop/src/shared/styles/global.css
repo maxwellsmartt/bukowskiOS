@@ -28781,3 +28781,34 @@ input[type="number"] {
     transition: none !important;
   }
 }
+
+/*
+  CSV import guards: the mistakes the source sheets actually contained, named in
+  the preview before anything is written. Amber because they are warnings, not
+  refusals — the import still goes through.
+*/
+.asset-import-guards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.asset-import-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(200, 154, 86, 0.28);
+  border-radius: 10px;
+  background: rgba(200, 154, 86, 0.08);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.asset-import-guard svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--accent-warning);
+}
