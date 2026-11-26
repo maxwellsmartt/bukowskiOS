@@ -990,6 +990,15 @@
         "qrAuto": "Leave blank to generate it automatically",
         "shortDescription": "Short description",
         "optionalNote": "Optional note"
+      },
+      "nameAutoHint": "Built from the brand and model, so the quantity never ends up inside it and the brand never ends up last.",
+      "nameWriteByHand": "write it by hand",
+      "nameRebuild": "build it again",
+      "nameWarnings": {
+        "quantityInName": "The quantity looks like it ended up inside the name. Quantity has its own field.",
+        "brandNotFirst": "The brand goes first, because that is how people search.",
+        "missingBrand": "No brand. If the equipment has none, leaving it out is fine.",
+        "notUppercase": "Names go in uppercase, so search always finds the same thing."
       }
     },
     "status": {

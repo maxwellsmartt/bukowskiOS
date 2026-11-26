@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@shared/components/ConfirmDialog";
 import { SelectField } from "@shared/components/SelectField";
 import { StatusBadge } from "@shared/components/StatusBadge";
 import { SurfaceCard } from "@shared/components/SurfaceCard";
+import { composeAssetName, findAssetNameWarnings } from "@shared/lib/assetNaming";
 
 export type AssetEditorDraft = {
   name: string;
@@ -62,7 +63,11 @@ export const AssetEditorPanel = ({
 }: AssetEditorPanelProps) => {
   const { t } = useTranslation();
   const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
-  const [name, setName] = useState(initialValue?.name ?? "");
+  const [manualName, setManualName] = useState(initialValue?.name ?? "");
+  // Composed for a new asset; left alone for one that already exists, because
+  // "LAPTOP DE QTAKE G" is how that machine is known and the manual's own rule
+  // is to respect the equipment's name.
+  const [isNameAuto, setIsNameAuto] = useState(mode === "create");
   const [internalCode, setInternalCode] = useState(initialValue?.internalCode ?? "");
   const [categoryId, setCategoryId] = useState(initialValue?.categoryId ?? categories[0]?.id ?? "");
   const [brand, setBrand] = useState(initialValue?.brand ?? "");
@@ -100,6 +105,15 @@ export const AssetEditorPanel = ({
     [initialValue, qrCodeValue, t],
   );
 
+  const composedName = useMemo(() => composeAssetName({ brand, model }), [brand, model]);
+  // What actually gets saved: the composed name while the app is filling it in,
+  // the typed one once the technician takes over.
+  const name = isNameAuto ? composedName : manualName;
+  const nameWarnings = useMemo(
+    () => (isNameAuto ? [] : findAssetNameWarnings(manualName, { brand, model })),
+    [brand, isNameAuto, manualName, model],
+  );
+
   return (
     <SurfaceCard
       aside={
@@ -127,9 +141,62 @@ export const AssetEditorPanel = ({
       ) : null}
 
       <div className="action-form-grid">
+        {/*
+          Brand and model come before the name because the name is built from
+          them. The manual spends a page on MARCA + MODELO + RASGO and on the
+          six ways the sheets broke it; composing the name makes the formula
+          structural instead of a rule to remember. They used to sit behind
+          "more details" together with the serial — the three things a
+          technician actually reads off the equipment in hand.
+        */}
         <label className="action-field">
-          <span className="action-field-label">{t("assets.editor.name")}</span>
-          <input className="action-field-control" onChange={(event) => setName(event.target.value)} value={name} />
+          <span className="action-field-label">{t("assets.editor.brand")}</span>
+          <input className="action-field-control" onChange={(event) => setBrand(event.target.value)} value={brand} />
+        </label>
+
+        <label className="action-field">
+          <span className="action-field-label">{t("assets.editor.model")}</span>
+          <input className="action-field-control" onChange={(event) => setModel(event.target.value)} value={model} />
+        </label>
+
+        <label className="action-field action-field-wide">
+          <span className="action-field-label action-field-label-with-action">
+            {t("assets.editor.name")}
+            <button
+              className="action-field-label-action"
+              onClick={() => {
+                if (isNameAuto) {
+                  setManualName(composedName);
+                  setIsNameAuto(false);
+                  return;
+                }
+                setIsNameAuto(true);
+              }}
+              type="button"
+            >
+              {isNameAuto ? t("assets.editor.nameWriteByHand") : t("assets.editor.nameRebuild")}
+            </button>
+          </span>
+          <input
+            className="action-field-control"
+            onChange={(event) => setManualName(event.target.value)}
+            readOnly={isNameAuto}
+            value={name}
+          />
+          {isNameAuto ? (
+            <span className="field-hint field-hint-info">{t("assets.editor.nameAutoHint")}</span>
+          ) : (
+            nameWarnings.map((warning) => (
+              <span className="field-hint field-hint-warning" key={warning}>
+                {t(`assets.editor.nameWarnings.${warning}`)}
+              </span>
+            ))
+          )}
+        </label>
+
+        <label className="action-field">
+          <span className="action-field-label">{t("assets.editor.serial")}</span>
+          <input className="action-field-control" onChange={(event) => setSerialNumber(event.target.value)} value={serialNumber} />
         </label>
 
         <label className="action-field">
@@ -182,21 +249,6 @@ export const AssetEditorPanel = ({
         <summary className="detail-disclosure-summary">{t("assets.editor.moreDetails")}</summary>
         <div className="detail-disclosure-content">
           <div className="action-form-grid">
-            <label className="action-field">
-              <span className="action-field-label">{t("assets.editor.brand")}</span>
-              <input className="action-field-control" onChange={(event) => setBrand(event.target.value)} value={brand} />
-            </label>
-
-            <label className="action-field">
-              <span className="action-field-label">{t("assets.editor.model")}</span>
-              <input className="action-field-control" onChange={(event) => setModel(event.target.value)} value={model} />
-            </label>
-
-            <label className="action-field">
-              <span className="action-field-label">{t("assets.editor.serial")}</span>
-              <input className="action-field-control" onChange={(event) => setSerialNumber(event.target.value)} value={serialNumber} />
-            </label>
-
             <label className="action-field">
               <span className="action-field-label">{t("assets.editor.ownership")}</span>
               <SelectField onChange={(event) => setOwnershipType(event.target.value)} value={ownershipType}>

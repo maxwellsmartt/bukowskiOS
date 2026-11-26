@@ -992,6 +992,15 @@
         "qrAuto": "Déjalo en blanco para generarlo automáticamente",
         "shortDescription": "Descripción corta",
         "optionalNote": "Nota opcional"
+      },
+      "nameAutoHint": "Se arma con la marca y el modelo. Así nunca queda la cantidad adentro ni la marca al final.",
+      "nameWriteByHand": "escribirlo a mano",
+      "nameRebuild": "volver a armarlo",
+      "nameWarnings": {
+        "quantityInName": "Parece que la cantidad quedó dentro del nombre. La cantidad tiene su propio campo.",
+        "brandNotFirst": "La marca va primero, porque es como se busca.",
+        "missingBrand": "Falta la marca. Si el equipo no tiene marca, está bien dejarlo así.",
+        "notUppercase": "Los nombres van en mayúsculas, para que el buscador encuentre siempre lo mismo."
       }
     },
     "status": {

@@ -5919,6 +5919,41 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   text-transform: none;
 }
 
+/*
+  A label that carries a small action on its right — "write it by hand" next to
+  a field the app fills in. Spaced apart rather than adjacent so the action does
+  not read as part of the field's name.
+*/
+.action-field-label-with-action {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.action-field-label-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-info);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.action-field-label-action:hover {
+  color: var(--text-primary);
+}
+
+.action-field-control[readonly] {
+  /* Filled in by the app: readable, but clearly not a box to type in. */
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: default;
+}
+
 .action-field-control {
   min-width: 0;
   min-height: 38px;
