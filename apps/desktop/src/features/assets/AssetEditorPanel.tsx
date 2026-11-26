@@ -27,6 +27,7 @@ export type AssetEditorDraft = {
   ownershipType?: string;
   rentalSupplier?: string;
   rentalReturnDue?: string;
+  pendingFields?: string[];
   qrCodeValue?: string;
 };
 
@@ -45,6 +46,11 @@ type AssetEditorPanelProps = {
 
 const conditionOptions = ["Good", "Review", "Damaged"] as const;
 const ownershipValues = ["owned", "rented", "consigned"] as const;
+/**
+ * The closed list of what an asset can be missing. Same order the form asks for
+ * the fields in, so the row reads as "which of these do I not have".
+ */
+const pendingFieldValues = ["codigo", "serial", "categoria", "ubicacion", "modelo", "cantidad", "nombre"] as const;
 
 const normalizeOptional = (value: string) => {
   const nextValue = value.trim();
@@ -101,6 +107,7 @@ export const AssetEditorPanel = ({
   const [ownershipType, setOwnershipType] = useState(initialValue?.ownershipType ?? "owned");
   const [rentalSupplier, setRentalSupplier] = useState(initialValue?.rentalSupplier ?? "");
   const [rentalReturnDue, setRentalReturnDue] = useState(initialValue?.rentalReturnDue ?? "");
+  const [pendingFields, setPendingFields] = useState<string[]>(initialValue?.pendingFields ?? []);
   const [qrCodeValue, setQrCodeValue] = useState(initialValue?.qrCodeValue ?? initialValue?.primaryCodeValue ?? "");
 
   const title = mode === "create" ? t("assets.editor.titleNew") : t("assets.editor.titleEdit");
@@ -235,6 +242,31 @@ export const AssetEditorPanel = ({
             ))}
           </SelectField>
         </label>
+
+        <fieldset className="action-field action-field-wide pending-fieldset">
+          <legend className="action-field-label">{t("assets.editor.pending")}</legend>
+          <div className="pending-options">
+            {pendingFieldValues.map((field) => {
+              const isOn = pendingFields.includes(field);
+              return (
+                <button
+                  aria-pressed={isOn}
+                  className={`pending-option${isOn ? " is-on" : ""}`}
+                  key={field}
+                  onClick={() =>
+                    setPendingFields((current) =>
+                      current.includes(field) ? current.filter((value) => value !== field) : [...current, field],
+                    )
+                  }
+                  type="button"
+                >
+                  {t(`assets.pendingFields.${field}`)}
+                </button>
+              );
+            })}
+          </div>
+          <span className="field-hint field-hint-info">{t("assets.editor.pendingHint")}</span>
+        </fieldset>
 
         <label className="action-field">
           <span className="action-field-label">{t("assets.editor.condition")}</span>
@@ -399,6 +431,7 @@ export const AssetEditorPanel = ({
               // that nothing will ever act on.
               rentalSupplier: ownershipType === "owned" ? undefined : normalizeOptional(rentalSupplier),
               rentalReturnDue: ownershipType === "owned" ? undefined : normalizeOptional(rentalReturnDue),
+              pendingFields,
               description: normalizeOptional(description),
               defaultLocationId: normalizeOptional(defaultLocationId),
               conditionStatus,

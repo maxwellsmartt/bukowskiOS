@@ -227,6 +227,8 @@ export type AssetEditorSnapshot = {
   rentalSupplier: string;
   /** When it goes back to its owner; empty when the equipment is ours. */
   rentalReturnDue: string;
+  /** The open pending marks, so the editor opens with them already ticked. */
+  pendingFields: string[];
   isActive: boolean;
   qrCodeValue: string;
   primaryCodeValue: string;

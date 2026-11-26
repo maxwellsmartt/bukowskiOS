@@ -7,6 +7,67 @@ import { repairAssetCurrentStateFromActiveAssignments } from "../../electron/mai
 import { createTestDatabase } from "./helpers/createTestDatabase";
 
 describe("asset mutation service", () => {
+  it("records, keeps and resolves the fields an asset is still missing", () => {
+    // The manual's §08 now tells technicians to mark what they do not know
+    // instead of inventing it. That promise is only true if the editor can
+    // actually write the mark — reading it was not enough.
+    const { cleanup, database } = createTestDatabase("bukowski-asset-pending-write-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createAssetMutationService(database);
+
+    const existing = database
+      .prepare("SELECT id, internal_code, category_id FROM assets WHERE is_active = 1 LIMIT 1")
+      .get() as { id: string; internal_code: string; category_id: string };
+
+    const editBase = {
+      commandId: "cmd-pending-mark",
+      workspaceId: "workspace-metadata",
+      assetId: existing.id,
+      name: "EQUIPO DE PRUEBA",
+      internalCode: existing.internal_code,
+      categoryId: existing.category_id,
+      conditionStatus: "Good",
+      isActive: true,
+      actorType: "user" as const,
+      sourceChannel: "desktop" as const,
+    };
+
+    mutations.updateAsset({ ...editBase, pendingFields: ["serial", "categoria"] });
+    expect(reads.getAssetDetail(existing.id).editor?.pendingFields?.sort()).toEqual(["categoria", "serial"]);
+
+    // An edit that says nothing about pendings must leave them alone, so an
+    // import or an agent tool cannot wipe them by accident.
+    mutations.updateAsset({ ...editBase, commandId: "cmd-pending-untouched" });
+    expect(reads.getAssetDetail(existing.id).editor?.pendingFields?.sort()).toEqual(["categoria", "serial"]);
+
+    // Closing one resolves it rather than deleting it: the system keeps WHEN a
+    // gap was closed, which is the difference between "nothing is pending" and
+    // "nobody ever looked".
+    mutations.updateAsset({ ...editBase, commandId: "cmd-pending-resolve", pendingFields: ["serial"] });
+    expect(reads.getAssetDetail(existing.id).editor?.pendingFields).toEqual(["serial"]);
+
+    const resolved = database
+      .prepare("SELECT field, resolved_at FROM asset_pending_fields WHERE asset_id = ? ORDER BY field")
+      .all(existing.id) as Array<{ field: string; resolved_at: string | null }>;
+    expect(resolved).toHaveLength(2);
+    expect(resolved.find((row) => row.field === "categoria")?.resolved_at).toBeTruthy();
+    expect(resolved.find((row) => row.field === "serial")?.resolved_at).toBeNull();
+
+    // Re-marking a resolved field reopens the same row instead of duplicating.
+    mutations.updateAsset({ ...editBase, commandId: "cmd-pending-reopen", pendingFields: ["serial", "categoria"] });
+    const afterReopen = database
+      .prepare("SELECT COUNT(*) AS n FROM asset_pending_fields WHERE asset_id = ?")
+      .get(existing.id) as { n: number };
+    expect(afterReopen.n).toBe(2);
+    expect(reads.getAssetDetail(existing.id).editor?.pendingFields?.sort()).toEqual(["categoria", "serial"]);
+
+    // Clearing them all leaves nothing open.
+    mutations.updateAsset({ ...editBase, commandId: "cmd-pending-clear", pendingFields: [] });
+    expect(reads.getAssetDetail(existing.id).editor?.pendingFields).toEqual([]);
+
+    cleanup();
+  });
+
   it("assigns imported assets and then moves them while preserving project context", () => {
     const { cleanup, database } = createTestDatabase("bukowski-asset-mutation-test");
     const reads = createFoundationReadService(database);

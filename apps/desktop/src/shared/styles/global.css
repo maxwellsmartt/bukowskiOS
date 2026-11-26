@@ -28820,3 +28820,45 @@ input[type="number"] {
   gap: 4px;
   min-width: 0;
 }
+
+/*
+  "Still to confirm": toggles, not a dropdown, because an asset can be missing
+  several things at once and the technician has to see all the options to know
+  which ones apply.
+*/
+.pending-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pending-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.pending-option {
+  padding: 5px 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pending-option:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
+}
+
+.pending-option.is-on {
+  border-color: var(--accent-warning);
+  background: rgba(200, 154, 86, 0.14);
+  color: var(--accent-warning);
+  font-weight: 600;
+}

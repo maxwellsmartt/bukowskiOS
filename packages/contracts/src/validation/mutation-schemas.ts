@@ -382,6 +382,9 @@ const assetEditorSchema = z
     ownershipType: optionalTrimmedString,
     rentalSupplier: optionalTrimmedString,
     rentalReturnDue: optionalTrimmedString,
+    pendingFields: z
+      .array(z.enum(["codigo", "serial", "categoria", "ubicacion", "modelo", "cantidad", "nombre"]))
+      .optional(),
     qrCodeValue: optionalTrimmedString,
     isActive: z.boolean().optional(),
     totalQuantity: z.number().int().nonnegative().optional(),

@@ -782,6 +782,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           ownershipType: asset.ownership_type ?? "owned",
           rentalSupplier: asset.rental_supplier ?? "",
           rentalReturnDue: asset.rental_return_due ?? "",
+          pendingFields: (loadOpenPendingFields(db, [assetId]).get(assetId) ?? []).map((pending) => pending.field),
           isActive: Boolean(asset.is_active),
           qrCodeValue: asset.qr_code_value === "—" ? "" : asset.qr_code_value,
           primaryCodeValue: primaryCodeValue ?? "",

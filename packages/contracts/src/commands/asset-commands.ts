@@ -152,6 +152,18 @@ export type AssetEditorInput = {
    */
   rentalSupplier?: string;
   rentalReturnDue?: string;
+  /**
+   * Which fields this asset is still missing, from the closed list: codigo,
+   * serial, categoria, ubicacion, modelo, cantidad, nombre.
+   *
+   * The whole set, not a delta — what is sent becomes what is open, and
+   * anything dropped is marked resolved rather than deleted, so closing a
+   * pending leaves a trace of when it was closed.
+   *
+   * Omitted leaves the existing marks alone, so a caller that does not know
+   * about pendings (an import, an agent tool) cannot wipe them by accident.
+   */
+  pendingFields?: string[];
   qrCodeValue?: string;
   isActive?: boolean;
   totalQuantity?: number;

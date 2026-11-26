@@ -1011,7 +1011,9 @@
       },
       "rentalSupplier": "Rentado a",
       "rentalReturnDue": "Devolver antes de",
-      "rentalReturnDueHint": "Cuándo hay que devolvérselo al dueño. No es lo mismo que cuándo vuelve del proyecto al almacén."
+      "rentalReturnDueHint": "Cuándo hay que devolvérselo al dueño. No es lo mismo que cuándo vuelve del proyecto al almacén.",
+      "pending": "Pendiente por confirmar",
+      "pendingHint": "Marca lo que todavía no sabes, en vez de inventarlo o dejarlo vacío. Queda buscable: escribir «serial» en el buscador trae los que les falta."
     },
     "status": {
       "available": "Disponible",

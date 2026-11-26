@@ -214,6 +214,50 @@ const loadKitMemberships = (db: DatabaseSync, assetIds: string[]) => {
   return byAssetId;
 };
 
+/**
+ * Replaces the OPEN pending marks of an asset with the given set.
+ *
+ * Dropping a mark resolves it instead of deleting the row, so the system keeps
+ * when a gap was closed — which is the difference between "nothing is pending"
+ * and "nobody ever looked". Re-marking a field that was resolved reopens the
+ * same row rather than piling up duplicates.
+ *
+ * `undefined` means "do not touch", so a caller that knows nothing about
+ * pendings — a CSV import, an agent tool — cannot wipe them by accident.
+ */
+const writeAssetPendingFields = (
+  db: DatabaseSync,
+  assetId: string,
+  fields: string[] | undefined,
+  now: string,
+) => {
+  if (!fields) {
+    return;
+  }
+
+  const next = new Set(fields.map((field) => field.trim().toLowerCase()).filter(Boolean));
+
+  const open = db
+    .prepare("SELECT field FROM asset_pending_fields WHERE asset_id = ? AND resolved_at IS NULL")
+    .all(assetId) as Array<{ field: string }>;
+
+  for (const row of open) {
+    if (!next.has(row.field)) {
+      db.prepare(
+        "UPDATE asset_pending_fields SET resolved_at = ? WHERE asset_id = ? AND field = ? AND resolved_at IS NULL",
+      ).run(now, assetId, row.field);
+    }
+  }
+
+  for (const field of next) {
+    db.prepare(
+      `INSERT INTO asset_pending_fields (asset_id, field, note, created_at, resolved_at)
+       VALUES (?, ?, NULL, ?, NULL)
+       ON CONFLICT(asset_id, field) DO UPDATE SET resolved_at = NULL`,
+    ).run(assetId, field, now);
+  }
+};
+
 const ensureEntityExists = (value: string | undefined, label: string, map: Map<string, string>) => {
   if (!value) {
     return;
@@ -1383,6 +1427,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
         now,
       );
 
+      writeAssetPendingFields(db, assetId, input.pendingFields, now);
+
       const metadataJson = JSON.stringify({
         kind: "asset_created",
         internalCode,
@@ -1677,6 +1723,8 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
         now,
         input.assetId,
       );
+
+      writeAssetPendingFields(db, input.assetId, input.pendingFields, now);
 
       const metadataJson = JSON.stringify({
         kind: "asset_profile_updated",

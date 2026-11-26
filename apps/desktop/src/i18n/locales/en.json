@@ -1009,7 +1009,9 @@
       },
       "rentalSupplier": "Rented from",
       "rentalReturnDue": "Return by",
-      "rentalReturnDueHint": "When it has to go back to its owner. Not the same as when it comes back from a project to the warehouse."
+      "rentalReturnDueHint": "When it has to go back to its owner. Not the same as when it comes back from a project to the warehouse.",
+      "pending": "Still to confirm",
+      "pendingHint": "Mark what you do not know yet, instead of inventing it or leaving it blank. It stays searchable: typing “serial” in search brings back the ones that need one."
     },
     "status": {
       "available": "Available",
