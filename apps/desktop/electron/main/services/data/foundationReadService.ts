@@ -1803,6 +1803,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             COALESCE(locations.name, '—') AS location,
             COALESCE(users.full_name, '—') AS responsible,
             packing_slip_items.source_kit_id,
+            packing_slip_items.added_at,
             kits.name AS kit_name,
             kits.code AS kit_code,
             kits.kind AS kit_kind,
@@ -1836,6 +1837,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
       location: string;
       responsible: string;
       source_kit_id: string | null;
+      added_at: string | null;
       kit_name: string | null;
       kit_code: string | null;
       kit_kind: string | null;
@@ -1869,6 +1871,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
         unitInsuredValue: formatCurrency(unitInsuredValue),
         insuredTotalAmount,
         insuredTotal: formatCurrency(insuredTotalAmount),
+        addedAt: row.added_at,
         kitId: row.source_kit_id,
         kitName: row.kit_name ?? "",
         kitCode: row.kit_code ?? "",

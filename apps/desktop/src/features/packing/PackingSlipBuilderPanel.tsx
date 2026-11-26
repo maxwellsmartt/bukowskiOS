@@ -2,7 +2,13 @@ import { PackageCheck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { AssetListRow, CatalogSnapshot, PackingSlipAssetSelection, ProjectCardRow } from "@contracts";
+import type {
+  AssetListRow,
+  CatalogSnapshot,
+  PackingSlipAssetSelection,
+  PackingSlipRow,
+  ProjectCardRow,
+} from "@contracts";
 import { useProjectDetail } from "@features/projects/useProjectsData";
 import { SelectField } from "@shared/components/SelectField";
 import { SurfaceCard } from "@shared/components/SurfaceCard";
@@ -10,6 +16,12 @@ import { resolveAssetPackingAvailability, summarizeUnavailableAssets } from "@sh
 
 export type PackingSlipBuilderDraft = {
   assetSelections: PackingSlipAssetSelection[];
+  /**
+   * Put this equipment on a slip the crew already has, instead of opening a new
+   * one. The day-12 rental: a parallel slip or a close-and-reissue both lose the
+   * document they are holding.
+   */
+  appendToSlipId?: string;
   projectId: string;
   projectUnitId?: string;
   departmentId?: string;
@@ -23,6 +35,8 @@ type PackingSlipBuilderPanelProps = {
   defaultProjectId: string | null;
   departments: CatalogSnapshot["departments"];
   error: string | null;
+  /** Slips still open, so late arrivals can join one instead of starting another. */
+  openSlips?: PackingSlipRow[];
   initialAssetSelections?: PackingSlipAssetSelection[];
   isSubmitting: boolean;
   onAssetSelectionsChange?: (selections: PackingSlipAssetSelection[]) => void;
@@ -65,6 +79,7 @@ export const PackingSlipBuilderPanel = ({
   initialAssetSelections,
   isSubmitting,
   onClose,
+  openSlips,
   onSubmit,
   projects,
   selectedAssets,
@@ -78,6 +93,25 @@ export const PackingSlipBuilderPanel = ({
   const [departmentId, setDepartmentId] = useState(defaultDepartmentId ?? "");
   const [responsibleUserId, setResponsibleUserId] = useState("");
   const [returnDueAt, setReturnDueAt] = useState("");
+  const [appendToSlipId, setAppendToSlipId] = useState("");
+
+  // Only slips of the chosen project, and only ones still open. A closed slip
+  // is a finished document.
+  const appendableSlips = useMemo(
+    () =>
+      (openSlips ?? []).filter(
+        (slip) => slip.projectId === projectId && slip.status !== "Closed" && slip.lifecycleState === "operational",
+      ),
+    [openSlips, projectId],
+  );
+  const appendTarget = appendableSlips.find((slip) => slip.id === appendToSlipId) ?? null;
+
+  useEffect(() => {
+    // Switching project leaves the chosen slip belonging to the old one.
+    if (appendToSlipId && !appendTarget) {
+      setAppendToSlipId("");
+    }
+  }, [appendTarget, appendToSlipId]);
   const [notes, setNotes] = useState("");
   const [quantityByAssetId, setQuantityByAssetId] = useState<Record<string, number>>({});
   const userTouchedResponsibleRef = useRef(false);
@@ -277,9 +311,35 @@ export const PackingSlipBuilderPanel = ({
           </SelectField>
         </label>
 
+        {appendableSlips.length ? (
+          <label className="action-field action-field-wide">
+            <span className="action-field-label">{t("packing.builder.destination")}</span>
+            <SelectField onChange={(event) => setAppendToSlipId(event.target.value)} value={appendToSlipId}>
+              <option value="">{t("packing.builder.destinationNew")}</option>
+              {appendableSlips.map((slip) => (
+                <option key={slip.id} value={slip.id}>
+                  {t("packing.builder.destinationExisting", {
+                    slip: slip.number,
+                    department: slip.department,
+                    count: slip.itemCount,
+                  })}
+                </option>
+              ))}
+            </SelectField>
+            <span className="field-hint field-hint-info">
+              {appendTarget
+                ? t("packing.builder.destinationAppendHint", {
+                    slip: appendTarget.number,
+                    responsible: appendTarget.responsible,
+                  })
+                : t("packing.builder.destinationNewHint")}
+            </span>
+          </label>
+        ) : null}
+
         <label className="action-field">
           <span className="action-field-label">{t("packing.builder.department")}</span>
-          <SelectField onChange={(event) => setDepartmentId(event.target.value)} value={departmentId}>
+          <SelectField disabled={Boolean(appendTarget)} onChange={(event) => setDepartmentId(event.target.value)} value={departmentId}>
             <option value="">{t("packing.builder.noDepartment")}</option>
             {departmentOptions.map((department) => (
               <option key={department.id} value={department.id}>
@@ -291,7 +351,7 @@ export const PackingSlipBuilderPanel = ({
 
         <label className="action-field">
           <span className="action-field-label">{t("packing.builder.unit")}</span>
-          <SelectField disabled={!projectId} onChange={(event) => setProjectUnitId(event.target.value)} value={projectUnitId}>
+          <SelectField disabled={!projectId || Boolean(appendTarget)} onChange={(event) => setProjectUnitId(event.target.value)} value={projectUnitId}>
             <option value="">{projectId ? t("packing.builder.noSpecificUnit") : t("packing.builder.chooseProjectFirst")}</option>
             {projectDetail.units.map((unit) => (
               <option key={unit.id} value={unit.id}>
@@ -305,23 +365,25 @@ export const PackingSlipBuilderPanel = ({
           <span className="action-field-label">{t("packing.builder.returnDue")}</span>
           <input
             className="action-field-control"
+            disabled={Boolean(appendTarget)}
             onChange={(event) => {
               userTouchedReturnRef.current = true;
               setReturnDueAt(event.target.value);
             }}
             type="datetime-local"
-            value={returnDueAt}
+            value={appendTarget ? "" : returnDueAt}
           />
         </label>
 
         <label className="action-field">
           <span className="action-field-label">{t("packing.builder.responsible")}</span>
           <SelectField
+            disabled={Boolean(appendTarget)}
             onChange={(event) => {
               userTouchedResponsibleRef.current = true;
               setResponsibleUserId(event.target.value);
             }}
-            value={responsibleUserId}
+            value={appendTarget ? "" : responsibleUserId}
           >
             <option value="">{t("packing.builder.autoOwner")}</option>
             {users.map((user) => (
@@ -359,18 +421,27 @@ export const PackingSlipBuilderPanel = ({
                 assetId: asset.id,
                 quantity: asset.requestedQuantity,
               })),
+              appendToSlipId: appendTarget ? appendTarget.id : undefined,
               projectId: projectId.trim(),
-              projectUnitId: normalizeOptional(projectUnitId),
-              departmentId: normalizeOptional(departmentId),
-              responsibleUserId: normalizeOptional(responsibleUserId),
-              returnDueAt: normalizeOptional(returnDueAt),
+              // The slip owns these once it exists; sending them would imply the
+              // append can re-point a document the crew already holds.
+              projectUnitId: appendTarget ? undefined : normalizeOptional(projectUnitId),
+              departmentId: appendTarget ? undefined : normalizeOptional(departmentId),
+              responsibleUserId: appendTarget ? undefined : normalizeOptional(responsibleUserId),
+              returnDueAt: appendTarget ? undefined : normalizeOptional(returnDueAt),
               notes: normalizeOptional(notes),
             })
           }
           type="button"
         >
           <PackageCheck size={14} />
-          <span>{isSubmitting ? t("packing.builder.issuing") : t("packing.builder.issueSlip")}</span>
+          <span>
+            {isSubmitting
+              ? t("packing.builder.issuing")
+              : appendTarget
+                ? t("packing.builder.addToSlip", { slip: appendTarget.number })
+                : t("packing.builder.issueSlip")}
+          </span>
         </button>
       </div>
     </SurfaceCard>

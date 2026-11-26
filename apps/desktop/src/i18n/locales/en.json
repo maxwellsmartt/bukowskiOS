@@ -2463,7 +2463,13 @@
       "notes": "Notes",
       "optionalNote": "Optional note",
       "issuing": "Issuing…",
-      "issueSlip": "Issue packing slip"
+      "issueSlip": "Issue packing slip",
+      "destination": "Where it goes",
+      "destinationNew": "Open a new packing slip",
+      "destinationExisting": "Add to {{slip}} · {{department}} ({{count}} items)",
+      "destinationNewHint": "Issues a new document with the details you fill in below.",
+      "destinationAppendHint": "Joins {{slip}}, which the crew already has. Keeps its project, its responsible ({{responsible}}) and its return date, and is marked with today's date.",
+      "addToSlip": "Add to {{slip}}"
     },
     "detail": {
       "title": "Packing details",

@@ -33,7 +33,7 @@ import { useToast } from "@app/providers/ToastProvider";
 import { useWorkspace } from "@app/providers/WorkspaceProvider";
 import { useCompareTray } from "@app/providers/CompareTrayContext";
 import { PackingSlipBuilderPanel, type PackingSlipBuilderDraft } from "@features/packing/PackingSlipBuilderPanel";
-import { createPackingSlip } from "@features/packing/usePackingData";
+import { createPackingSlip, usePackingList } from "@features/packing/usePackingData";
 import { createCatalogEntity, updateCatalogEntity, useCatalogData } from "@features/projects/useProjectsData";
 import { DataTable, type DataTableRowAction } from "@shared/components/DataTable";
 import { GuidedEmptyState } from "@shared/components/GuidedEmptyState";
@@ -1464,6 +1464,15 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
     sortBy: "name",
     sortDirection: "asc",
   });
+  // Slips still open, so equipment arriving mid-project can join the document
+  // the crew already has instead of starting a parallel one.
+  const { data: packingSlips } = usePackingList({
+    workspaceId: activeWorkspaceId,
+    scopeProjectId: null,
+    search: "",
+    sortBy: "issuedDate",
+    sortDirection: "desc",
+  });
   const navigate = useNavigate();
   const routeState = (location.state ?? null) as AssetsRouteState | null;
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
@@ -2264,6 +2273,7 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
         assetIds: selectedRowIds,
         assetSelections: formValue.assetSelections,
         sourceKitId: assignMoveSourceKitId ?? undefined,
+        appendToSlipId: formValue.appendToSlipId,
         projectId: formValue.projectId,
         projectUnitId: formValue.projectUnitId,
         departmentId: formValue.departmentId,
@@ -3441,6 +3451,7 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
             initialAssetSelections={selectedAssetSelections}
             isSubmitting={isSubmittingPacking}
             onAssetSelectionsChange={updateCartSelections}
+            openSlips={packingSlips}
             onClose={() => {
               setPackingPanelOpen(false);
               setPackingError(null);

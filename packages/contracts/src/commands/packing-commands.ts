@@ -13,6 +13,16 @@ export type CreatePackingSlipCommand = {
   assetIds: string[];
   assetSelections?: PackingSlipAssetSelection[];
   sourceKitId?: string;
+  /**
+   * Add these assets to a slip that is already issued, instead of opening a new
+   * one. This is the day-12 rental case: the equipment belongs on the slip the
+   * crew already has, and a parallel slip or a close-and-reissue both lose that.
+   *
+   * The slip's own project, unit, department, responsible and return date are
+   * kept — appending must not quietly re-point an issued document. The added
+   * items carry `added_at`, and the PDF prints them in their own dated section.
+   */
+  appendToSlipId?: string;
   projectId: string;
   projectUnitId?: string;
   departmentId?: string;

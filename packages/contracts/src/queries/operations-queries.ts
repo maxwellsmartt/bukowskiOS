@@ -79,6 +79,12 @@ export type PackingSlipItemRow = {
   unitInsuredValue: string;
   insuredTotalAmount: number | null;
   insuredTotal: string;
+  /**
+   * When this item joined the slip. null means it was part of the original
+   * issue; a timestamp means it arrived later — a rental on day 12 of a shoot —
+   * and the printed slip shows it in its own dated section.
+   */
+  addedAt: string | null;
   kitId: string | null;
   kitName: string;
   kitCode: string;

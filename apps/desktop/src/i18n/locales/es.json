@@ -2467,7 +2467,13 @@
       "notes": "Notas",
       "optionalNote": "Nota opcional",
       "issuing": "Emitiendo…",
-      "issueSlip": "Emitir packing slip"
+      "issueSlip": "Emitir packing slip",
+      "destination": "A dónde va",
+      "destinationNew": "Crear un packing slip nuevo",
+      "destinationExisting": "Agregar a {{slip}} · {{department}} ({{count}} equipos)",
+      "destinationNewHint": "Se emite un documento nuevo con los datos que llenes abajo.",
+      "destinationAppendHint": "Se suma a {{slip}}, que ya tiene el crew. Mantiene su proyecto, su responsable ({{responsible}}) y su fecha de devolución, y queda marcado con la fecha de hoy.",
+      "addToSlip": "Agregar a {{slip}}"
     },
     "detail": {
       "title": "Detalles del packing",

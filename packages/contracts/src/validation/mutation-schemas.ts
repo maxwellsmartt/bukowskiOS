@@ -624,6 +624,8 @@ export const createPackingSlipSchema = z
       )
       .optional(),
     sourceKitId: optionalTrimmedString,
+    /** Append to an already-issued slip instead of opening a new one. */
+    appendToSlipId: optionalTrimmedString,
     projectId: nonEmptyString,
     projectUnitId: optionalTrimmedString,
     departmentId: optionalTrimmedString,

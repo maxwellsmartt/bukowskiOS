@@ -4,6 +4,17 @@ import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
 
+/**
+ * "CASE · CASE 1007 · SMALLHD (CASE-1007)" reads as a stutter. The label is
+ * dropped when the group's own name already opens with it, which is how the
+ * Porto Rico import named them.
+ */
+const buildGroupHeading = (kind: string | null | undefined, name: string, code: string) => {
+  const label = kind === "case" ? "CASE" : "KIT";
+  const trimmedName = name.trim();
+  const heading = trimmedName.toUpperCase().startsWith(label) ? trimmedName : `${label} · ${trimmedName}`;
+  return code ? `${heading} (${code})` : heading;
+};
 type PackingSlipPdfPayload = {
   slipNumber: string;
   projectCode: string;
@@ -34,6 +45,8 @@ type PackingSlipPdfPayload = {
     responsible: string;
     status: string;
     kitId: string | null;
+    /** When the item joined the slip; null means it was on the original issue. */
+    addedAt?: string | null;
     kitName: string;
     kitCode: string;
     /** "case" prints a CASE header, anything else prints KIT. */
@@ -381,6 +394,12 @@ export const createDocumentGenerationService = () => ({
     const surfaceBackground = "#f7f8fa";
     const accentBackground = "#141619";
     const kitHeaderBackground = "#4b5563";
+    // The "added later" band: amber, the same meaning the app gives that hue
+    // (--accent-warning), pushed to print saturation. Dark text on a light fill
+    // so it survives a black-and-white warehouse printer.
+    const addedBandBackground = "#fdf4e3";
+    const addedBandBorder = "#c89a56";
+    const addedBandText = "#6b4c15";
     const columnGap = 16;
     const headerHeight = 78;
     const footerReserve = 124;
@@ -417,6 +436,7 @@ export const createDocumentGenerationService = () => ({
             quantity: number;
             serialNumbers: string[];
             kitId: string | null;
+            addedAt: string | null;
             kitName: string;
             kitCode: string;
             kitKind: string;
@@ -424,7 +444,7 @@ export const createDocumentGenerationService = () => ({
           }
         >
       >((map, item) => {
-        const key = [item.kitId ?? "", item.code, item.name, item.location || "—"].join("::");
+        const key = [item.kitId ?? "", item.addedAt ?? "", item.code, item.name, item.location || "—"].join("::");
         const existing = map.get(key);
 
         if (existing) {
@@ -442,6 +462,7 @@ export const createDocumentGenerationService = () => ({
           quantity: item.quantity,
           serialNumbers: item.serialNumber && item.serialNumber !== "—" ? [item.serialNumber] : [],
           kitId: item.kitId,
+          addedAt: item.addedAt ?? null,
           kitName: item.kitName,
           kitCode: item.kitCode,
           kitKind: item.kitKind ?? "kit",
@@ -449,10 +470,15 @@ export const createDocumentGenerationService = () => ({
         });
         return map;
       }, new Map()),
-    ).map(([, item]) => ({
-      ...item,
-      serialLabel: item.serialNumbers.length ? item.serialNumbers.join(" · ") : "—",
-    }));
+    )
+      .map(([, item]) => ({
+        ...item,
+        serialLabel: item.serialNumbers.length ? item.serialNumbers.join(" · ") : "—",
+      }))
+      // What left at issue time first, then each later arrival by its date. A
+      // slip that grew mid-project is only checkable if the paper says which
+      // lines were there from the start.
+      .sort((left, right) => (left.addedAt ?? "").localeCompare(right.addedAt ?? ""));
 
     document.roundedRect(cardLeft, top, cardWidth, headerHeight, 16).strokeColor(accentBackground).lineWidth(1.1).stroke();
     drawMetadataLogo(document, cardLeft + 20, top + 16);
@@ -565,7 +591,38 @@ export const createDocumentGenerationService = () => ({
       cursorY += 54;
     } else {
       let currentKitId: string | null = null;
+      let currentAddedDay: string | null = null;
       groupedItems.forEach((item, index) => {
+        // A dated divider before the first line that joined on a given day, so
+        // the printed slip says what left at issue time and what arrived later.
+        // Without it a late addition is indistinguishable from an original line
+        // and the document stops matching what the crew signed for.
+        const addedDay = item.addedAt ? item.addedAt.slice(0, 10) : null;
+        if (addedDay && addedDay !== currentAddedDay) {
+          currentAddedDay = addedDay;
+          currentKitId = null; // force the group header to redraw under the divider
+          const dividerHeight = 20;
+          if (cursorY + dividerHeight + 34 > document.page.height - document.page.margins.bottom - footerReserve) {
+            document.addPage();
+            cursorY = document.page.margins.top;
+            drawTableHeader();
+          }
+          document
+            .roundedRect(cardLeft, cursorY - 3, cardWidth, dividerHeight, 7)
+            .fillAndStroke(addedBandBackground, addedBandBorder);
+          // No character spacing on a date: it pulls the digits apart and the
+          // day stops reading as a day. Written the way it is read out loud here.
+          const [addedYear, addedMonth, addedDayOfMonth] = addedDay.split("-");
+          document.font("Helvetica-Bold").fillColor(addedBandText).fontSize(8).text(
+            `AGREGADO EL ${addedDayOfMonth}/${addedMonth}/${addedYear}`,
+            cardLeft + tableInset,
+            cursorY + 5,
+            { width: cardWidth - tableInset * 2, lineBreak: false, ellipsis: true },
+          );
+          document.font("Helvetica");
+          cursorY += dividerHeight + 5;
+        }
+
         if (item.kitId !== currentKitId) {
           currentKitId = item.kitId;
           if (item.kitId) {
@@ -577,7 +634,7 @@ export const createDocumentGenerationService = () => ({
             }
             document.roundedRect(cardLeft, cursorY - 3, cardWidth, kitHeadingHeight, 7).fill(kitHeaderBackground);
             document.font("Helvetica-Bold").fillColor("#eef2f8").fontSize(8).text(
-              `${item.kitKind === "case" ? "CASE" : "KIT"} · ${item.kitName}${item.kitCode ? ` (${item.kitCode})` : ""}`,
+              buildGroupHeading(item.kitKind, item.kitName, item.kitCode),
               cardLeft + tableInset,
               cursorY + 6,
               { width: cardWidth - tableInset * 2, lineBreak: false, ellipsis: true },

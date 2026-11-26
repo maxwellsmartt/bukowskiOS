@@ -9,6 +9,190 @@ import { bootstrapAdminFoundation } from "../../electron/main/services/data/admi
 import { createTestDatabase } from "./helpers/createTestDatabase";
 
 describe("packing mutation service", () => {
+  it("adds equipment to a slip that is already issued, dated and on the same document", () => {
+    // The day-12 rental. Until packing slips could grow, the only moves were a
+    // parallel slip, a close-and-reissue (which is how the first Porto Rico
+    // reissue closed all three slips and created none), or no record at all.
+    const { cleanup, database } = createTestDatabase("bukowski-packing-append-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createPackingMutationService(database);
+
+    const issued = mutations.createPackingSlip({
+      commandId: "cmd-append-issue",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-1"],
+      projectId: "project-archipielago",
+      responsibleUserId: "user-paola",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    const appended = mutations.createPackingSlip({
+      commandId: "cmd-append-later",
+      workspaceId: "workspace-metadata",
+      appendToSlipId: issued.packingSlipId,
+      assetIds: ["asset-legacy-rentman-2"],
+      projectId: "project-archipielago",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    // Same document, same number — not a second slip.
+    expect(appended.packingSlipId).toBe(issued.packingSlipId);
+    expect(appended.slipNumber).toBe(issued.slipNumber);
+    expect(appended.summary).toContain("added to");
+
+    const detail = reads.getPackingSlipDetail(issued.packingSlipId);
+    expect(detail.items).toHaveLength(2);
+
+    const original = detail.items.find((item) => item.assetId === "asset-legacy-rentman-1");
+    const later = detail.items.find((item) => item.assetId === "asset-legacy-rentman-2");
+    expect(original?.addedAt).toBeNull();
+    expect(later?.addedAt).toBeTruthy();
+
+    // Only one slip exists for the project.
+    const slipCount = database
+      .prepare("SELECT COUNT(*) AS n FROM packing_slips WHERE project_id = ?")
+      .get("project-archipielago") as { n: number };
+    expect(slipCount.n).toBe(1);
+
+    cleanup();
+  });
+
+  it("keeps the slip's own responsible and project when items are appended", () => {
+    // Appending must not re-point a document the crew already holds.
+    const { cleanup, database } = createTestDatabase("bukowski-packing-append-context-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createPackingMutationService(database);
+
+    const issued = mutations.createPackingSlip({
+      commandId: "cmd-append-ctx-issue",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-1"],
+      projectId: "project-archipielago",
+      responsibleUserId: "user-paola",
+      returnDueAt: "2030-04-12T18:00:00.000Z",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+    const before = reads.getPackingSlipDetail(issued.packingSlipId).slip;
+
+    mutations.createPackingSlip({
+      commandId: "cmd-append-ctx-later",
+      workspaceId: "workspace-metadata",
+      appendToSlipId: issued.packingSlipId,
+      assetIds: ["asset-legacy-rentman-2"],
+      projectId: "project-archipielago",
+      // Deliberately different: these must be ignored in favour of the slip's.
+      responsibleUserId: "user-ops",
+      returnDueAt: "2031-01-01T00:00:00.000Z",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    const after = reads.getPackingSlipDetail(issued.packingSlipId).slip;
+    expect(after?.responsible).toBe(before?.responsible);
+    expect(after?.dueDate).toBe(before?.dueDate);
+    expect(after?.project).toBe(before?.project);
+
+    cleanup();
+  });
+
+  it("refuses to append an asset the slip already carries, by name", () => {
+    // UNIQUE(packing_slip_id, asset_id) would otherwise surface as a raw SQLite
+    // error, which tells a technician nothing about what to do next.
+    const { cleanup, database } = createTestDatabase("bukowski-packing-append-duplicate-test");
+    const mutations = createPackingMutationService(database);
+
+    const issued = mutations.createPackingSlip({
+      commandId: "cmd-append-dup-issue",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-1"],
+      projectId: "project-archipielago",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    expect(() =>
+      mutations.createPackingSlip({
+        commandId: "cmd-append-dup-again",
+        workspaceId: "workspace-metadata",
+        appendToSlipId: issued.packingSlipId,
+        assetIds: ["asset-legacy-rentman-1"],
+        projectId: "project-archipielago",
+        actorType: "user",
+        sourceChannel: "desktop",
+      }),
+    ).toThrow("already on this packing slip");
+
+    cleanup();
+  });
+
+  it("refuses to append to a closed slip or to one from another project", () => {
+    const { cleanup, database } = createTestDatabase("bukowski-packing-append-guards-test");
+    const mutations = createPackingMutationService(database);
+
+    const issued = mutations.createPackingSlip({
+      commandId: "cmd-append-guard-issue",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-1"],
+      projectId: "project-archipielago",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    // Another project's slip is not the place for this equipment. A real second
+    // project, so this fails for the reason being tested and not because the
+    // project does not exist.
+    expect(() =>
+      mutations.createPackingSlip({
+        commandId: "cmd-append-guard-wrong-project",
+        workspaceId: "workspace-metadata",
+        appendToSlipId: issued.packingSlipId,
+        assetIds: ["asset-legacy-rentman-2"],
+        projectId: "project-aurora",
+        actorType: "user",
+        sourceChannel: "desktop",
+      }),
+    ).toThrow("belongs to another project");
+
+    // A closed slip is a finished document: it does not grow.
+    database.prepare("UPDATE packing_slips SET status = 'Closed' WHERE id = ?").run(issued.packingSlipId);
+    expect(() =>
+      mutations.createPackingSlip({
+        commandId: "cmd-append-guard-closed",
+        workspaceId: "workspace-metadata",
+        appendToSlipId: issued.packingSlipId,
+        assetIds: ["asset-legacy-rentman-2"],
+        projectId: "project-archipielago",
+        actorType: "user",
+        sourceChannel: "desktop",
+      }),
+    ).toThrow("closed");
+
+    cleanup();
+  });
+
+  it("refuses to append to a slip that does not exist", () => {
+    const { cleanup, database } = createTestDatabase("bukowski-packing-append-missing-test");
+    const mutations = createPackingMutationService(database);
+
+    expect(() =>
+      mutations.createPackingSlip({
+        commandId: "cmd-append-missing",
+        workspaceId: "workspace-metadata",
+        appendToSlipId: "packing-9999",
+        assetIds: ["asset-legacy-rentman-1"],
+        projectId: "project-archipielago",
+        actorType: "user",
+        sourceChannel: "desktop",
+      }),
+    ).toThrow("not found");
+
+    void database;
+    cleanup();
+  });
+
   it("issues and returns packing slips with event and current-state updates", () => {
     const { cleanup, database } = createTestDatabase("bukowski-packing-mutation-test");
     const reads = createFoundationReadService(database);

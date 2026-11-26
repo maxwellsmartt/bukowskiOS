@@ -86,6 +86,7 @@ const main = async () => {
         location: item.location,
         responsible: item.responsible,
         status: item.status,
+        addedAt: item.addedAt,
         kitId: item.kitId,
         kitName: item.kitName,
         kitCode: item.kitCode,

@@ -272,6 +272,12 @@ const getNextPackingSequence = (db: DatabaseSync) => {
   return currentMax + 1;
 };
 
+/** "packing-0007" -> "PS-0007", so an append reports the number already printed. */
+const buildSlipNumberFromId = (packingSlipId: string) => {
+  const sequence = parsePackingSequence(packingSlipId);
+  return sequence > 0 ? `PS-${String(sequence).padStart(4, "0")}` : packingSlipId;
+};
+
 const buildPackingIdentifiers = (sequence: number) => {
   const serial = String(sequence).padStart(4, "0");
 
@@ -284,6 +290,12 @@ const buildPackingIdentifiers = (sequence: number) => {
 const buildIssueSummary = (slipNumber: string, itemCount: number) => {
   const itemLabel = itemCount === 1 ? "item" : "items";
   return `${slipNumber} issued with ${itemCount} ${itemLabel}.`;
+};
+
+/** Appending says so plainly: the slip was not issued now, it grew. */
+const buildAppendSummary = (slipNumber: string, itemCount: number) => {
+  const itemLabel = itemCount === 1 ? "item" : "items";
+  return `${itemCount} ${itemLabel} added to ${slipNumber}.`;
 };
 
 const buildReturnSummary = (slipNumber: string, itemCount: number, slipStatus: string) => {
@@ -397,6 +409,67 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
 
     if (!input.projectId?.trim()) {
       fail("Choose a project before issuing a packing slip.");
+    }
+
+    // Appending to an issued slip: the slip decides the project, unit,
+    // department, responsible and return date. Taking them from the input
+    // instead would let a late addition quietly re-point a document the crew
+    // already has in hand.
+    const appendToSlipId = input.appendToSlipId?.trim() || null;
+    const targetSlip = appendToSlipId
+      ? (db
+          .prepare(
+            `
+              SELECT id, project_id, project_unit_id, department_id, responsible_user_id, return_due_date, status
+              FROM packing_slips
+              WHERE id = ? AND workspace_id = ?
+              LIMIT 1
+            `,
+          )
+          .get(appendToSlipId, input.workspaceId) as
+          | {
+              id: string;
+              project_id: string;
+              project_unit_id: string | null;
+              department_id: string | null;
+              responsible_user_id: string | null;
+              return_due_date: string | null;
+              status: string;
+            }
+          | undefined)
+      : undefined;
+
+    if (appendToSlipId && !targetSlip) {
+      fail("Packing slip not found.");
+    }
+
+    if (targetSlip && targetSlip.status === "Closed") {
+      fail("This packing slip is closed. Items can only be added while it is still open.");
+    }
+
+    if (targetSlip && targetSlip.project_id !== input.projectId) {
+      fail("That packing slip belongs to another project.");
+    }
+
+    if (targetSlip) {
+      const alreadyOnSlip = db
+        .prepare(
+          `
+            SELECT assets.name AS asset_name
+            FROM packing_slip_items
+            JOIN assets ON assets.id = packing_slip_items.asset_id
+            WHERE packing_slip_items.packing_slip_id = ?
+              AND packing_slip_items.asset_id IN (${createPlaceholders(assetIds)})
+            LIMIT 1
+          `,
+        )
+        .get(targetSlip.id, ...assetIds) as { asset_name: string } | undefined;
+
+      if (alreadyOnSlip) {
+        // Without this the UNIQUE(packing_slip_id, asset_id) index would surface
+        // as a raw SQLite error, which tells a technician nothing.
+        fail(`${alreadyOnSlip.asset_name} is already on this packing slip.`);
+      }
     }
 
     const existingReceipt = db
@@ -581,16 +654,23 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
       );
     }
 
-    const sequence = getNextPackingSequence(db);
-    const { packingSlipId, slipNumber } = buildPackingIdentifiers(sequence);
+    const { packingSlipId, slipNumber } = targetSlip
+      ? { packingSlipId: targetSlip.id, slipNumber: buildSlipNumberFromId(targetSlip.id) }
+      : buildPackingIdentifiers(getNextPackingSequence(db));
     const now = new Date().toISOString();
-    const nextDepartmentId = input.departmentId?.trim() || null;
-    const nextResponsibleUserId = input.responsibleUserId?.trim() || null;
-    const nextReturnDueAt = input.returnDueAt?.trim() || null;
+    const nextDepartmentId = targetSlip ? targetSlip.department_id : input.departmentId?.trim() || null;
+    const nextResponsibleUserId = targetSlip ? targetSlip.responsible_user_id : input.responsibleUserId?.trim() || null;
+    const nextReturnDueAt = targetSlip ? targetSlip.return_due_date : input.returnDueAt?.trim() || null;
 
     db.exec("BEGIN");
 
     try {
+      if (targetSlip) {
+        // The document itself does not change: same number, same project, same
+        // responsible. Only its contents grew, and `updated_at` is what tells
+        // sync and the UI that it did.
+        db.prepare("UPDATE packing_slips SET updated_at = ? WHERE id = ?").run(now, targetSlip.id);
+      } else {
       db.prepare(
         `
           INSERT INTO packing_slips (
@@ -625,6 +705,7 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
         now,
         now,
       );
+      }
 
       const insertPackingItemStatement = db.prepare(
         `
@@ -638,9 +719,10 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
             condition_out,
             condition_in,
             returned_at,
-            notes
+            notes,
+            added_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)
         `,
       );
       const insertAssignmentStatement = db.prepare(
@@ -840,6 +922,7 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
           itemKitId,
           row.condition_status,
           note,
+          targetSlip ? now : null,
         );
 
         if (row.active_assignment_id) {
@@ -957,7 +1040,9 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
         slipNumber,
         processedAssetIds,
         repeated: false,
-        summary: buildIssueSummary(slipNumber, totalIssuedQuantity),
+        summary: targetSlip
+          ? buildAppendSummary(slipNumber, totalIssuedQuantity)
+          : buildIssueSummary(slipNumber, totalIssuedQuantity),
       };
     } catch (error) {
       db.exec("ROLLBACK");
