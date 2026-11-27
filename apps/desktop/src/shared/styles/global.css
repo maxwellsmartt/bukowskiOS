@@ -28862,3 +28862,26 @@ input[type="number"] {
   color: var(--accent-warning);
   font-weight: 600;
 }
+
+/*
+  Missing parts are free text, not a closed list, so they need an input rather
+  than toggles: the things that go missing are open-ended and a fixed list would
+  send people back to writing it in a note nobody reads.
+*/
+.missing-part-entry {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.missing-part-entry .action-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pending-option svg {
+  margin-left: 5px;
+  vertical-align: -1px;
+}

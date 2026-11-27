@@ -258,6 +258,65 @@ const writeAssetPendingFields = (
   }
 };
 
+/**
+ * What the object is physically missing, as opposed to what its record is
+ * missing. Same three behaviours as the pending fields above, for the same
+ * reasons: `undefined` leaves the marks alone so a CSV import or an agent tool
+ * cannot wipe them by accident; dropping a part resolves its row instead of
+ * deleting it, so the system keeps when the gap was closed; re-reporting a
+ * resolved part reopens that row rather than piling up duplicates.
+ *
+ * A note is kept when the caller does not send one, for the same reason the
+ * marks themselves are: the editor lists parts without notes, and a caller that
+ * does not know about a field must not be able to erase it.
+ */
+const writeAssetMissingParts = (
+  db: DatabaseSync,
+  assetId: string,
+  parts: Array<{ part: string; note?: string | null }> | undefined,
+  actorUserId: string | null,
+  now: string,
+) => {
+  if (!parts) {
+    return;
+  }
+
+  const next = new Map<string, string | null>();
+
+  for (const entry of parts) {
+    const part = entry.part.trim();
+
+    if (!part) {
+      continue;
+    }
+
+    next.set(part, entry.note?.trim() || null);
+  }
+
+  const open = db
+    .prepare("SELECT part FROM asset_missing_parts WHERE asset_id = ? AND resolved_at IS NULL")
+    .all(assetId) as Array<{ part: string }>;
+
+  const nextKeys = new Set([...next.keys()].map((part) => part.toLowerCase()));
+
+  for (const row of open) {
+    if (!nextKeys.has(row.part.toLowerCase())) {
+      db.prepare(
+        "UPDATE asset_missing_parts SET resolved_at = ? WHERE asset_id = ? AND part = ? AND resolved_at IS NULL",
+      ).run(now, assetId, row.part);
+    }
+  }
+
+  for (const [part, note] of next) {
+    db.prepare(
+      `INSERT INTO asset_missing_parts (asset_id, part, note, reported_by_user_id, created_at, resolved_at)
+       VALUES (?, ?, ?, ?, ?, NULL)
+       ON CONFLICT(asset_id, part) DO UPDATE
+         SET note = COALESCE(excluded.note, asset_missing_parts.note), resolved_at = NULL`,
+    ).run(assetId, part, note, actorUserId, now);
+  }
+};
+
 const ensureEntityExists = (value: string | undefined, label: string, map: Map<string, string>) => {
   if (!value) {
     return;
@@ -1428,6 +1487,7 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
       );
 
       writeAssetPendingFields(db, assetId, input.pendingFields, now);
+      writeAssetMissingParts(db, assetId, input.missingParts, defaultActorUserId, now);
 
       const metadataJson = JSON.stringify({
         kind: "asset_created",
@@ -1725,6 +1785,7 @@ export const createAssetMutationService = (db: DatabaseSync) => ({
       );
 
       writeAssetPendingFields(db, input.assetId, input.pendingFields, now);
+      writeAssetMissingParts(db, input.assetId, input.missingParts, defaultActorUserId, now);
 
       const metadataJson = JSON.stringify({
         kind: "asset_profile_updated",

@@ -487,6 +487,7 @@ const buildAssetListRowFromCatalogOption = (asset: CatalogAssetOptionRow, kit?: 
   // The catalog snapshot does not carry pending fields; a row built from it is
   // only ever used for selection, where they are not shown.
   pendingFields: [],
+  missingParts: [],
   lockedKitCount: Math.max(asset.lockedKitCount, kit && kit.kind !== "case" ? 1 : 0),
   lockedKitCodes: asset.lockedKitCodes.length ? asset.lockedKitCodes : kit && kit.kind !== "case" ? [kit.code] : [],
 });
@@ -3155,6 +3156,27 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
               {row.pendingFields.map((field) => (
                 <StatusBadge key={field} tone="warning">
                   {t(`assets.pendingFields.${field}`, { defaultValue: field })}
+                </StatusBadge>
+              ))}
+            </span>
+          ) : (
+            "—"
+          ),
+      },
+      {
+        // What the object is missing, next to what its record is missing. A
+        // technician looking at an incomplete piece of equipment sees it
+        // working and files it as fine; this is the column that disagrees.
+        key: "missingParts",
+        label: t("assets.columns.missingParts", { defaultValue: "Le falta" }),
+        width: 160,
+        minWidth: 120,
+        render: (row: (typeof assets)[number]) =>
+          row.missingParts.length ? (
+            <span className="asset-pending-chips">
+              {row.missingParts.map((part) => (
+                <StatusBadge key={part} tone="critical">
+                  {part}
                 </StatusBadge>
               ))}
             </span>

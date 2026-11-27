@@ -385,6 +385,17 @@ const assetEditorSchema = z
     pendingFields: z
       .array(z.enum(["codigo", "serial", "categoria", "ubicacion", "modelo", "cantidad", "nombre"]))
       .optional(),
+    missingParts: z
+      .array(
+        z
+          .object({
+            part: z.string().trim().min(1).max(80),
+            note: z.string().trim().max(500).optional(),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
     qrCodeValue: optionalTrimmedString,
     isActive: z.boolean().optional(),
     totalQuantity: z.number().int().nonnegative().optional(),

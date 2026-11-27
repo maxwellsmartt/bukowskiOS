@@ -164,6 +164,14 @@ export type AssetEditorInput = {
    * about pendings (an import, an agent tool) cannot wipe them by accident.
    */
   pendingFields?: string[];
+  /**
+   * What the object is physically missing: a power supply, a cable, a mount.
+   *
+   * Distinct from pendingFields, which is about the record. Same semantics as
+   * that one — the whole set, not a delta, and omitting it leaves the existing
+   * marks alone.
+   */
+  missingParts?: Array<{ part: string; note?: string }>;
   qrCodeValue?: string;
   isActive?: boolean;
   totalQuantity?: number;

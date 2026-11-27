@@ -334,7 +334,8 @@
       "accessories": "Accessories",
       "source": "Source",
       "openIssues": "Open issues",
-      "pending": "Pending"
+      "pending": "Pending",
+      "missingParts": "Missing"
     },
     "detail": {
       "title": "Asset detail",
@@ -1011,7 +1012,13 @@
       "rentalReturnDue": "Return by",
       "rentalReturnDueHint": "When it has to go back to its owner. Not the same as when it comes back from a project to the warehouse.",
       "pending": "Still to confirm",
-      "pendingHint": "Mark what you do not know yet, instead of inventing it or leaving it blank. It stays searchable: typing “serial” in search brings back the ones that need one."
+      "pendingHint": "Mark what you do not know yet, instead of inventing it or leaving it blank. It stays searchable: typing “serial” in search brings back the ones that need one.",
+      "missingParts": "Parts it is missing",
+      "missingPartPlaceholder": "Power supply, HDMI cable, mount…",
+      "missingPartAdd": "Add",
+      "missingPartRemove": "Remove: nothing missing now",
+      "missingPartsHint": "The equipment works but a part is gone. Not the same as Damaged: incomplete gear keeps being used, which is why nobody reports it.",
+      "mintedCodeHint": "The app set this one because you did not type a code. Write it on the equipment with tape, or replace it with the one on the label. It is marked as a pending code."
     },
     "status": {
       "available": "Available",

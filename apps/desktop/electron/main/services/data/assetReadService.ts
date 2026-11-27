@@ -90,6 +90,36 @@ const loadOpenPendingFields = (db: DatabaseSync, assetIds: string[]) => {
   return byAssetId;
 };
 
+/**
+ * What each asset is physically missing. Open rows only, same as the pendings
+ * above — and loaded for the same reason: "which equipment is incomplete" has
+ * to be a question the search can answer, or people go back to normalising it.
+ */
+const loadOpenMissingParts = (db: DatabaseSync, assetIds: string[]) => {
+  if (!assetIds.length) {
+    return new Map<string, Array<{ part: string; note: string | null }>>();
+  }
+
+  const rows = db
+    .prepare(
+      `
+        SELECT asset_id, part, note
+        FROM asset_missing_parts
+        WHERE resolved_at IS NULL
+          AND asset_id IN (${assetIds.map(() => "?").join(", ")})
+        ORDER BY part
+      `,
+    )
+    .all(...assetIds) as Array<{ asset_id: string; part: string; note: string | null }>;
+
+  const byAssetId = new Map<string, Array<{ part: string; note: string | null }>>();
+  rows.forEach((row) => {
+    byAssetId.set(row.asset_id, [...(byAssetId.get(row.asset_id) ?? []), { part: row.part, note: row.note }]);
+  });
+
+  return byAssetId;
+};
+
 const loadActiveKitMemberships = (db: DatabaseSync, assetIds: string[]) => {
   if (!assetIds.length) {
     return new Map<string, AssetKitMembershipRow[]>();
@@ -455,6 +485,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
       // pending mark has to be findable, which is the whole reason it stopped
       // living in a note.
       const pendingByAssetId = loadOpenPendingFields(db, mappedRows.map((row) => row.id));
+      const missingPartsByAssetId = loadOpenMissingParts(db, mappedRows.map((row) => row.id));
 
       const scopedRows = mappedRows.filter((row) =>
         deps.matchesSearch(query.search, [
@@ -470,6 +501,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           row.qrCode,
           row.notes,
           ...(pendingByAssetId.get(row.id) ?? []).flatMap((pending) => [pending.field, pending.note]),
+          ...(missingPartsByAssetId.get(row.id) ?? []).flatMap((missing) => [missing.part, missing.note]),
         ]),
       );
 
@@ -489,6 +521,7 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCodes: memberships.map((membership) => membership.kit_code),
           linkedKitNames: memberships.map((membership) => membership.kit_name),
           pendingFields: (pendingByAssetId.get(row.id) ?? []).map((pending) => pending.field),
+          missingParts: (missingPartsByAssetId.get(row.id) ?? []).map((missing) => missing.part),
           lockedKitCount: memberships.filter((membership) => membership.kit_kind !== "case").length,
           lockedKitCodes: memberships
             .filter((membership) => membership.kit_kind !== "case")
@@ -748,6 +781,10 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           linkedKitCodes: kitMemberships.map((membership) => membership.kit_code),
           linkedKitNames: kitMemberships.map((membership) => membership.kit_name),
           pendingFields: (loadOpenPendingFields(db, [assetId]).get(assetId) ?? []).map((pending) => pending.field),
+          missingParts: (loadOpenMissingParts(db, [assetId]).get(assetId) ?? []).map((missing) => ({
+            part: missing.part,
+            note: missing.note,
+          })),
           lockedKitCount: kitMemberships.filter((membership) => membership.kit_kind !== "case").length,
           lockedKitCodes: kitMemberships
             .filter((membership) => membership.kit_kind !== "case")
@@ -783,6 +820,10 @@ export const createAssetReadService = (db: DatabaseSync, deps: AssetReadDeps) =>
           rentalSupplier: asset.rental_supplier ?? "",
           rentalReturnDue: asset.rental_return_due ?? "",
           pendingFields: (loadOpenPendingFields(db, [assetId]).get(assetId) ?? []).map((pending) => pending.field),
+          missingParts: (loadOpenMissingParts(db, [assetId]).get(assetId) ?? []).map((missing) => ({
+            part: missing.part,
+            note: missing.note,
+          })),
           isActive: Boolean(asset.is_active),
           qrCodeValue: asset.qr_code_value === "—" ? "" : asset.qr_code_value,
           primaryCodeValue: primaryCodeValue ?? "",

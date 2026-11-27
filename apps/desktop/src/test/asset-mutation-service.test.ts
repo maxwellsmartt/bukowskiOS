@@ -68,6 +68,95 @@ describe("asset mutation service", () => {
     cleanup();
   });
 
+  it("records what an asset is physically missing, apart from what its record is missing", () => {
+    // The habit this exists to break: equipment that works but is missing a
+    // part reads as Good, because the technician sees it running. Condition
+    // cannot say "complete except for the power supply", so nothing did.
+    const { cleanup, database } = createTestDatabase("bukowski-asset-missing-parts-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createAssetMutationService(database);
+
+    const existing = database
+      .prepare("SELECT id, internal_code, category_id FROM assets WHERE is_active = 1 LIMIT 1")
+      .get() as { id: string; internal_code: string; category_id: string };
+
+    const editBase = {
+      commandId: "cmd-missing-part",
+      workspaceId: "workspace-metadata",
+      assetId: existing.id,
+      name: "EQUIPO DE PRUEBA",
+      internalCode: existing.internal_code,
+      categoryId: existing.category_id,
+      conditionStatus: "Good",
+      isActive: true,
+      actorType: "user" as const,
+      sourceChannel: "desktop" as const,
+    };
+
+    mutations.updateAsset({
+      ...editBase,
+      missingParts: [{ part: "Power" }, { part: "Cable HDMI", note: "el de 2 metros" }],
+    });
+
+    const afterWrite = reads.getAssetDetail(existing.id).editor?.missingParts ?? [];
+    expect(afterWrite.map((entry) => entry.part).sort()).toEqual(["Cable HDMI", "Power"]);
+    expect(afterWrite.find((entry) => entry.part === "Cable HDMI")?.note).toBe("el de 2 metros");
+
+    // An incomplete asset stays Good: it works. That is the whole point of
+    // keeping this axis separate from condition.
+    expect(reads.getAssetDetail(existing.id).editor?.conditionStatus).toBe("Good");
+
+    // Saying nothing about missing parts leaves them alone, so an import or an
+    // agent tool cannot wipe them.
+    mutations.updateAsset({ ...editBase, commandId: "cmd-missing-untouched" });
+    expect((reads.getAssetDetail(existing.id).editor?.missingParts ?? []).length).toBe(2);
+
+    // The editor sends parts without notes. A note written elsewhere survives
+    // that, rather than being erased by a form that cannot show it.
+    mutations.updateAsset({
+      ...editBase,
+      commandId: "cmd-missing-no-note",
+      missingParts: [{ part: "Power" }, { part: "Cable HDMI" }],
+    });
+    expect(
+      (reads.getAssetDetail(existing.id).editor?.missingParts ?? []).find((entry) => entry.part === "Cable HDMI")?.note,
+    ).toBe("el de 2 metros");
+
+    // Buying the part closes the mark instead of deleting it, so the system
+    // keeps when the gap was closed.
+    mutations.updateAsset({ ...editBase, commandId: "cmd-missing-resolve", missingParts: [{ part: "Power" }] });
+    const rows = database
+      .prepare("SELECT part, resolved_at FROM asset_missing_parts WHERE asset_id = ? ORDER BY part")
+      .all(existing.id) as Array<{ part: string; resolved_at: string | null }>;
+    expect(rows).toHaveLength(2);
+    expect(rows.find((row) => row.part === "Cable HDMI")?.resolved_at).toBeTruthy();
+    expect(rows.find((row) => row.part === "Power")?.resolved_at).toBeNull();
+
+    // Same part reported again reopens the row rather than duplicating it, and
+    // the case it is typed in does not create a second one.
+    mutations.updateAsset({
+      ...editBase,
+      commandId: "cmd-missing-reopen",
+      missingParts: [{ part: "Power" }, { part: "cable hdmi" }],
+    });
+    const afterReopen = database
+      .prepare("SELECT COUNT(*) AS n FROM asset_missing_parts WHERE asset_id = ?")
+      .get(existing.id) as { n: number };
+    expect(afterReopen.n).toBe(2);
+
+    // And it is findable: a part that lives in a note cannot be searched for,
+    // which is why this is a column and not a note.
+    const found = reads.getAssets({
+      workspaceId: "workspace-metadata",
+      search: "power",
+      sortBy: "name",
+      sortDirection: "asc",
+    });
+    expect(found.some((row) => row.id === existing.id && row.missingParts.includes("Power"))).toBe(true);
+
+    cleanup();
+  });
+
   it("assigns imported assets and then moves them while preserving project context", () => {
     const { cleanup, database } = createTestDatabase("bukowski-asset-mutation-test");
     const reads = createFoundationReadService(database);

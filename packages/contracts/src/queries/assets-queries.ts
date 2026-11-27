@@ -52,6 +52,16 @@ export type AssetListRow = {
    * no way to find the ones that actually needed inspecting.
    */
   pendingFields: string[];
+  /**
+   * What the object is physically missing — a power supply, a cable, a mount.
+   * Empty means nothing is missing.
+   *
+   * Not the same question as `pendingFields` (the record is incomplete) and not
+   * the same as `condition` (something is broken). An asset can work perfectly,
+   * have a complete record, and still be missing its power supply — which is
+   * how equipment kept going out incomplete while the spare sat on a shelf.
+   */
+  missingParts: string[];
 };
 
 export type AssetSortField =
@@ -204,6 +214,16 @@ export type AssetDetailRow = {
    * no way to find the ones that actually needed inspecting.
    */
   pendingFields: string[];
+  /**
+   * What the object is physically missing — a power supply, a cable, a mount.
+   * Empty means nothing is missing.
+   *
+   * Not the same question as `pendingFields` (the record is incomplete) and not
+   * the same as `condition` (something is broken). An asset can work perfectly,
+   * have a complete record, and still be missing its power supply — which is
+   * how equipment kept going out incomplete while the spare sat on a shelf.
+   */
+  missingParts: Array<{ part: string; note: string | null }>;
 };
 
 export type AssetEditorSnapshot = {
@@ -229,6 +249,8 @@ export type AssetEditorSnapshot = {
   rentalReturnDue: string;
   /** The open pending marks, so the editor opens with them already ticked. */
   pendingFields: string[];
+  /** The open missing parts, so the editor opens with them already listed. */
+  missingParts: Array<{ part: string; note: string | null }>;
   isActive: boolean;
   qrCodeValue: string;
   primaryCodeValue: string;

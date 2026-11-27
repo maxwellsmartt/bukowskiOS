@@ -28,6 +28,7 @@ export type AssetEditorDraft = {
   rentalSupplier?: string;
   rentalReturnDue?: string;
   pendingFields?: string[];
+  missingParts?: Array<{ part: string; note?: string }>;
   qrCodeValue?: string;
 };
 
@@ -108,6 +109,10 @@ export const AssetEditorPanel = ({
   const [rentalSupplier, setRentalSupplier] = useState(initialValue?.rentalSupplier ?? "");
   const [rentalReturnDue, setRentalReturnDue] = useState(initialValue?.rentalReturnDue ?? "");
   const [pendingFields, setPendingFields] = useState<string[]>(initialValue?.pendingFields ?? []);
+  const [missingParts, setMissingParts] = useState<string[]>(
+    (initialValue?.missingParts ?? []).map((entry) => entry.part),
+  );
+  const [missingPartDraft, setMissingPartDraft] = useState("");
   const [qrCodeValue, setQrCodeValue] = useState(initialValue?.qrCodeValue ?? initialValue?.primaryCodeValue ?? "");
 
   const title = mode === "create" ? t("assets.editor.titleNew") : t("assets.editor.titleEdit");
@@ -120,6 +125,19 @@ export const AssetEditorPanel = ({
   // What actually gets saved: the composed name while the app is filling it in,
   // the typed one once the technician takes over.
   const name = isNameAuto ? composedName : manualName;
+  const addMissingPart = () => {
+    const part = missingPartDraft.trim();
+
+    if (!part) {
+      return;
+    }
+
+    setMissingParts((current) =>
+      current.some((value) => value.toLowerCase() === part.toLowerCase()) ? current : [...current, part],
+    );
+    setMissingPartDraft("");
+  };
+
   const nameWarnings = useMemo(
     () => (isNameAuto ? [] : findAssetNameWarnings(manualName, { brand, model })),
     [brand, isNameAuto, manualName, model],
@@ -266,6 +284,56 @@ export const AssetEditorPanel = ({
             })}
           </div>
           <span className="field-hint field-hint-info">{t("assets.editor.pendingHint")}</span>
+        </fieldset>
+
+        <fieldset className="action-field action-field-wide pending-fieldset">
+          <legend className="action-field-label">
+            {t("assets.editor.missingParts", { defaultValue: "Piezas que le faltan" })}
+          </legend>
+          {missingParts.length ? (
+            <div className="pending-options">
+              {missingParts.map((part) => (
+                <button
+                  className="pending-option is-on"
+                  key={part}
+                  onClick={() => setMissingParts((current) => current.filter((value) => value !== part))}
+                  title={t("assets.editor.missingPartRemove", { defaultValue: "Quitar: ya no le falta" })}
+                  type="button"
+                >
+                  {part}
+                  <X aria-hidden size={11} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="missing-part-entry">
+            <input
+              className="action-input"
+              onChange={(event) => setMissingPartDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addMissingPart();
+                }
+              }}
+              placeholder={t("assets.editor.missingPartPlaceholder", { defaultValue: "Power, cable HDMI, montura…" })}
+              value={missingPartDraft}
+            />
+            <button
+              className="ghost-control"
+              disabled={!missingPartDraft.trim()}
+              onClick={addMissingPart}
+              type="button"
+            >
+              {t("assets.editor.missingPartAdd", { defaultValue: "Agregar" })}
+            </button>
+          </div>
+          <span className="field-hint field-hint-info">
+            {t("assets.editor.missingPartsHint", {
+              defaultValue:
+                "El equipo funciona pero le falta una pieza. No es lo mismo que Dañado: un equipo incompleto se sigue usando y por eso nadie lo reporta.",
+            })}
+          </span>
         </fieldset>
 
         <label className="action-field">
@@ -432,6 +500,7 @@ export const AssetEditorPanel = ({
               rentalSupplier: ownershipType === "owned" ? undefined : normalizeOptional(rentalSupplier),
               rentalReturnDue: ownershipType === "owned" ? undefined : normalizeOptional(rentalReturnDue),
               pendingFields,
+              missingParts: missingParts.map((part) => ({ part })),
               description: normalizeOptional(description),
               defaultLocationId: normalizeOptional(defaultLocationId),
               conditionStatus,

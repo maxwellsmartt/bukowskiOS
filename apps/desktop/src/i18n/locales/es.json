@@ -334,7 +334,8 @@
       "accessories": "Accesorios",
       "source": "Origen",
       "openIssues": "Incidencias abiertas",
-      "pending": "Pendiente"
+      "pending": "Pendiente",
+      "missingParts": "Le falta"
     },
     "detail": {
       "title": "Detalle del equipo",
@@ -1013,7 +1014,13 @@
       "rentalReturnDue": "Devolver antes de",
       "rentalReturnDueHint": "Cuándo hay que devolvérselo al dueño. No es lo mismo que cuándo vuelve del proyecto al almacén.",
       "pending": "Pendiente por confirmar",
-      "pendingHint": "Marca lo que todavía no sabes, en vez de inventarlo o dejarlo vacío. Queda buscable: escribir «serial» en el buscador trae los que les falta."
+      "pendingHint": "Marca lo que todavía no sabes, en vez de inventarlo o dejarlo vacío. Queda buscable: escribir «serial» en el buscador trae los que les falta.",
+      "missingParts": "Piezas que le faltan",
+      "missingPartPlaceholder": "Power, cable HDMI, montura…",
+      "missingPartAdd": "Agregar",
+      "missingPartRemove": "Quitar: ya no le falta",
+      "missingPartsHint": "El equipo funciona pero le falta una pieza. No es lo mismo que Dañado: un equipo incompleto se sigue usando y por eso nadie lo reporta.",
+      "mintedCodeHint": "Lo puso el app porque no escribiste uno. Escríbelo en el equipo con cinta, o cámbialo por el de la etiqueta. Queda marcado como código pendiente."
     },
     "status": {
       "available": "Disponible",
