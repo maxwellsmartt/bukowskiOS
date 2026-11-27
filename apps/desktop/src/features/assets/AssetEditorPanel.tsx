@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@shared/components/ConfirmDialog";
 import { SelectField } from "@shared/components/SelectField";
 import { StatusBadge } from "@shared/components/StatusBadge";
 import { SurfaceCard } from "@shared/components/SurfaceCard";
+import { mintAssetCode } from "@shared/lib/assetCodes";
 import { composeAssetName, findAssetNameWarnings } from "@shared/lib/assetNaming";
 
 export type AssetEditorDraft = {
@@ -77,7 +78,11 @@ export const AssetEditorPanel = ({
   // "LAPTOP DE QTAKE G" is how that machine is known and the manual's own rule
   // is to respect the equipment's name.
   const [isNameAuto, setIsNameAuto] = useState(mode === "create");
-  const [internalCode, setInternalCode] = useState(initialValue?.internalCode ?? "");
+  // A new asset without a code is saved anyway, with one the app invents.
+  // Minted up front rather than on submit, so the technician sees the number
+  // before saving and can write it on the equipment with tape.
+  const [mintedCode] = useState(() => (mode === "create" ? mintAssetCode() : ""));
+  const [internalCode, setInternalCode] = useState(initialValue?.internalCode ?? mintedCode);
   const [categoryId, setCategoryId] = useState(initialValue?.categoryId ?? categories[0]?.id ?? "");
   const [brand, setBrand] = useState(initialValue?.brand ?? "");
   const [model, setModel] = useState(initialValue?.model ?? "");
@@ -125,6 +130,10 @@ export const AssetEditorPanel = ({
   // What actually gets saved: the composed name while the app is filling it in,
   // the typed one once the technician takes over.
   const name = isNameAuto ? composedName : manualName;
+  // A code the app invented is a code nobody has confirmed, so it goes out
+  // marked pending — otherwise it reads like a label somebody wrote down.
+  const isCodeMinted = Boolean(mintedCode) && internalCode.trim().toUpperCase() === mintedCode;
+
   const addMissingPart = () => {
     const part = missingPartDraft.trim();
 
@@ -235,6 +244,14 @@ export const AssetEditorPanel = ({
             onChange={(event) => setInternalCode(event.target.value.toUpperCase())}
             value={internalCode}
           />
+          {isCodeMinted ? (
+            <span className="field-hint field-hint-info">
+              {t("assets.editor.mintedCodeHint", {
+                defaultValue:
+                  "Lo puso el app porque no escribiste uno. Escríbelo en el equipo con cinta, o cámbialo por el de la etiqueta. Queda marcado como código pendiente.",
+              })}
+            </span>
+          ) : null}
         </label>
 
         <label className="action-field">
@@ -499,7 +516,7 @@ export const AssetEditorPanel = ({
               // that nothing will ever act on.
               rentalSupplier: ownershipType === "owned" ? undefined : normalizeOptional(rentalSupplier),
               rentalReturnDue: ownershipType === "owned" ? undefined : normalizeOptional(rentalReturnDue),
-              pendingFields,
+              pendingFields: isCodeMinted && !pendingFields.includes("codigo") ? [...pendingFields, "codigo"] : pendingFields,
               missingParts: missingParts.map((part) => ({ part })),
               description: normalizeOptional(description),
               defaultLocationId: normalizeOptional(defaultLocationId),

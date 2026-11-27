@@ -1,4 +1,4 @@
-import { Check, FileText, MoreVertical, RotateCcw, ShieldAlert, Upload, X } from "lucide-react";
+import { Check, FileText, MoreVertical, PackagePlus, RotateCcw, ShieldAlert, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,6 +24,11 @@ type PackingSlipDetailPanelProps = {
   onReturnItems: (assetIds: string[], conditionIn?: string, notes?: string) => Promise<void>;
   onExportPdf: () => Promise<void>;
   onExportInsurancePdf: (options: PackingInsuranceExportOptions) => Promise<void>;
+  /**
+   * Register equipment that is joining the project right now and put it on
+   * this slip. Absent for a closed slip, which must not grow.
+   */
+  onAddNewAsset?: () => void;
   onClose?: () => void;
 };
 
@@ -42,6 +47,7 @@ export const PackingSlipDetailPanel = ({
   onReturnItems,
   onExportPdf,
   onExportInsurancePdf,
+  onAddNewAsset,
   onClose,
 }: PackingSlipDetailPanelProps) => {
   const { t } = useTranslation();
@@ -329,6 +335,20 @@ export const PackingSlipDetailPanel = ({
           <span>{t("packing.detail.allReturned")}</span>
         </div>
       )}
+
+      {onAddNewAsset && data.slip.status !== "Closed" ? (
+        <div className="packing-return-action-row">
+          <span className="packing-return-hint">
+            {t("packing.quickEntry.hint", {
+              defaultValue: "Equipo que entra a mitad del proyecto: se registra y entra a este slip de una vez.",
+            })}
+          </span>
+          <button className="ghost-control" onClick={onAddNewAsset} type="button">
+            <PackagePlus size={14} />
+            <span>{t("packing.quickEntry.open", { defaultValue: "Equipo nuevo" })}</span>
+          </button>
+        </div>
+      ) : null}
 
       <DataTable
         defaultVisibleColumnKeys={["asset", "quantity", "conditionIn", "status"]}

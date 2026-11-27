@@ -6,6 +6,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import type { PackingInsuranceExportOptions, PackingSlipListQuery, PackingSlipSortField } from "@contracts";
 import { useToast } from "@app/providers/ToastProvider";
 import { useWorkspace } from "@app/providers/WorkspaceProvider";
+import { createAsset } from "@features/assets/useAssetsData";
+import { useCatalogData } from "@features/projects/useProjectsData";
 import { CompactSelect } from "@shared/components/CompactSelect";
 import { DataTable } from "@shared/components/DataTable";
 import { ListSortMenuButton, ListToolbar } from "@shared/components/ListToolbar";
@@ -21,7 +23,9 @@ import { notifyExportResult } from "@shared/lib/exportNotifications";
 import { readStringPreference, uiPreferenceKeys, writePreference } from "@shared/lib/preferences";
 
 import { PackingSlipDetailPanel } from "./PackingSlipDetailPanel";
+import { QuickAssetEntryPanel, type QuickAssetEntryDraft } from "./QuickAssetEntryPanel";
 import {
+  createPackingSlip,
   exportPackingSlipInsurancePdf,
   exportPackingSlipPdf,
   printPackingSlipInsurancePdf,
@@ -107,6 +111,9 @@ export const PackingPage = ({ projectId = null, projectName = null }: PackingPag
   const [detailDismissed, setDetailDismissed] = useState(false);
   const [returnError, setReturnError] = useState<string | null>(null);
   const [isSubmittingReturn, setIsSubmittingReturn] = useState(false);
+  const [quickEntryOpen, setQuickEntryOpen] = useState(false);
+  const [quickEntryError, setQuickEntryError] = useState<string | null>(null);
+  const [isSubmittingQuickEntry, setIsSubmittingQuickEntry] = useState(false);
   const toast = useToast();
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isExportingInsurancePdf, setIsExportingInsurancePdf] = useState(false);
@@ -120,6 +127,74 @@ export const PackingPage = ({ projectId = null, projectName = null }: PackingPag
   const [pendingReturnCondition, setPendingReturnCondition] = useState<string>("Good");
   const selectionActionsRef = useRef<HTMLDivElement | null>(null);
   const { data: detail, error: detailError, isLoading: detailLoading, reload: reloadDetail } = usePackingDetail(activePackingSlipId);
+  const { data: catalog } = useCatalogData();
+
+  /**
+   * Equipment that joins the project mid-shoot: registered and put on the open
+   * slip in one action. Two commands, deliberately in this order — if the
+   * append fails the equipment is at least in the inventory, which is the half
+   * that cannot be reconstructed later.
+   */
+  const handleQuickAssetEntry = async (value: QuickAssetEntryDraft) => {
+    const slip = detail.slip;
+
+    if (!slip?.projectId) {
+      return;
+    }
+
+    try {
+      setIsSubmittingQuickEntry(true);
+      const created = await createAsset({
+        commandId: crypto.randomUUID(),
+        workspaceId: activeWorkspaceId,
+        name: value.name,
+        internalCode: value.internalCode,
+        categoryId: value.categoryId,
+        brand: value.brand || undefined,
+        model: value.model || undefined,
+        serialNumber: value.serialNumber,
+        conditionStatus: "Good",
+        totalQuantity: value.quantity,
+        pendingFields: value.pendingFields,
+        notes: value.notes,
+        isActive: true,
+        actorType: "user",
+        sourceChannel: "desktop",
+      });
+
+      await createPackingSlip({
+        commandId: crypto.randomUUID(),
+        workspaceId: activeWorkspaceId,
+        assetIds: [created.assetId],
+        assetSelections: [{ assetId: created.assetId, quantity: value.quantity }],
+        appendToSlipId: slip.id,
+        projectId: slip.projectId,
+        actorType: "user",
+        sourceChannel: "desktop",
+      });
+
+      await Promise.all([reload(), reloadDetail()]);
+      setQuickEntryError(null);
+      setQuickEntryOpen(false);
+      toast.success(
+        t("packing.toasts.doneTitle"),
+        t("packing.quickEntry.added", {
+          defaultValue: "{{asset}} quedó registrado y agregado a {{slip}}.",
+          asset: value.name,
+          slip: slip.number,
+        }),
+      );
+    } catch (nextError) {
+      setQuickEntryError(
+        getUserFacingErrorMessage(
+          nextError,
+          t("packing.quickEntry.unableAdd", { defaultValue: "No se pudo registrar el equipo." }),
+        ),
+      );
+    } finally {
+      setIsSubmittingQuickEntry(false);
+    }
+  };
   const focusedPackingSlipId = searchParams.get("focus");
   const translatedSortOptions = packingSortOptions.map((option) => ({ ...option, label: t(option.label) }));
   const packingStats = useMemo(
@@ -798,6 +873,10 @@ export const PackingPage = ({ projectId = null, projectName = null }: PackingPag
               setIsExportingInsurancePdf(false);
             }
           }}
+          onAddNewAsset={() => {
+            setQuickEntryError(null);
+            setQuickEntryOpen(true);
+          }}
           onExportPdf={async () => {
             if (!activePackingSlipId) {
               return;
@@ -848,6 +927,23 @@ export const PackingPage = ({ projectId = null, projectName = null }: PackingPag
         />
         ) : null}
       </ResizableSideRailLayout>
+
+      {quickEntryOpen && detail.slip ? (
+        <ModalShell
+          className="packing-insurance-export-dialog"
+          onClose={isSubmittingQuickEntry ? () => undefined : () => setQuickEntryOpen(false)}
+          width={620}
+        >
+          <QuickAssetEntryPanel
+            categories={catalog.categories}
+            error={quickEntryError}
+            isSubmitting={isSubmittingQuickEntry}
+            onClose={() => setQuickEntryOpen(false)}
+            onSubmit={handleQuickAssetEntry}
+            slipNumber={detail.slip.number}
+          />
+        </ModalShell>
+      ) : null}
 
       {pendingReturnTarget ? (
         <ModalShell

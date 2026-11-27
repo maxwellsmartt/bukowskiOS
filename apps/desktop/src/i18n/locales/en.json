@@ -1050,6 +1050,9 @@
       "modelo": "model",
       "cantidad": "quantity",
       "nombre": "name"
+    },
+    "kits": {
+      "editMembers": "Edit members"
     }
   },
   "finance": {
@@ -2595,6 +2598,31 @@
     "purpose": {
       "temporaryShort": "Support",
       "temporaryBanner": "Temporary support. This equipment is not part of the project packing: it returns to the warehouse once the issue is solved."
+    },
+    "quickEntry": {
+      "open": "New equipment",
+      "hint": "Equipment joining mid-project: registered and added to this slip in one step.",
+      "title": "Equipment arriving now",
+      "subtitle": "Registered in the inventory and added to {{slip}} in a single step.",
+      "brand": "Brand",
+      "brandPlaceholder": "SmallHD",
+      "model": "Model",
+      "modelPlaceholder": "Cine 7",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "quantity": "Quantity",
+      "code": "Internal code",
+      "serial": "Serial",
+      "serialPlaceholder": "Left blank: marked pending",
+      "notes": "Where it came from",
+      "notesPlaceholder": "Bought on location, borrowed, back from the shop…",
+      "nameEmpty": "Brand and model build the name",
+      "mintedCode": "It gets the code {{code}}. Write it on the equipment with tape.",
+      "willMarkPending": "Marked pending: {{fields}}",
+      "add": "Register and add to the slip",
+      "adding": "Adding…",
+      "added": "{{asset}} was registered and added to {{slip}}.",
+      "unableAdd": "The equipment could not be registered."
     }
   },
   "common": {

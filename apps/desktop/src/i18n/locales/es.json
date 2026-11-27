@@ -1052,6 +1052,9 @@
       "modelo": "modelo",
       "cantidad": "cantidad",
       "nombre": "nombre"
+    },
+    "kits": {
+      "editMembers": "Editar miembros"
     }
   },
   "finance": {
@@ -2599,6 +2602,31 @@
     "purpose": {
       "temporaryShort": "Apoyo",
       "temporaryBanner": "Apoyo temporal. Este equipo no forma parte del packing del proyecto: regresa al almacén cuando se resuelva el problema."
+    },
+    "quickEntry": {
+      "open": "Equipo nuevo",
+      "hint": "Equipo que entra a mitad del proyecto: se registra y entra a este slip de una vez.",
+      "title": "Equipo que entra ahora",
+      "subtitle": "Se registra en el inventario y entra a {{slip}} en un solo paso.",
+      "brand": "Marca",
+      "brandPlaceholder": "SmallHD",
+      "model": "Modelo",
+      "modelPlaceholder": "Cine 7",
+      "category": "Categoría",
+      "chooseCategory": "Elegir categoría",
+      "quantity": "Cantidad",
+      "code": "Código interno",
+      "serial": "Serial",
+      "serialPlaceholder": "En blanco: queda pendiente",
+      "notes": "De dónde salió",
+      "notesPlaceholder": "Comprado en ruta, prestado por otra producción, llegó del taller…",
+      "nameEmpty": "Marca y modelo arman el nombre",
+      "mintedCode": "Se le pone el código {{code}}. Escríbelo en el equipo con cinta.",
+      "willMarkPending": "Queda pendiente: {{fields}}",
+      "add": "Registrar y agregar al slip",
+      "adding": "Agregando…",
+      "added": "{{asset}} quedó registrado y agregado a {{slip}}.",
+      "unableAdd": "No se pudo registrar el equipo."
     }
   },
   "common": {
