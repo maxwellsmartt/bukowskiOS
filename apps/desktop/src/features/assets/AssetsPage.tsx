@@ -2285,6 +2285,7 @@ const AssetsContent = ({ projectId, projectName }: AssetsPageProps) => {
         assetSelections: formValue.assetSelections,
         sourceKitId: assignMoveSourceKitId ?? undefined,
         appendToSlipId: formValue.appendToSlipId,
+        purpose: formValue.purpose,
         projectId: formValue.projectId,
         projectUnitId: formValue.projectUnitId,
         departmentId: formValue.departmentId,

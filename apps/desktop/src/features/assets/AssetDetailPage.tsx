@@ -273,6 +273,8 @@ export const AssetDetailPage = () => {
         workspaceId: activeWorkspaceId,
         assetIds: [data.asset!.id],
         assetSelections: formValue.assetSelections,
+        appendToSlipId: formValue.appendToSlipId,
+        purpose: formValue.purpose,
         projectId: formValue.projectId,
         projectUnitId: formValue.projectUnitId,
         departmentId: formValue.departmentId,

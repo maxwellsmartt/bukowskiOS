@@ -32,6 +32,7 @@ import type {
   PackingSlipDetailSnapshot,
   PackingSlipItemRow,
   PackingSlipListQuery,
+  PackingSlipPurpose,
   PackingSlipRow,
   PackingSlipSortField,
   ProjectListQuery,
@@ -1640,6 +1641,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             COALESCE(packing_slips.lifecycle_state, 'operational') AS lifecycle_state,
             packing_slips.issue_date,
             packing_slips.return_due_date,
+            COALESCE(packing_slips.purpose, 'project') AS purpose,
             packing_slips.project_id,
             projects.name AS project,
             COALESCE(departments.name, '—') AS department,
@@ -1658,6 +1660,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             packing_slips.lifecycle_state,
             packing_slips.issue_date,
             packing_slips.return_due_date,
+            packing_slips.purpose,
             packing_slips.project_id,
             projects.name,
             departments.name,
@@ -1670,6 +1673,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
       lifecycle_state: "operational" | "staging";
       issue_date: string;
       return_due_date: string | null;
+      purpose: PackingSlipPurpose;
       project_id: string | null;
       project: string | null;
       department: string;
@@ -1692,6 +1696,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
         returnedCount: row.returned_count ?? 0,
         status: resolvePackingStatus(row.status, row.return_due_date, row.item_count, row.returned_count ?? 0),
         lifecycleState: row.lifecycle_state,
+        purpose: row.purpose,
         issueDateRaw: row.issue_date,
         dueDateRaw: row.return_due_date,
       }))
@@ -1713,6 +1718,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             COALESCE(packing_slips.lifecycle_state, 'operational') AS lifecycle_state,
             packing_slips.issue_date,
             packing_slips.return_due_date,
+            COALESCE(packing_slips.purpose, 'project') AS purpose,
             COALESCE(packing_slips.notes, '') AS notes,
             packing_slips.project_id,
             COALESCE(projects.code, 'UNASSIGNED') AS project_code,
@@ -1744,6 +1750,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
             packing_slips.lifecycle_state,
             packing_slips.issue_date,
             packing_slips.return_due_date,
+            packing_slips.purpose,
             packing_slips.notes,
             packing_slips.project_id,
             projects.code,
@@ -1762,6 +1769,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
           lifecycle_state: "operational" | "staging";
           issue_date: string;
           return_due_date: string | null;
+          purpose: PackingSlipPurpose;
           notes: string;
           project_id: string | null;
           project_code: string;
@@ -1908,6 +1916,7 @@ export const createFoundationReadService = (db: DatabaseSync, deps: FoundationRe
         insuredTotal: insuredTotal > 0 ? formatCurrency(insuredTotal) : "Pending",
         primaryCodeValue: slip.primary_code_value,
         lifecycleState: slip.lifecycle_state,
+        purpose: slip.purpose,
       },
       items: itemRows,
     };

@@ -685,11 +685,12 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
             status,
             issue_date,
             return_due_date,
+            purpose,
             notes,
             created_at,
             updated_at
           )
-          VALUES (?, ?, ?, ?, ?, ?, NULL, ?, 'Issued', ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, NULL, ?, 'Issued', ?, ?, ?, ?, ?, ?)
         `,
       ).run(
         packingSlipId,
@@ -701,6 +702,7 @@ export const createPackingMutationService = (db: DatabaseSync) => ({
         nextResponsibleUserId,
         now,
         nextReturnDueAt,
+        input.purpose ?? "project",
         input.notes?.trim() || null,
         now,
         now,

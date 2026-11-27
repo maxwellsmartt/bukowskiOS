@@ -6,6 +6,7 @@ import type {
   AssetListRow,
   CatalogSnapshot,
   PackingSlipAssetSelection,
+  PackingSlipPurpose,
   PackingSlipRow,
   ProjectCardRow,
 } from "@contracts";
@@ -22,6 +23,7 @@ export type PackingSlipBuilderDraft = {
    * document they are holding.
    */
   appendToSlipId?: string;
+  purpose?: PackingSlipPurpose;
   projectId: string;
   projectUnitId?: string;
   departmentId?: string;
@@ -94,6 +96,7 @@ export const PackingSlipBuilderPanel = ({
   const [responsibleUserId, setResponsibleUserId] = useState("");
   const [returnDueAt, setReturnDueAt] = useState("");
   const [appendToSlipId, setAppendToSlipId] = useState("");
+  const [purpose, setPurpose] = useState<PackingSlipPurpose>("project");
 
   // Only slips of the chosen project, and only ones still open. A closed slip
   // is a finished document.
@@ -311,6 +314,35 @@ export const PackingSlipBuilderPanel = ({
           </SelectField>
         </label>
 
+        {appendTarget ? null : (
+          <label className="action-field">
+            <span className="action-field-label">
+              {t("packing.builder.purpose", { defaultValue: "Tipo de salida" })}
+            </span>
+            <SelectField
+              onChange={(event) => setPurpose(event.target.value as PackingSlipPurpose)}
+              value={purpose}
+            >
+              <option value="project">
+                {t("packing.builder.purposeProject", { defaultValue: "Packing del proyecto" })}
+              </option>
+              <option value="temporary_support">
+                {t("packing.builder.purposeTemporary", { defaultValue: "Apoyo temporal — no entra al proyecto" })}
+              </option>
+            </SelectField>
+            <span className="field-hint field-hint-info">
+              {purpose === "temporary_support"
+                ? t("packing.builder.purposeTemporaryHint", {
+                    defaultValue:
+                      "Equipo que mandas para que sigan rodando y regresa cuando se resuelve. No cuenta como parte de lo que el proyecto declara que llevó, y el documento lo dice.",
+                  })
+                : t("packing.builder.purposeProjectHint", {
+                    defaultValue: "Lo que el proyecto declara que llevó.",
+                  })}
+            </span>
+          </label>
+        )}
+
         {appendableSlips.length ? (
           <label className="action-field action-field-wide">
             <span className="action-field-label">{t("packing.builder.destination")}</span>
@@ -422,6 +454,9 @@ export const PackingSlipBuilderPanel = ({
                 quantity: asset.requestedQuantity,
               })),
               appendToSlipId: appendTarget ? appendTarget.id : undefined,
+              // An append inherits the target slip's purpose, the same way it
+              // inherits its project and its responsible.
+              purpose: appendTarget ? undefined : purpose,
               projectId: projectId.trim(),
               // The slip owns these once it exists; sending them would imply the
               // append can re-point a document the crew already holds.

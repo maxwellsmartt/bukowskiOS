@@ -642,6 +642,8 @@ export const createPackingSlipSchema = z
     sourceKitId: optionalTrimmedString,
     /** Append to an already-issued slip instead of opening a new one. */
     appendToSlipId: optionalTrimmedString,
+    /** The project's own packing, or a temporary support shipment. */
+    purpose: z.enum(["project", "temporary_support"]).optional(),
     projectId: nonEmptyString,
     projectUnitId: optionalTrimmedString,
     departmentId: optionalTrimmedString,

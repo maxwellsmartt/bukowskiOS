@@ -1,3 +1,4 @@
+import type { PackingSlipPurpose } from "../commands/packing-commands";
 import type { OverviewMetric } from "./overview-queries";
 import type { ListSortDirection } from "./list-controls-queries";
 
@@ -14,6 +15,11 @@ export type PackingSlipRow = {
   returnedCount: number;
   status: string;
   lifecycleState: "operational" | "staging";
+  /**
+   * The project's own packing, or a temporary support shipment that is not
+   * part of what the project declares it took.
+   */
+  purpose: PackingSlipPurpose;
 };
 
 export type PackingSlipSortField =
@@ -56,6 +62,11 @@ export type PackingSlipDetailSummary = {
   insuredTotal: string;
   primaryCodeValue: string;
   lifecycleState: "operational" | "staging";
+  /**
+   * The project's own packing, or a temporary support shipment that is not
+   * part of what the project declares it took.
+   */
+  purpose: PackingSlipPurpose;
 };
 
 export type PackingSlipItemRow = {

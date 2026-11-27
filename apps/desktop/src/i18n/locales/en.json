@@ -2497,7 +2497,12 @@
       "destinationExisting": "Add to {{slip}} · {{department}} ({{count}} items)",
       "destinationNewHint": "Issues a new document with the details you fill in below.",
       "destinationAppendHint": "Joins {{slip}}, which the crew already has. Keeps its project, its responsible ({{responsible}}) and its return date, and is marked with today's date.",
-      "addToSlip": "Add to {{slip}}"
+      "addToSlip": "Add to {{slip}}",
+      "purpose": "Kind of dispatch",
+      "purposeProject": "Project packing",
+      "purposeTemporary": "Temporary support — not part of the project",
+      "purposeProjectHint": "What the project declares it took.",
+      "purposeTemporaryHint": "Equipment sent to keep the shoot running, which goes back when the issue is solved. It does not count as part of the project packing, and the document says so."
     },
     "detail": {
       "title": "Packing details",
@@ -2586,6 +2591,10 @@
         "average": "Average",
         "manual": "Manual"
       }
+    },
+    "purpose": {
+      "temporaryShort": "Support",
+      "temporaryBanner": "Temporary support. This equipment is not part of the project packing: it returns to the warehouse once the issue is solved."
     }
   },
   "common": {

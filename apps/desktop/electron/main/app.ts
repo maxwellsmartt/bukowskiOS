@@ -674,6 +674,7 @@ app.whenReady().then(async () => {
         dueDate: detail.slip.dueDate,
         status: detail.slip.status,
         notes: detail.slip.notes ?? "",
+        purpose: detail.slip.purpose,
         primaryCodeValue: detail.slip.primaryCodeValue,
         summary: {
           itemCount: detail.slip.itemCount,
@@ -691,6 +692,9 @@ app.whenReady().then(async () => {
           responsible: item.responsible,
           status: item.status,
           kitId: item.kitId,
+          // Without this the printed slip cannot show when a line arrived, and
+          // the dated section the PDF knows how to draw never appears.
+          addedAt: item.addedAt,
           kitName: item.kitName,
           kitCode: item.kitCode,
           kitKind: item.kitKind,
@@ -747,6 +751,7 @@ app.whenReady().then(async () => {
         dueDate: detail.slip.dueDate,
         status: detail.slip.status,
         notes: detail.slip.notes ?? "",
+        purpose: detail.slip.purpose,
         primaryCodeValue: detail.slip.primaryCodeValue,
         summary: {
           itemCount: detail.slip.itemCount,
@@ -778,6 +783,9 @@ app.whenReady().then(async () => {
           responsible: item.responsible,
           status: item.status,
           kitId: item.kitId,
+          // Without this the printed slip cannot show when a line arrived, and
+          // the dated section the PDF knows how to draw never appears.
+          addedAt: item.addedAt,
           kitName: item.kitName,
           kitCode: item.kitCode,
         })),

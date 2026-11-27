@@ -28,6 +28,13 @@ type PackingSlipPdfPayload = {
   dueDate: string;
   status: string;
   notes: string;
+  /**
+   * "temporary_support" prints the document as what it is: equipment sent to
+   * keep the shoot running, which goes back and never joins the project's
+   * packing. On paper that distinction has to be unmissable, because the paper
+   * is what the crew checks against when the real unit arrives.
+   */
+  purpose?: string | null;
   primaryCodeValue: string;
   summary: {
     itemCount: number;
@@ -483,22 +490,36 @@ export const createDocumentGenerationService = () => ({
     document.roundedRect(cardLeft, top, cardWidth, headerHeight, 16).strokeColor(accentBackground).lineWidth(1.1).stroke();
     drawMetadataLogo(document, cardLeft + 20, top + 16);
 
+    const isTemporarySupport = payload.purpose === "temporary_support";
     const slipInfoX = cardLeft + 112;
-    document.fillColor(surfaceMuted).fontSize(8).text("PACKING SLIP", slipInfoX, top + 18, {
-      width: 180,
-      characterSpacing: 1.1,
-      lineBreak: false,
-    });
+    document
+      .fillColor(isTemporarySupport ? addedBandText : surfaceMuted)
+      .fontSize(8)
+      .text(isTemporarySupport ? "TEMPORARY SUPPORT" : "PACKING SLIP", slipInfoX, top + 18, {
+        width: 240,
+        characterSpacing: 1.1,
+        lineBreak: false,
+      });
     document.fillColor(surfaceText).fontSize(20).text(payload.slipNumber, slipInfoX, top + 31, {
       width: 180,
       lineBreak: false,
       ellipsis: true,
     });
-    document.fillColor(surfaceMuted).fontSize(8).text("Crew handoff / return control", slipInfoX, top + 56, {
-      width: 220,
-      lineBreak: false,
-      ellipsis: true,
-    });
+    document
+      .fillColor(isTemporarySupport ? addedBandText : surfaceMuted)
+      .fontSize(8)
+      .text(
+        isTemporarySupport
+          ? "Not part of the project packing. Goes back when the issue is solved."
+          : "Crew handoff / return control",
+        slipInfoX,
+        top + 56,
+        {
+          width: 300,
+          lineBreak: false,
+          ellipsis: true,
+        },
+      );
     document.image(qrBuffer, cardLeft + cardWidth - 70, top + 14, {
       width: 50,
       height: 50,

@@ -616,7 +616,26 @@ export const PackingPage = ({ projectId = null, projectName = null }: PackingPag
             persistKey={isProjectMode ? "project-packing-slips-v2" : "packing-slips-v2"}
             shellClassName="table-shell-fill"
             columns={[
-              { key: "number", label: t("packing.columns.slip"), width: 92, minWidth: 82, render: (row) => row.number },
+              {
+                key: "number",
+                label: t("packing.columns.slip"),
+                width: 128,
+                minWidth: 104,
+                // A temporary support shipment has to be legible as one at a
+                // glance, or it gets read as part of the project's packing —
+                // which is the confusion the purpose exists to end.
+                render: (row) =>
+                  row.purpose === "temporary_support" ? (
+                    <span className="packing-slip-number">
+                      {row.number}
+                      <StatusBadge tone="warning">
+                        {t("packing.purpose.temporaryShort", { defaultValue: "Apoyo" })}
+                      </StatusBadge>
+                    </span>
+                  ) : (
+                    row.number
+                  ),
+              },
               { key: "project", label: t("packing.columns.project"), width: 180, minWidth: 144, render: (row) => row.project },
               { key: "department", label: t("packing.columns.department"), width: 140, minWidth: 116, render: (row) => row.department },
               { key: "responsible", label: t("packing.columns.responsible"), width: 150, minWidth: 126, render: (row) => row.responsible },

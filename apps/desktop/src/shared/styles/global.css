@@ -6418,6 +6418,17 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   line-height: 1.35;
 }
 
+/*
+  The slip number carries a badge when the slip is a temporary support
+  shipment, so the list never reads it as part of the project's packing.
+*/
+.packing-slip-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .packing-detail-header-actions,
 .detail-header-actions {
   display: inline-flex;

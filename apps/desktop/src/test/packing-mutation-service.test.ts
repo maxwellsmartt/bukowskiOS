@@ -9,6 +9,69 @@ import { bootstrapAdminFoundation } from "../../electron/main/services/data/admi
 import { createTestDatabase } from "./helpers/createTestDatabase";
 
 describe("packing mutation service", () => {
+  it("tells a project's packing apart from equipment sent to keep the shoot running", () => {
+    // "Ese monitor no es que se va a meter en el proyecto; va para que sigas
+    // rodando." Before this, the only options were to add it to the project's
+    // packing — which then declares equipment the project is not carrying, and
+    // which the client sees — or to send it with no record at all.
+    const { cleanup, database } = createTestDatabase("bukowski-packing-purpose-test");
+    const reads = createFoundationReadService(database);
+    const mutations = createPackingMutationService(database);
+
+    const projectPacking = mutations.createPackingSlip({
+      commandId: "cmd-purpose-project",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-1"],
+      projectId: "project-archipielago",
+      responsibleUserId: "user-paola",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    // Unmarked means the project's own packing: an existing slip must not
+    // silently escape what the project declares it took.
+    expect(reads.getPackingSlipDetail(projectPacking.packingSlipId).slip?.purpose).toBe("project");
+
+    const support = mutations.createPackingSlip({
+      commandId: "cmd-purpose-support",
+      workspaceId: "workspace-metadata",
+      assetIds: ["asset-legacy-rentman-2"],
+      projectId: "project-archipielago",
+      purpose: "temporary_support",
+      responsibleUserId: "user-paola",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+
+    const supportSlip = reads.getPackingSlipDetail(support.packingSlipId).slip;
+    expect(supportSlip?.purpose).toBe("temporary_support");
+    // Still a real document on the same project, with its own number and
+    // trail — what it is not is part of the project's packing.
+    expect(supportSlip?.project).toBe(reads.getPackingSlipDetail(projectPacking.packingSlipId).slip?.project);
+    expect(supportSlip?.number).not.toBe(reads.getPackingSlipDetail(projectPacking.packingSlipId).slip?.number);
+
+    const listed = reads.getPackingSlips({ workspaceId: "workspace-metadata", sortBy: "number", sortDirection: "asc" });
+    expect(listed.find((row) => row.id === support.packingSlipId)?.purpose).toBe("temporary_support");
+    expect(listed.find((row) => row.id === projectPacking.packingSlipId)?.purpose).toBe("project");
+
+    // Appending inherits the slip's purpose, the same way it inherits its
+    // project and its responsible: an append must not re-point a document the
+    // crew already holds.
+    mutations.createPackingSlip({
+      commandId: "cmd-purpose-append",
+      workspaceId: "workspace-metadata",
+      appendToSlipId: support.packingSlipId,
+      assetIds: ["asset-legacy-rentman-3"],
+      projectId: "project-archipielago",
+      purpose: "project",
+      actorType: "user",
+      sourceChannel: "desktop",
+    });
+    expect(reads.getPackingSlipDetail(support.packingSlipId).slip?.purpose).toBe("temporary_support");
+
+    cleanup();
+  });
+
   it("adds equipment to a slip that is already issued, dated and on the same document", () => {
     // The day-12 rental. Until packing slips could grow, the only moves were a
     // parallel slip, a close-and-reissue (which is how the first Porto Rico

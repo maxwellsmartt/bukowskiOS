@@ -192,6 +192,15 @@ export const PackingSlipDetailPanel = ({
       title={data.slip.number}
       aside={headerActions}
     >
+      {data.slip.purpose === "temporary_support" ? (
+        <div className="action-feedback action-feedback-warning">
+          {t("packing.purpose.temporaryBanner", {
+            defaultValue:
+              "Apoyo temporal. Este equipo no forma parte del packing del proyecto: regresa al almacén cuando se resuelva el problema.",
+          })}
+        </div>
+      ) : null}
+
       <div className="packing-detail-hero-grid packing-detail-operations-grid">
         <div className="summary-row">
           <span className="summary-label">{t("packing.detail.project")}</span>
