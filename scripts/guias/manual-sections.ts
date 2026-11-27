@@ -158,14 +158,28 @@ export const MANUAL_SECTIONS: ManualSection[] = [
   },
   {
     number: "04",
-    title: "Equipo, accesorio, consumible — y los grupos",
-    lede: "Antes de escribir una fila hay que decidir qué se está registrando. Una sola pregunta define si el renglón lleva código propio o simplemente un número.",
+    title: "Un código por unidad, o un código por artículo",
+    lede: "Todo lleva código. Lo que cambia es si ese código nombra una unidad o nombra un tipo con varias unidades detrás.",
     body: [
-      "**Si mañana uno se daña, ¿necesito saber cuál de todos es?** Si la respuesta es sí, es un **equipo " +
-        "rastreable**: código propio y cantidad 1. Si no, y pertenece a otro equipo, es un **accesorio**: " +
-        "sin código, cuelga de su equipo. Si no, y es suelto, es un **consumible**: sin código, cantidad real.",
-      "**Nuestro criterio para cables:** van como cantidad, salvo los de más de 50\" y los de fibra, que " +
-        "llevan código propio.",
+      "**Si mañana se daña uno, ¿necesito saber cuál de todos es?**",
+      "**Sí → código individual, cantidad 1.** Tiene serial de fábrica, puede irse a servicio por su " +
+        "cuenta, o cuesta lo suficiente para que importe cuál de todos fue. Un monitor, un transmisor, " +
+        "una computadora.",
+      "**No → código de artículo, cantidad real.** El código identifica el **tipo**: tipo, " +
+        "especificación, calibre y largo. Debajo de ese código hay ocho unidades y da igual cuál sale. " +
+        "Un cable, un adaptador, un tornillo.",
+      "Lo que no existe es **sin código**. El app no puede guardar un equipo sin código, y aunque " +
+        "pudiera, sin código no se puede decir «se me dañó el XXX05, mándame otro»: hay que mandar " +
+        "fotos y adivinar. De las hojas de agosto salieron 24 códigos repetidos en 66 filas justamente " +
+        "por eso.",
+      "**Cables.** Si el grosor o la especificación cambian lo que el cable puede hacer, es otro " +
+        "artículo y lleva otro código: RG59 Mini no es RG59, 6G no es 3G, y 10 pies no es 50 pies. Dos " +
+        "marcas del mismo cable con la misma especificación sí son el mismo artículo. Los de más de " +
+        "**50 pies** y los de fibra llevan código individual, porque cuál se dañó importa.",
+      "**Gastables y repuestos no son lo mismo.** Un gastable se consume y desaparece: una lata de " +
+        "aire, cintillos, limpieza. Un repuesto sobrevive varios proyectos y hay que saber de cuál se " +
+        "trata — la goma *de qué*, el tornillo *de qué medida*. Los dos van por cantidad; la diferencia " +
+        "es que el código del repuesto dice qué es, y el del gastable no hace falta que lo diga.",
     ],
     table: "grupos",
     callouts: [
@@ -304,6 +318,16 @@ export const MANUAL_SECTIONS: ManualSection[] = [
           "que de verdad había que mirar quedaban indistinguibles. Son dos cosas y van en dos campos.",
       },
       {
+        kind: "bad",
+        title: "Al equipo le falta una pieza, no un dato",
+        body:
+          "Son dos cosas distintas y ahora tienen dos campos distintos. «Pendiente» es que falta un " +
+          "dato en la ficha; **«Le falta»** es que al equipo le falta una pieza física: el power, un " +
+          "cable, una montura. Un equipo descompleto enciende, así que el técnico lo deja en Bueno y " +
+          "nadie se entera — hasta que llega al set sin el power y hay un repuesto en el almacén que " +
+          "nadie sacó. Si le falta algo, se escribe qué le falta, aunque funcione.",
+      },
+      {
         kind: "ok",
         title: "La regla que nunca se rompe",
         body:
@@ -322,7 +346,7 @@ export const MANUAL_SECTIONS: ManualSection[] = [
         items: [
           "**Recibir y verificar contra la factura.** Qué llegó, cuántos, y si viene completo. Lo que no coincide se anota antes de seguir: después nadie se acuerda.",
           "**Decidir si es equipo o cantidad.** La pregunta del §04: ¿necesito saber cuál de todos es?",
-          "**Dejar que el app asigne el código.** Es el siguiente libre de la secuencia única. No es una decisión del técnico, y es donde más se equivocaba la gente.",
+          "**El código: el de la etiqueta, o el que pone el app.** Si el equipo trae etiqueta, se carga ese número. Si no trae, el app le pone uno y lo muestra antes de guardar: ese es el que se escribe en el equipo, y queda marcado como código pendiente hasta que se confirme. Inventar un código a mano es donde más se equivocaba la gente.",
           "**Etiquetar físicamente.** Etiqueta con el código y su QR, visible, donde no estorbe ni se despegue con el uso. En equipos que se calientan o se limpian con alcohol, conviene una zona protegida.",
           "**Registrar leyendo el equipo.** Marca, modelo y serial transcrito del equipo, no de la caja. La caja miente: a veces trae el modelo de la familia, no el de la unidad.",
           "**Fijar la condición y dónde queda guardado.** La custodia la calcula el sistema.",
@@ -378,6 +402,26 @@ export const MANUAL_SECTIONS: ManualSection[] = [
           "día. El slip impreso lo muestra en su propia sección, bajo una banda que dice «AGREGADO EL», " +
           "para que lo que salió al inicio y lo que llegó después se puedan distinguir al chequear. " +
           "No se emite un slip paralelo y no se cierra el original para reemitirlo.",
+      },
+      {
+        kind: "ok",
+        title: "Equipo que se compra o aparece en ruta",
+        body:
+          "Se registra desde el propio slip, con el botón **Equipo nuevo**: marca, modelo, categoría y " +
+          "cantidad. Queda en el inventario y en el slip en un solo paso. Si todavía no tiene código, " +
+          "el app le pone uno y te lo dice para que lo escribas en el equipo con cinta; el código y el " +
+          "serial quedan marcados como pendientes. Lo que no se vale es que salga sin registrar: " +
+          "después nadie puede reconstruir qué era ni de dónde salió.",
+      },
+      {
+        kind: "warn",
+        title: "Apoyo temporal no es parte del proyecto",
+        body:
+          "El monitor que mandas para que sigan rodando mientras llega el bueno **no entra al packing " +
+          "del proyecto**: va como **apoyo temporal**, que se elige al emitir la salida. Tiene su " +
+          "propio documento, su número y su fecha de regreso, el papel lo dice en grande, y no " +
+          "contamina lo que el proyecto declara que llevó. Cuando el equipo se incorpora de verdad, " +
+          "ahí sí se agrega al slip del proyecto.",
       },
       {
         kind: "warn",

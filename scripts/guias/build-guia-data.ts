@@ -141,11 +141,11 @@ const main = async () => {
     { field: "Modelo", required: true, what: "El modelo del equipo que tienes en la mano, no el de la caja.", example: 'CINE 24"' },
     { field: "Nombre", required: true, what: "Lo arma el app con la marca y el modelo. No se escribe a mano salvo que haga falta.", example: 'SMALLHD CINE 24"' },
     { field: "Serial", required: false, what: "Leído del equipo, uno por uno. Nunca copiado de la fila de arriba.", example: "24DS221670029" },
-    { field: "Código", required: true, what: "El número de la etiqueta pegada. Único y permanente. Si no tiene, el app asigna el siguiente libre.", example: "20194" },
+    { field: "Código", required: true, what: "El número de la etiqueta pegada. Único y permanente. Si no tiene etiqueta, el app le pone uno: escríbelo en el equipo y queda marcado como pendiente.", example: "20194" },
     { field: "Categoría", required: true, what: "De la lista cerrada. Nunca se inventa una nueva.", example: "MON" },
     { field: "Ubicación", required: true, what: "Dónde se guarda en el almacén.", example: locations[0]?.name ?? "—" },
     { field: "Condición", required: true, what: "El estado físico. Solo Bueno, Revisar o Dañado.", example: label("assets.condition.good") },
-    { field: "Cantidad", required: true, what: "Siempre 1 en equipos rastreables. El número real solo en consumibles.", example: "1" },
+    { field: "Cantidad", required: true, what: "1 cuando el código es de una unidad. El número real cuando el código es de artículo: cables, adaptadores, gastables, repuestos.", example: "1" },
   ];
 
   const data = {

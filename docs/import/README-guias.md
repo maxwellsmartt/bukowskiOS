@@ -77,3 +77,10 @@ lavados, así que cada uno se sube de saturación manteniendo el mismo tono.
   creció: hay que apretar la cara 2, no dejarla en tres.
 - El afiche es A3. En A4 el árbol de decisión deja de leerse a un metro, que es
   su único trabajo.
+
+## Otros scripts que usan la misma receta
+
+| Script | Para qué |
+|---|---|
+| `scripts/categorias/add-gastables-repuestos.ts` | Agrega las categorías GAST y REP a la base real, por el servicio de catálogo, para que la fila de sync salga en la misma transacción. |
+| `scripts/verify/verify-prepilot-changes.ts` | Corre las migraciones como lo hace la app al arrancar y ejercita contra la base real todas las lecturas que tocó un cambio. No escribe nada. Existe por el bug de noviembre: typecheck y 503 pruebas en verde, y la lista de equipos reventó en la primera llamada real. |

@@ -268,25 +268,25 @@ body { font-size: 11pt; }
 
 <div class="section">
   <h2>Antes de registrar nada</h2>
-  <p class="tree-q">Si mañana uno se daña, ¿necesito saber cuál de todos es?</p>
+  <p class="tree-q">Si mañana se daña uno, ¿necesito saber cuál de todos es?</p>
   <div class="tree">
     <div class="branch tone-ok">
       <div class="answer">Sí</div>
-      <div class="what">Equipo</div>
-      <div class="rule">Código propio · cantidad 1</div>
-      <div class="eg">Monitores, transmisores, laptops, carros, baterías grandes. Todo lo que lleve serial de fábrica.</div>
+      <div class="what">Código individual</div>
+      <div class="rule">Un código · cantidad 1</div>
+      <div class="eg">Monitores, transmisores, laptops, carros. Serial de fábrica, o se va a servicio solo, o cuesta lo suficiente para que importe cuál fue.</div>
     </div>
     <div class="branch tone-info">
-      <div class="answer">No · pertenece a un equipo</div>
-      <div class="what">Accesorio</div>
-      <div class="rule">Sin código · cuelga de su equipo</div>
-      <div class="eg">Sun hood, el cable de ese monitor, su bolso, las llaves allen. No se presta solo.</div>
+      <div class="answer">No</div>
+      <div class="what">Código de artículo</div>
+      <div class="rule">Un código · cantidad real</div>
+      <div class="eg">Cables, adaptadores, tornillos, gomas. El código dice el tipo: especificación, calibre y largo. Debajo hay ocho y da igual cuál sale.</div>
     </div>
-    <div class="branch tone-warn">
-      <div class="answer">No · es suelto</div>
-      <div class="what">Consumible</div>
-      <div class="rule">Sin código · cantidad real</div>
-      <div class="eg">Tornillos, cintillos, tapas, adaptadores genéricos. Se cuentan, no se rastrean.</div>
+    <div class="branch tone-bad">
+      <div class="answer">Nunca</div>
+      <div class="what">Sin código</div>
+      <div class="rule">No existe</div>
+      <div class="eg">Sin código no se puede pedir un reemplazo sin mandar fotos. Si no sabes el código todavía, se registra igual y se marca <strong>código pendiente</strong>.</div>
     </div>
   </div>
 </div>
@@ -297,7 +297,7 @@ body { font-size: 11pt; }
     <div class="rule-card"><div class="n">01</div><p>Un equipo, un código. No se repite, no se reutiliza y no cambia nunca.</p></div>
     <div class="rule-card"><div class="n">02</div><p>El código dice qué es. El case dice dónde está. Son cosas distintas.</p></div>
     <div class="rule-card"><div class="n">03</div><p>El serial se lee del equipo, nunca de la fila de arriba.</p></div>
-    <div class="rule-card"><div class="n">04</div><p>Lo que se rastrea uno por uno lleva código propio y cantidad 1.</p></div>
+    <div class="rule-card"><div class="n">04</div><p>Lo que se rastrea uno por uno lleva código propio y cantidad 1. Lo demás, un código por artículo con la cantidad real.</p></div>
     <div class="rule-card"><div class="n">05</div><p>Si no sabes un dato, no lo inventes: se marca pendiente.</p></div>
   </div>
 </div>
@@ -569,6 +569,7 @@ th { padding: 0 6pt 2.5pt 0; }
       <div>Las marcas están escritas igual en todas las filas.</div>
       <div>Ningún nombre lleva la cantidad adentro.</div>
       <div>Los accesorios no repiten el serial de su equipo.</div>
+      <div>Si a un equipo le falta una pieza, está marcado — no basta con que encienda.</div>
       <div>Lo que falta está marcado como pendiente, no vacío.</div>
       <div>Si es packing slip: todos los códigos ya existen.</div>
     </div>
