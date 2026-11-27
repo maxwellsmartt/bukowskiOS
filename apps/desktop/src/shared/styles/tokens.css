@@ -28,7 +28,11 @@
    * ====================================================================== */
   --text-primary: #f3f5f7;
   --text-secondary: #afb6c0;
-  --text-muted: #79818c;
+  /* Lifted from #79818c, which measured 3.9:1 to 4.4:1 against the surfaces it
+     actually sits on — under the 4.5:1 floor on every one of them. Same hue and
+     saturation, more light: the internal code under an asset name is the datum
+     a technician reads most, and it was the least legible text in the app. */
+  --text-muted: #909aa7;
   --text-on-accent: #1a1a1a;
 
   /* ========================================================================
@@ -112,8 +116,13 @@
   /* ========================================================================
    * Typography scale + weights.
    * ====================================================================== */
-  --font-2xs: 10px;
-  --font-xs: 11px;
+  /* The ramp used to start at 10px. Functional text below 11px fails on a
+     high-DPI screen read at arm's length, which is how this app is used: a
+     technician standing at a shelf, reading an internal code off a laptop on a
+     cart. The bottom two steps moved up one notch each; everything above is
+     unchanged, so the hierarchy keeps its shape. */
+  --font-2xs: 11px;
+  --font-xs: 12px;
   --font-sm: 12px;
   --font-base: 13px;
   --font-md: 15px;

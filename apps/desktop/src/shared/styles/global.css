@@ -1142,7 +1142,7 @@ body.has-floating-tooltips .icon-danger-control[aria-label]::after {
   left: 8px;
   transform: translateY(-50%);
   color: rgba(245, 247, 251, 0.94);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1365,6 +1365,16 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+/*
+  Placeholders inherit the muted token everywhere instead of the browser's own
+  grey. The default measured 2.8:1 on an elevated panel — the least legible text
+  in the app, on the fields people type into.
+*/
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }
 
 button {
@@ -1809,7 +1819,7 @@ button:disabled {
   border-radius: 50%;
   background: var(--text-primary);
   color: var(--bg-panel);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -2251,7 +2261,7 @@ button:disabled {
 .workspace-switcher-item small {
   margin-top: 1px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .workspace-switcher-check {
@@ -2487,7 +2497,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .shell-nav-label {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 0 8px 4px;
@@ -2782,7 +2792,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2809,12 +2819,12 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 999px;
   background: rgba(212, 170, 83, 0.08);
   color: rgba(255, 219, 132, 0.88);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .shell-project-meta {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .shell-project-item-actions,
@@ -3173,7 +3183,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .context-meta-label {
   display: block;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.09em;
   line-height: 1.15;
   text-align: left;
@@ -3449,7 +3459,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.02);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .search-control {
@@ -3518,7 +3528,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 999px;
   background: rgba(255, 138, 128, 0.96);
   color: #111315;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 16px;
   text-align: center;
@@ -3561,7 +3571,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .sync-popover-kicker {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3698,7 +3708,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .sync-popover-error-item span {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
   word-break: break-word;
 }
@@ -4202,7 +4212,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .section-header-eyebrow {
   margin: 0;
   color: var(--accent-info);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -4289,7 +4299,9 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .surface-card-subtitle {
   margin: 3px 0 0;
   color: var(--text-secondary);
-  font-size: 11px;
+  /* Body copy, not a label: under the 12px floor it stops being read at all,
+     and this line is where every card explains what it is for. */
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -4344,7 +4356,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
   color: var(--text-secondary);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -4470,7 +4482,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .compact-filter-field span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4565,7 +4577,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .list-toolbar-menu-label {
   padding: 0 6px 5px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -4741,7 +4753,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .command-palette-group-label {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -5042,7 +5054,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .asset-operation-cart-kicker {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5138,7 +5150,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .asset-operation-cart-meta {
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5590,7 +5602,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .asset-import-preview-kicker {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5612,7 +5624,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.025);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -5696,7 +5708,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 12px 12px 0 0;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5727,7 +5739,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   border-radius: 9px;
   background: rgba(104, 197, 151, 0.07);
   color: rgba(194, 242, 217, 0.94);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -6581,7 +6593,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .packing-detail-card .summary-label,
 .detail-rail-card .summary-label {
-  color: rgba(166, 178, 190, 0.74);
+  color: var(--text-muted);
   font-size: var(--font-2xs, 10px);
   font-weight: var(--weight-semibold, 600);
   letter-spacing: 0.07em;
@@ -6606,7 +6618,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   display: block;
   margin-top: 4px;
   overflow: hidden;
-  color: rgba(166, 178, 190, 0.68);
+  color: var(--text-muted);
   font-size: var(--font-xs, 11px);
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -6643,7 +6655,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .packing-detail-meta-strip strong {
   overflow: hidden;
-  color: rgba(166, 178, 190, 0.72);
+  color: var(--text-muted);
   font-size: var(--font-2xs, 10px);
   font-weight: var(--weight-semibold, 600);
   letter-spacing: 0.07em;
@@ -6662,7 +6674,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 }
 
 .packing-detail-note span {
-  color: rgba(166, 178, 190, 0.72);
+  color: var(--text-muted);
   font-size: var(--font-2xs, 10px);
   font-weight: var(--weight-semibold, 600);
   letter-spacing: 0.07em;
@@ -7439,7 +7451,7 @@ button.project-incidents-command-metric {
 
 .ncf-health-stat span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -7646,7 +7658,7 @@ button.project-incidents-command-metric {
   gap: 6px;
   align-items: center;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -8170,7 +8182,7 @@ button.project-incidents-command-metric {
 
 .finance-fx-rate-row small {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -8429,7 +8441,7 @@ button.project-incidents-command-metric {
 .overview-operational-subtitle {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -9159,7 +9171,7 @@ button.project-incidents-command-metric {
 
 .identity-meta {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -11362,7 +11374,7 @@ button.project-budget-command-metric {
 .sync-conn-pill.is-compact {
   gap: 6px;
   padding: 3px 9px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .sync-conn-pill.is-compact .sync-conn-dot {
@@ -12122,7 +12134,7 @@ button.project-budget-command-metric {
 }
 
 .asset-hero-grid .summary-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -12904,7 +12916,7 @@ button.project-budget-command-metric {
 
 .compare-dialog-eyebrow {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -13192,7 +13204,7 @@ button.project-budget-command-metric {
   border-radius: 999px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   outline: none;
   transition:
     background 120ms ease,
@@ -13351,7 +13363,7 @@ button.project-budget-command-metric {
 
 .timeline-header-label {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -13378,7 +13390,7 @@ button.project-budget-command-metric {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   letter-spacing: 0.08em;
@@ -13612,7 +13624,7 @@ button.project-budget-command-metric {
   border: 1px solid var(--timeline-unit-chip-border, rgba(255, 255, 255, 0.06));
   background: var(--timeline-unit-chip-bg, rgba(255, 255, 255, 0.035));
   color: var(--timeline-unit-chip-text, var(--text-muted));
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -13658,7 +13670,7 @@ button.project-budget-command-metric {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -13698,7 +13710,7 @@ button.project-budget-command-metric {
   background: rgba(255, 255, 255, 0.038);
   color: var(--text-secondary);
   cursor: default;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   outline: none;
   transition: background 120ms ease, color 120ms ease, transform 120ms ease;
@@ -13905,7 +13917,7 @@ button.timeline-signal-chip:focus-visible {
   border-radius: 999px;
   background: rgba(57, 16, 16, 0.96);
   color: rgba(255, 230, 230, 0.98);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
@@ -14037,7 +14049,7 @@ button.timeline-signal-chip:focus-visible {
 .timeline-signal-popover-meta,
 .timeline-signal-popover-more {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
 }
 
@@ -14154,7 +14166,7 @@ button.timeline-signal-chip:focus-visible {
 .project-unit-title-row .status-badge {
   min-height: 18px;
   padding: 0 7px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .project-unit-crew-form {
@@ -15041,7 +15053,7 @@ button.timeline-signal-chip:focus-visible {
 
 .agents-health-helper {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -15102,7 +15114,7 @@ button.timeline-signal-chip:focus-visible {
 .agent-detail-kicker,
 .agent-wizard-step-label {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -15982,7 +15994,7 @@ button.timeline-signal-chip:focus-visible {
 
 .agent-run-receipt-header span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -16224,7 +16236,7 @@ button.timeline-signal-chip:focus-visible {
 .agent-directory-meta .subtle-pill {
   min-height: 23px;
   padding: 0 8px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .mission-node-footer .mission-operational-pill,
@@ -16530,7 +16542,7 @@ button.timeline-signal-chip:focus-visible {
   padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -16806,7 +16818,7 @@ button.timeline-signal-chip:focus-visible {
   border-radius: 999px;
   background: rgba(214, 221, 231, 0.04);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -16899,7 +16911,7 @@ button.timeline-signal-chip:focus-visible {
   border-radius: 9px;
   background: rgba(214, 221, 231, 0.04);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 850;
 }
 
@@ -18419,7 +18431,7 @@ select.field-input {
 
 .settings-section-tab small {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.02em;
 }
 
@@ -18834,7 +18846,7 @@ select.field-input {
 }
 
 .settings-stat-grid .summary-label {
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.05em;
 }
 
@@ -19076,7 +19088,7 @@ select.field-input {
   border-radius: 999px;
   background: #ff3b30;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1;
   box-shadow: none;
@@ -19322,7 +19334,7 @@ select.field-input {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.15;
 }
 
@@ -19456,7 +19468,7 @@ select.field-input {
 
 .assistant-chat-assigned-agent span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .assistant-chat-main {
@@ -19669,7 +19681,7 @@ select.field-input {
   padding: 1px 5px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.06);
-  font-size: 10px;
+  font-size: 11px;
   font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, monospace;
 }
 
@@ -19688,7 +19700,7 @@ select.field-input {
   min-height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -20973,7 +20985,7 @@ select.field-input {
 }
 
 .permission-matrix-group {
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted, var(--text-secondary));
@@ -21351,7 +21363,7 @@ select.field-input {
   margin: 0;
   padding: 0 7px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -21453,7 +21465,7 @@ select.field-input {
 .notification-row-copy .notification-row-meta,
 .inbox-row-copy > span:first-child {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -21535,7 +21547,7 @@ select.field-input {
 
 .inbox-summary-grid span {
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -21548,7 +21560,7 @@ select.field-input {
 
 .inbox-summary-grid small {
   color: var(--text-secondary);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 650;
 }
 
@@ -21658,7 +21670,7 @@ select.field-input {
 
 .inbox-tab small {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -22076,7 +22088,7 @@ select.field-input {
   border-radius: 999px;
   background: rgba(214, 221, 231, 0.045);
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0;
   text-transform: none !important;
@@ -22559,7 +22571,7 @@ select.field-input {
 
 .help-menu-item-kbd {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 6px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
@@ -23901,7 +23913,7 @@ input[type="number"] {
 }
 
 .treasury-review-summary-tile > span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -23916,7 +23928,7 @@ input[type="number"] {
 
 .treasury-review-summary-tile > small {
   color: var(--text-muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.25;
 }
 
@@ -23971,7 +23983,7 @@ input[type="number"] {
 
 .treasury-review-export-label {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.05em;
   padding: 0 4px 0 6px;
@@ -24016,7 +24028,7 @@ input[type="number"] {
   border-radius: 999px;
   background: rgba(216, 144, 122, 0.25);
   color: #e9c0b5;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -24042,7 +24054,7 @@ input[type="number"] {
   align-items: center;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: #e9c0b5;
@@ -24304,7 +24316,7 @@ input[type="number"] {
 }
 
 .treasury-review-fiscal-field > span {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -25044,7 +25056,7 @@ input[type="number"] {
 
 .treasury-payment-instrument-actions .ghost-control {
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   gap: 4px;
   min-height: 24px;
   padding: 4px 7px;
@@ -25547,7 +25559,7 @@ input[type="number"] {
 
 .treasury-suggestion-chip span {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: var(--weight-semibold, 600);
   text-transform: uppercase;
 }
@@ -26459,7 +26471,7 @@ input[type="number"] {
 }
 .quote-versions-strip-date {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Detail / diff panel that opens below the timeline. */
@@ -27533,7 +27545,7 @@ input[type="number"] {
   border-radius: 999px;
   color: rgba(226, 248, 245, 0.98);
   display: inline-flex;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: var(--weight-bold, 700);
   height: 16px;
   justify-content: center;
@@ -28631,7 +28643,7 @@ input[type="number"] {
 .inventory-reset-group-label {
   margin-bottom: 4px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -28682,7 +28694,7 @@ input[type="number"] {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.02);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 
@@ -28699,7 +28711,7 @@ input[type="number"] {
 
 .inventory-reset-confirm label {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 

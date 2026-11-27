@@ -26,3 +26,7 @@ graphify-out/
 
 # Documentos fuente de intake (inventarios de los técnicos) — no versionar
 .intake/
+
+# Manifiesto de hooks que escribe el instalador de Impeccable para GitHub Copilot.
+# Es configuración de la máquina de cada quien, no del proyecto.
+.github/hooks/
