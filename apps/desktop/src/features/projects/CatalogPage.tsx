@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 import type {
   AppUsersSnapshot,
@@ -117,6 +118,16 @@ const formatBytes = (value: number) => {
   }
 
   return `${value} B`;
+};
+
+/**
+ * Arriving here to edit one specific catalog entry, instead of hunting for it.
+ * The Kits page sends this: building a kit lives in the catalog, which is
+ * nowhere near where anyone thinks to look for it.
+ */
+export type CatalogRouteState = {
+  entityType?: CatalogEntityType;
+  editEntityId?: string;
 };
 
 const resolveCatalogPreviewTitle = (entityType: CatalogEntityType, row: Record<string, unknown>, t: TFunction) => {
@@ -439,6 +450,9 @@ export const CatalogPage = () => {
     kit: null,
   });
   const [editorMode, setEditorMode] = useState<"create" | "edit" | null>(null);
+  const location = useLocation();
+  const routeState = (location.state ?? null) as CatalogRouteState | null;
+  const handledRouteStateRef = useRef<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
   const [isSubmittingEditor, setIsSubmittingEditor] = useState(false);
   const [isUploadingCrewDocuments, setIsUploadingCrewDocuments] = useState(false);
@@ -650,6 +664,31 @@ export const CatalogPage = () => {
   );
   const selectedRow = selectedRowIds.length === 1 ? activeTabConfig.rows.find((row) => row.id === selectedRowIds[0]) ?? null : null;
   const editTargetRow = selectedCount === 1 ? selectedRow : selectedCount === 0 ? previewRow : null;
+
+  // Wait for the row itself before opening the editor: the panel reads its
+  // initial value once, so opening it against a list that has not loaded yet
+  // gives an empty form that then silently overwrites the real kit.
+  const routeTargetRow = routeState?.editEntityId
+    ? (tabs.find((tab) => tab.key === routeState.entityType)?.rows.find((row) => row.id === routeState.editEntityId) ?? null)
+    : null;
+
+  useEffect(() => {
+    if (!routeState?.editEntityId || !routeState.entityType || !routeTargetRow) {
+      return;
+    }
+
+    const token = `${routeState.entityType}:${routeState.editEntityId}`;
+
+    if (handledRouteStateRef.current === token) {
+      return;
+    }
+
+    handledRouteStateRef.current = token;
+    setActiveTab(routeState.entityType);
+    setSelectedIds((current) => ({ ...current, [routeState.entityType!]: [routeState.editEntityId!] }));
+    setEditorError(null);
+    setEditorMode("edit");
+  }, [routeState, routeTargetRow]);
   const showPreview = Boolean(previewRow) && !editorMode;
   const showContextColumn = Boolean(editorMode) || showPreview;
   const activeKitRow =

@@ -1,10 +1,12 @@
-import { Boxes, MoveRight, Trash2 } from "lucide-react";
+import { Boxes, MoveRight, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import type { CatalogAssetOptionRow, CatalogKitRow } from "@contracts";
 import { useToast } from "@app/providers/ToastProvider";
 import { useWorkspace } from "@app/providers/WorkspaceProvider";
+import type { CatalogRouteState } from "@features/projects/CatalogPage";
 import { deleteCatalogEntity, useCatalogData } from "@features/projects/useProjectsData";
 import { createPackingSlip } from "@features/packing/usePackingData";
 import { SectionHeader } from "@shared/components/SectionHeader";
@@ -20,6 +22,7 @@ import { KitCheckoutPanel, type KitCheckoutFormValue } from "./KitCheckoutPanel"
 
 export const KitsPage = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const toast = useToast();
   const { activeWorkspaceId } = useWorkspace();
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -195,6 +198,18 @@ export const KitsPage = () => {
                     >
                       <MoveRight size={14} />
                       <span>{t("assets.kits.move", { defaultValue: "Mover kit" })}</span>
+                    </button>
+                    <button
+                      className="ghost-control"
+                      onClick={() =>
+                        navigate("/catalog", {
+                          state: { entityType: "kit", editEntityId: kit.id } satisfies CatalogRouteState,
+                        })
+                      }
+                      type="button"
+                    >
+                      <Pencil size={14} />
+                      <span>{t("assets.kits.editMembers", { defaultValue: "Editar miembros" })}</span>
                     </button>
                     <button className="ghost-control is-danger" onClick={() => void handleDisband(kit.id, kit.name)} type="button">
                       <Trash2 size={14} />
