@@ -52,6 +52,14 @@
      the warm brand gold stays for identity. One action accent, used consistently. */
   --accent-action: #5c99ff;
 
+  /* Solid green confirm fill (new asset, new account, save a reviewed line).
+     These used to be a mid green under white text, which measured 3.7:1 to
+     4.2:1 — under AA on the three buttons that commit a change. Brighter fill,
+     dark text: 6.5:1 at rest, 7.8:1 on hover, same hue family as before. */
+  --accent-confirm: #43b274;
+  --accent-confirm-hover: #52c285;
+  --accent-confirm-border: rgba(133, 235, 174, 0.62);
+
   /* ------------------------------------------------------------------ *
    * Status tokens — single source of truth for pills/badges/dots so
    * every "success/warning/critical/info/neutral" surface stays in sync

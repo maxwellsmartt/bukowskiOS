@@ -1173,7 +1173,6 @@ body.has-floating-tooltips .icon-danger-control[aria-label]::after {
   border-radius: 999px;
   background: rgba(19, 21, 26, 0.72);
   color: rgba(255, 248, 243, 0.96);
-  font-size: 9px;
   letter-spacing: 0.06em;
   line-height: 1.2;
   white-space: nowrap;
@@ -1184,7 +1183,6 @@ body.has-floating-tooltips .icon-danger-control[aria-label]::after {
   left: 50%;
   transform: translate(-50%, -50%);
   padding-inline: 4px;
-  font-size: 8px;
 }
 
 .project-setup-close-dialog-backdrop {
@@ -3130,8 +3128,8 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   gap: 5px;
   padding: 0 9px;
   border-color: transparent;
-  background: #2f86ee;
-  color: #ffffff;
+  background: var(--accent-action);
+  color: var(--text-on-accent);
   font-size: 11.5px;
   font-weight: 500;
   box-shadow: none;
@@ -3145,13 +3143,13 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .ghost-control.top-context-update-button:hover:not(:disabled) {
   border-color: transparent;
-  background: #3b93f7;
-  color: #ffffff;
+  background: #6fa8ff;
+  color: var(--text-on-accent);
   box-shadow: none;
 }
 
 .ghost-control.top-context-update-button.is-downloading {
-  background: rgba(47, 134, 238, 0.72);
+  background: #4e8ae8;
   color: rgba(255, 255, 255, 0.8);
   box-shadow: none;
 }
@@ -4937,17 +4935,17 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   gap: 6px;
   min-height: 34px;
   padding: 0 14px;
-  border: 1px solid rgba(104, 197, 151, 0.38);
+  border: 1px solid var(--accent-confirm-border);
   border-radius: 10px;
-  background: rgba(55, 151, 103, 0.9);
-  color: #ffffff;
+  background: var(--accent-confirm);
+  color: var(--text-on-accent);
   font-size: 12px;
   transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .asset-create-button:hover {
-  border-color: rgba(129, 224, 176, 0.52);
-  background: rgba(68, 176, 119, 0.96);
+  border-color: rgba(154, 243, 191, 0.7);
+  background: var(--accent-confirm-hover);
 }
 
 .asset-create-button:disabled {
@@ -5180,7 +5178,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   min-width: 0;
   overflow: hidden;
   color: rgba(245, 197, 107, 0.78);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: 600;
   letter-spacing: 0.01em;
   text-align: right;
@@ -6363,7 +6361,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 .asset-assign-move-panel .packing-builder-selection-quantity .action-field-label {
   color: rgba(245, 197, 107, 0.72);
-  font-size: 9px;
+  font-size: var(--font-2xs);
 }
 
 .asset-assign-move-panel .packing-builder-selection-quantity .action-field-control {
@@ -7805,7 +7803,7 @@ button.project-incidents-command-metric {
   padding: 0 10px;
   transform: translate(-50%, -50%);
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
@@ -8164,7 +8162,7 @@ button.project-incidents-command-metric {
 .finance-fx-provider-copy span,
 .finance-fx-provider-meta {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--font-xs);
 }
 
 .finance-fx-rate-row {
@@ -8237,8 +8235,9 @@ button.project-incidents-command-metric {
 .finance-fx-source-note {
   margin-top: 12px;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--font-xs);
   line-height: 1.45;
+  max-width: 72ch;
 }
 
 .finance-fx-trend-chart {
@@ -8427,8 +8426,9 @@ button.project-incidents-command-metric {
   padding: 12px 14px;
 }
 
+/* An h2 is a title: at 11px it sat below the body text it introduces. */
 .overview-operational-card .surface-card-title {
-  font-size: 11px;
+  font-size: var(--font-xs);
 }
 
 .overview-operational-value {
@@ -8441,8 +8441,9 @@ button.project-incidents-command-metric {
 .overview-operational-subtitle {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--font-xs);
+  line-height: 1.4;
+  max-width: 60ch;
 }
 
 .rma-editor-assets-header {
@@ -8844,7 +8845,7 @@ button.project-incidents-command-metric {
 
   .overview-operational-card .surface-card-title,
   .data-table thead th {
-    font-size: 11.5px;
+    font-size: var(--font-xs);
   }
 
   .overview-operational-value {
@@ -9629,7 +9630,7 @@ body.is-resizing-side-rail {
   border-radius: 999px;
   background: rgba(126, 183, 178, 0.16);
   color: rgba(150, 207, 200, 0.95);
-  font-size: 9.5px;
+  font-size: var(--font-2xs);
   font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -12952,7 +12953,7 @@ button.project-budget-command-metric {
 }
 
 .compare-dialog-content .compare-field-label {
-  font-size: 9px;
+  font-size: var(--font-2xs);
 }
 
 .compare-dialog-content .compare-field-value {
@@ -13140,7 +13141,7 @@ button.project-budget-command-metric {
 
 .timeline-window-indicator span {
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: var(--weight-semibold, 600);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -13162,7 +13163,7 @@ button.project-budget-command-metric {
 
 .timeline-toolbar-label {
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: var(--weight-semibold, 600);
   letter-spacing: 0.08em;
   padding-left: 8px;
@@ -13421,9 +13422,10 @@ button.project-budget-command-metric {
 
 .timeline-header-bands-tertiary .timeline-header-band {
   top: 40px;
-  height: 12px;
-  color: rgba(255, 255, 255, 0.44);
-  font-size: 9px;
+  height: 14px;
+  padding: 0 1px;
+  color: var(--text-muted);
+  font-size: var(--font-2xs);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -13611,7 +13613,7 @@ button.project-budget-command-metric {
 .timeline-status-badge .status-badge {
   min-height: 18px;
   padding: 0 6px;
-  font-size: 9px;
+  font-size: var(--font-2xs);
   letter-spacing: 0.055em;
 }
 
@@ -16781,7 +16783,7 @@ button.timeline-signal-chip:focus-visible {
 
 .license-code-label {
   color: var(--text-muted);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -16813,12 +16815,12 @@ button.timeline-signal-chip:focus-visible {
 .license-seat-list span,
 .license-seat-list.is-empty {
   min-height: 22px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border: 1px solid rgba(214, 221, 231, 0.08);
   border-radius: 999px;
   background: rgba(214, 221, 231, 0.04);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--font-xs);
   font-weight: 700;
 }
 
@@ -19086,7 +19088,7 @@ select.field-input {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #ff3b30;
+  background: #c9271d;
   color: #ffffff;
   font-size: 11px;
   font-weight: 800;
@@ -23649,24 +23651,20 @@ input[type="number"] {
 }
 
 .treasury-new-account-button {
-  background: rgba(57, 158, 103, 0.94);
-  border-color: rgba(97, 219, 149, 0.7);
-  color: #fff;
+  background: var(--accent-confirm);
+  border-color: var(--accent-confirm-border);
+  color: var(--text-on-accent);
 }
 
 .treasury-new-account-button:hover,
 .treasury-new-account-button.is-active {
-  background: rgba(67, 178, 116, 1);
-  border-color: rgba(133, 235, 174, 0.9);
-  color: #fff;
+  background: var(--accent-confirm-hover);
+  border-color: rgba(154, 243, 191, 0.78);
+  color: var(--text-on-accent);
 }
 
 .treasury-page-header {
   align-items: flex-start;
-}
-
-.treasury-page-header .section-header-eyebrow {
-  display: none;
 }
 
 .treasury-segmented-tabs {
@@ -25082,19 +25080,21 @@ input[type="number"] {
 }
 
 .treasury-action-save {
-  background: rgba(57, 158, 103, 0.92);
-  border-color: rgba(97, 219, 149, 0.58);
-  color: #fff;
+  background: var(--accent-confirm);
+  border-color: var(--accent-confirm-border);
+  color: var(--text-on-accent);
 }
 
 .treasury-action-save:hover:not(:disabled) {
-  background: rgba(67, 178, 116, 1);
-  border-color: rgba(133, 235, 174, 0.8);
-  color: #fff;
+  background: var(--accent-confirm-hover);
+  border-color: rgba(154, 243, 191, 0.78);
+  color: var(--text-on-accent);
 }
 
 .treasury-action-save:disabled {
-  color: rgba(255, 255, 255, 0.58);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--hairline);
+  color: var(--text-muted);
 }
 
 .treasury-action-cancel {
@@ -28292,7 +28292,7 @@ input[type="number"] {
 }
 .list-toolbar-menu-item.is-danger:hover:not(:disabled),
 .list-toolbar-menu-item.is-danger:focus-visible:not(:disabled) {
-  background: rgb(220, 96, 96);
+  background: #b23e3e;
   color: #fff;
 }
 .list-toolbar-menu-item.is-danger:hover:not(:disabled) svg,
@@ -28510,7 +28510,7 @@ input[type="number"] {
 
 .inventory-reset-impact-label {
   color: rgba(255, 203, 203, 0.84);
-  font-size: 9px;
+  font-size: var(--font-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;

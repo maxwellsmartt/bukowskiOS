@@ -371,7 +371,7 @@ export const UserAccountSettings = ({ showHeader = true }: UserAccountSettingsPr
           </button>
         </div>
 
-        <p className="surface-card-subtitle" style={{ marginTop: 8, fontSize: "var(--font-2xs)", color: "var(--text-muted)" }}>
+        <p className="surface-card-subtitle" style={{ marginTop: 8, color: "var(--text-muted)" }}>
           {t("settings.account.avatarHelper")}
         </p>
       </SurfaceCard>
