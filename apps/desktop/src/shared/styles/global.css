@@ -1418,19 +1418,20 @@ button:disabled {
     linear-gradient(145deg, #050607 0%, #0a0c0e 52%, #08090b 100%);
 }
 
+/* This used to be a 56px line grid plus a 6px dot grid: a blueprint texture on
+   a screen that is not a canvas, and the most recognisable signature of a
+   generated interface. It now carries the same grain the shell sidebar and the
+   titlebar carry, so the first screen is made of the app's own material. */
 .auth-screen::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  backdrop-filter: blur(var(--blur-lg)) saturate(1.1);
-  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.1);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.052) 0 0.62px, transparent 0.86px),
-    rgba(3, 4, 5, 0.5);
-  background-size: 56px 56px, 56px 56px, 6px 6px, auto;
+  pointer-events: none;
+  background-color: rgba(3, 4, 5, 0.42);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: var(--grain-blend-mode);
+  opacity: 0.5;
   mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.78) 54%, transparent 88%);
 }
 
@@ -6114,9 +6115,8 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 .detail-hero-grid .summary-row,
 .packing-detail-document-grid .summary-row {
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .packing-overview-strip {
@@ -6405,9 +6405,8 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   gap: 9px;
   align-items: flex-start;
   padding: 11px 12px;
-  border: 1px solid rgba(201, 156, 84, 0.15);
-  border-radius: 14px;
-  background: rgba(201, 156, 84, 0.075);
+  border-radius: 12px;
+  background: rgba(201, 156, 84, 0.1);
   color: var(--accent-warning);
   font-size: var(--font-xs, 11px);
 }
@@ -6666,9 +6665,8 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   display: grid;
   gap: 5px;
   padding: 10px 12px;
-  border: 1px solid rgba(126, 183, 178, 0.1);
-  border-radius: 14px;
-  background: rgba(126, 183, 178, 0.035);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .packing-detail-note span {
@@ -7584,11 +7582,8 @@ button.project-incidents-command-metric {
 
 .finance-decision-tile {
   min-height: 118px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018)),
-    rgba(11, 15, 22, 0.5);
+  background: rgba(255, 255, 255, 0.032);
   padding: 14px;
 }
 
@@ -8104,16 +8099,16 @@ button.project-incidents-command-metric {
   gap: 14px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
+  border-radius: 14px;
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
     rgba(255, 255, 255, 0.025);
 }
 
+/* The best rate is marked by a tint from the status palette, not by a border
+   that would turn the well back into a card. */
 .finance-fx-provider-card.is-best {
-  border-color: rgba(111, 185, 140, 0.38);
-  box-shadow: inset 0 0 0 1px rgba(111, 185, 140, 0.1);
+  background: var(--status-success-bg);
 }
 
 .finance-fx-provider-header {
@@ -9527,17 +9522,27 @@ body.is-resizing-side-rail {
 .kit-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
 }
 
+/* Each kit used to be a bordered, filled, rounded box inside the Kits card:
+   57 cards inside one card, which flattens the hierarchy — every object on the
+   page weighed the same. They are rows now, told apart by a hairline. */
 .kit-card {
-  border: 1px solid rgba(126, 183, 178, 0.16);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
-  padding: 14px 16px;
+  padding: 14px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.kit-card:first-child {
+  padding-top: 2px;
+}
+
+.kit-card:last-child {
+  padding-bottom: 2px;
+  border-bottom: none;
 }
 
 .kit-card-header {
@@ -9589,14 +9594,16 @@ body.is-resizing-side-rail {
   color: var(--text-secondary);
   font-size: 12px;
   margin: 0;
+  max-width: 72ch;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .kit-card-members {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border-top: 1px solid rgba(126, 183, 178, 0.1);
-  padding-top: 10px;
+  padding-left: 40px;
 }
 
 .kit-member-row {
@@ -10736,9 +10743,8 @@ body.is-resizing-side-rail {
 .project-overview-summary .summary-row {
   min-height: 68px;
   padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 14px;
-  background: rgba(7, 10, 12, 0.24);
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .project-overview-summary .summary-label {
@@ -10963,9 +10969,8 @@ button.project-budget-command-metric {
 .project-budget-grid .summary-row {
   min-height: 62px;
   padding: 11px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
-  background: rgba(7, 10, 12, 0.2);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .project-budget-overview-grid .summary-label,
@@ -12129,7 +12134,6 @@ button.project-budget-command-metric {
   justify-content: center;
   min-height: 54px;
   padding: 9px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.045);
   border-radius: 12px;
   background: rgba(8, 11, 13, 0.28);
 }
@@ -16683,36 +16687,40 @@ button.timeline-signal-chip:focus-visible {
   scrollbar-gutter: stable;
 }
 
+/* Each licence was a bordered, filled, rounded box inside the Licencias card.
+   They are rows now, told apart by a hairline, and the tone that mattered —
+   expiring, expired, a seat in use — is carried by a tint from the status
+   palette instead of by a coloured border and a shadow. */
 .license-row {
   display: grid;
   gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.012)),
-    rgba(255, 255, 255, 0.014);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.license-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.license-row.tone-expiring,
+.license-row.tone-expired,
+.license-row.is-seat-active {
+  padding: 14px 12px;
+  border-radius: 10px;
+  border-bottom-color: transparent;
 }
 
 .license-row.tone-expiring {
-  border-color: rgba(235, 178, 88, 0.22);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(235, 178, 88, 0.08), transparent 32%),
-    rgba(255, 255, 255, 0.018);
+  background: var(--status-warning-bg);
 }
 
 .license-row.tone-expired {
-  border-color: rgba(255, 95, 87, 0.22);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(255, 95, 87, 0.08), transparent 32%),
-    rgba(255, 255, 255, 0.018);
+  background: var(--status-critical-bg);
 }
 
 .license-row.is-seat-active {
-  border-color: rgba(92, 190, 146, 0.5);
-  box-shadow:
-    inset 0 0 0 1px rgba(92, 190, 146, 0.18),
-    0 16px 34px rgba(7, 26, 18, 0.18);
+  background: var(--status-success-bg);
 }
 
 .license-row-main {
@@ -16836,9 +16844,8 @@ button.timeline-signal-chip:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(214, 221, 231, 0.08);
-  border-radius: 14px;
-  background: rgba(7, 8, 10, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .license-seat-summary > div {
@@ -18828,23 +18835,15 @@ select.field-input {
   align-items: start;
 }
 
+/* These tiles are read, never clicked: they used to lift and change border on
+   hover, promising a click that does not exist. The hover is gone, and so is
+   the border — a flat fill groups them without making each one an object. */
 .settings-stat-grid .summary-row {
   gap: 7px;
   min-block-size: 56px;
   padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--text-muted) 15%, transparent);
   border-radius: var(--radius-md, 12px);
-  background: color-mix(in srgb, var(--text-muted) 5%, transparent);
-  transition:
-    border-color 160ms ease,
-    background 160ms ease,
-    transform 160ms ease;
-}
-
-.settings-stat-grid .summary-row:hover {
-  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  background: color-mix(in srgb, var(--text-muted) 8%, transparent);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .settings-stat-grid .summary-label {
@@ -19268,22 +19267,6 @@ select.field-input {
   position: relative;
 }
 
-.assistant-chat-session-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 5px;
-  bottom: 5px;
-  width: 2px;
-  border-radius: 999px;
-  background: transparent;
-  transition: background 120ms ease;
-}
-
-.assistant-chat-session-row.is-active::before {
-  background: rgba(230, 151, 147, 0.42);
-}
-
 .assistant-chat-session-main {
   display: flex;
   align-items: center;
@@ -19297,9 +19280,15 @@ select.field-input {
   transition: color 120ms ease;
 }
 
-.assistant-chat-session-main:hover,
-.assistant-chat-session-row.is-active .assistant-chat-session-main {
+.assistant-chat-session-main:hover {
   background: rgba(255, 255, 255, 0.03);
+}
+
+/* Active used to be told apart from hover by a 2px bar on the left edge; the
+   two tints were identical. The tint itself now carries it. */
+.assistant-chat-session-row.is-active .assistant-chat-session-main {
+  background: var(--status-info-bg);
+  box-shadow: inset 0 0 0 1px var(--status-info-border);
 }
 
 .assistant-chat-session-select {
@@ -22688,11 +22677,8 @@ select.field-input {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(circle at top right, rgba(107, 79, 255, 0.08), transparent 36%),
-    rgba(255, 255, 255, 0.02);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.032);
 }
 
 .guided-empty-state-subtle {
@@ -23896,18 +23882,8 @@ input[type="number"] {
   min-height: 74px;
   padding: 8px 10px 9px;
   border-radius: 8px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.062), rgba(255, 255, 255, 0.025));
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.032);
   min-width: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-}
-
-.treasury-review-summary-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: rgba(126, 183, 178, 0.42);
 }
 
 .treasury-review-summary-tile > span {
@@ -24077,16 +24053,14 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 16px 14px 18px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.055);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: background 0.15s ease;
 }
 
 .treasury-review-row:hover {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .treasury-review-row-head {
@@ -24105,26 +24079,31 @@ input[type="number"] {
   flex-shrink: 0;
 }
 
-.treasury-review-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: rgba(255, 255, 255, 0.12);
+/* State reads from the full border and a faint tint, the way every other
+   status surface in the app does. The row also carries a StatusBadge naming
+   the state in words, so colour here reinforces rather than informs. */
+.treasury-review-row.is-success {
+  background: var(--status-success-bg);
 }
 
-.treasury-review-row.is-success::before {
-  background: #6cc28f;
+.treasury-review-row.is-success:hover {
+  background: rgba(110, 169, 135, 0.2);
 }
 
-.treasury-review-row.is-warning::before {
-  background: #d6b37a;
+.treasury-review-row.is-warning {
+  background: var(--status-warning-bg);
 }
 
-.treasury-review-row.is-critical::before {
-  background: #c88d7f;
+.treasury-review-row.is-warning:hover {
+  background: rgba(200, 154, 86, 0.2);
+}
+
+.treasury-review-row.is-critical {
+  background: var(--status-critical-bg);
+}
+
+.treasury-review-row.is-critical:hover {
+  background: rgba(210, 112, 112, 0.2);
 }
 
 .treasury-review-row-main {
@@ -24946,25 +24925,18 @@ input[type="number"] {
 }
 
 .treasury-payment-instrument {
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.018)),
-    rgba(255, 255, 255, 0.018);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  border-radius: 16px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.032);
+  border-radius: 12px;
   display: grid;
   gap: 12px;
   min-width: 0;
   padding: 14px;
-  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+  transition: background 140ms ease;
 }
 
+/* No lift: the tile is not the click target, the buttons inside it are. */
 .treasury-payment-instrument:hover {
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.022)),
-    rgba(255, 255, 255, 0.02);
-  border-color: rgba(214, 179, 122, 0.22);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .treasury-payment-instrument.is-inactive {
@@ -25020,11 +24992,10 @@ input[type="number"] {
 }
 
 .treasury-payment-instrument-meta div {
-  background: rgba(0, 0, 0, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 11px;
+  /* The tile around these is already a well; a second fill of the same value
+     would simply vanish. The label/value pair carries itself. */
   min-width: 0;
-  padding: 7px 8px;
+  padding: 2px 0;
 }
 
 .treasury-payment-instrument-meta dt {
