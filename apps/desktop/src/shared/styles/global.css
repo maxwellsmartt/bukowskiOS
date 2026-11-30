@@ -1318,11 +1318,11 @@ body.has-floating-tooltips .icon-danger-control[aria-label]::after {
   .project-setup-grid-compact,
   .project-setup-two-column,
   .project-setup-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-setup-window-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2347,6 +2347,36 @@ a {
   }
 }
 
+/* Below 900px the shell is outside the scene it was drawn for — a laptop on a
+   cart at 1180px and up — and content was being cut off instead of giving way.
+   The sidebar is sized by an inline custom property set in JS, which no rule on
+   .app-shell can outvote, so the cap is declared on the body below it: the
+   whole subtree, sidebar internals included, then reads the smaller width. */
+@media (max-width: 900px) {
+  .app-shell-body {
+    --sidebar-width: min(248px, 22vw);
+    grid-template-columns: var(--sidebar-width) 6px minmax(0, 1fr);
+  }
+
+  .app-shell {
+    --shell-main-pad-inline: 10px;
+  }
+
+  .shell-sidebar-resize-handle {
+    display: none;
+  }
+
+  .top-context-bar {
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+
+  .top-context-bar > *,
+  .top-context-group > * {
+    min-width: 0;
+  }
+}
+
 .window-titlebar {
   min-height: 38px;
   padding: 0;
@@ -2358,6 +2388,7 @@ a {
 .shell-sidebar {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 18px;
   min-width: 0;
@@ -2500,14 +2531,19 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 0 8px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .shell-nav-link {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+  min-width: 0;
   height: 36px;
   padding: 0 12px;
+  /* The label truncates rather than running out of a narrow rail. */
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   color: var(--text-secondary);
@@ -2516,6 +2552,13 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   overflow: hidden;
   position: relative;
   transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.shell-nav-link > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .shell-nav-link > * {
@@ -6092,7 +6135,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
 
 @media (max-width: 980px) {
   .asset-assign-move-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .asset-assign-move-selection-pane {
@@ -6836,7 +6879,7 @@ button.project-packing-command-metric {
 
 @media (max-width: 1180px) {
   .project-packing-command-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-packing-command-actions {
@@ -7087,7 +7130,7 @@ button.project-incidents-command-metric {
 
 @media (max-width: 1180px) {
   .project-incidents-command-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-incidents-command-actions {
@@ -9737,7 +9780,7 @@ body.is-resizing-side-rail {
 
 @media (max-width: 860px) {
   .asset-empty-landing {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -10018,7 +10061,7 @@ body.is-resizing-side-rail {
 
 @media (max-width: 1180px) {
   .project-assets-command-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-assets-command-actions {
@@ -10112,7 +10155,10 @@ body.is-resizing-side-rail {
   /* The flexible column must be a full 1fr: a sub-1 flex factor (0.9fr) makes
      Grid leave the remaining ~10% of free space empty to the right of the
      detail rail. 1fr lets the table absorb all of it. */
-  grid-template-columns: minmax(320px, 1fr) 14px minmax(var(--side-rail-min-width, 360px), var(--side-rail-width, 520px));
+  /* Both minimums used to add up to more than the room available between 981
+     and 1024px (320 + 14 + 360 = 694 inside 684), so the rail hung off the
+     edge. The table column can now give way; it scrolls inside its own card. */
+  grid-template-columns: minmax(0, 1fr) 14px minmax(var(--side-rail-min-width, 320px), var(--side-rail-width, 520px));
   gap: 0;
   align-items: stretch;
 }
@@ -10537,7 +10583,7 @@ body.is-resizing-side-rail {
 
 @media (max-width: 1180px) {
   .project-info-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-info-summary {
@@ -10561,11 +10607,11 @@ body.is-resizing-side-rail {
 @media (max-width: 760px) {
   .project-info-card .action-form-grid,
   .project-info-card .action-field-pair {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-info-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-info-summary-stats {
@@ -11777,7 +11823,7 @@ button.project-budget-command-metric {
 .sync-feed-tech .sync-outbox-payload { margin-top: 8px; }
 
 @media (max-width: 720px) {
-  .sync-conflict-diff { grid-template-columns: 1fr; }
+  .sync-conflict-diff { grid-template-columns: minmax(0, 1fr); }
 }
 
 .entity-file-list {
@@ -14656,7 +14702,7 @@ button.timeline-signal-chip:focus-visible {
   .project-unit-multi-picker,
   .project-unit-crew-form .action-form-grid,
   .project-unit-crew-batch-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -19014,7 +19060,7 @@ select.field-input {
 
 @media (max-width: 1180px) {
   .agents-models-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -20900,7 +20946,7 @@ select.field-input {
 
 .asset-kit-confirm-member-list {
   margin-top: 8px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   max-height: 168px;
   overflow: auto;
 }
@@ -21118,7 +21164,7 @@ select.field-input {
 
 @media (max-width: 640px) {
   .invite-member-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -22132,7 +22178,7 @@ select.field-input {
   }
 
   .inbox-panel-header {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inbox-quick-form,
@@ -22158,11 +22204,11 @@ select.field-input {
   }
 
   .inbox-summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inbox-card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -22753,7 +22799,7 @@ select.field-input {
   .list-layout,
   .list-layout.has-preview,
   .split-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .project-budget-command-actions {
@@ -22768,11 +22814,11 @@ select.field-input {
   .project-budget-command-footnote {
     align-items: flex-start;
     flex-direction: column;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .finance-fx-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .finance-decision-grid {
@@ -22781,7 +22827,7 @@ select.field-input {
 
   .currency-provider-card,
   .currency-provider-controls {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
   }
 
@@ -22814,7 +22860,7 @@ select.field-input {
 
   .timeline-header-row,
   .timeline-lane-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .timeline-layout {
@@ -22842,18 +22888,18 @@ select.field-input {
 
   .settings-team-layout,
   .settings-role-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .settings-advanced-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
 }
 
 @media (max-width: 980px) {
   .app-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .shell-sidebar-resize-handle {
@@ -22878,7 +22924,7 @@ select.field-input {
   }
 
   .summary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .agent-form-grid,
@@ -22888,7 +22934,7 @@ select.field-input {
   .action-field-pair,
   .selection-action-bar,
   .rma-asset-card-fields {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .overview-operational-grid-assets {
@@ -22896,11 +22942,11 @@ select.field-input {
   }
 
   .settings-health-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .settings-shell-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .settings-section-nav {
@@ -22910,22 +22956,22 @@ select.field-input {
   .settings-team-metrics,
   .settings-role-grid,
   .settings-user-context-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .settings-advanced-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .catalog-import-strategy {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .resizable-side-layout,
   .resizable-side-layout.has-side-rail,
   .resizable-side-layout.split-layout.has-side-rail,
   .resizable-side-layout.projects-layout.has-side-rail {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .resizable-side-layout.has-side-rail > :first-child {
@@ -23015,7 +23061,7 @@ select.field-input {
   }
 
   .finance-decision-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .window-titlebar {
@@ -23067,7 +23113,7 @@ select.field-input {
   }
 
   .overview-operational-grid-assets {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .action-mode-toggle {
@@ -25685,7 +25731,7 @@ input[type="number"] {
 
 @media (max-width: 1180px) {
   .treasury-kpi-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-kpi-secondary-grid {
@@ -25698,7 +25744,7 @@ input[type="number"] {
   }
 
   .treasury-review-export-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-review-count {
@@ -25799,7 +25845,7 @@ input[type="number"] {
 
   .treasury-kpi-primary-grid,
   .treasury-kpi-secondary-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-money-value,
@@ -25808,11 +25854,11 @@ input[type="number"] {
   }
 
   .treasury-account-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-payment-instruments-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-account-form-heading,
@@ -25827,7 +25873,7 @@ input[type="number"] {
 
   .treasury-manual-form-grid,
   .treasury-import-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .treasury-manual-account,
@@ -26717,7 +26763,7 @@ input[type="number"] {
 
 @media (max-width: 1180px) {
   .invoice-editor-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .invoice-editor-item-controls {
@@ -26892,7 +26938,7 @@ input[type="number"] {
 
 @media (max-width: 720px) {
   .general-settings-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 }
@@ -27163,7 +27209,7 @@ input[type="number"] {
 
 @media (max-width: 960px) {
   .notification-settings-groups {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
