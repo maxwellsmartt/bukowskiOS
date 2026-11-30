@@ -1124,7 +1124,6 @@
       },
       "detail": {
         "back": "Volver a facturas",
-        "eyebrow": "Factura",
         "title": "Factura {{number}}",
         "notIssued": "Aún no emitida",
         "ncfHealth": {
@@ -1801,8 +1800,6 @@
           "restoreConfirmYes": "Restaurar",
           "restoreConfirmNo": "Cancelar"
         },
-        "newEyebrow": "Finanzas · Nueva",
-        "quoteEyebrow": "Finanzas · {{number}}",
         "quoteNumber": "Cotización {{number}}",
         "headerBodyNew": "Cliente, paquete, items, tasa de cambio y perfil fiscal. El PDF se mantiene en español para los clientes de Iván.",
         "headerBodyExisting": "Creada {{created}} · Actualizada {{updated}}",

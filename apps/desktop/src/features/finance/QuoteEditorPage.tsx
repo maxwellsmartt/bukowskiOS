@@ -348,7 +348,6 @@ export const QuoteEditorPage = () => {
     return (
       <div className="page-stack">
         <SectionHeader
-          eyebrow={t("finance.title")}
           title={isNew ? t("finance.quotes.newQuote") : t("finance.quotes.editor.quote")}
           body={isLoadingQuote ? t("finance.quotes.editor.loadingQuote") : t("finance.quotes.editor.preparingDraft")}
           titleTone="accent"
@@ -881,7 +880,6 @@ export const QuoteEditorPage = () => {
       })() : null}
 
       <SectionHeader
-        eyebrow={isNew ? t("finance.quotes.editor.newEyebrow") : t("finance.quotes.editor.quoteEyebrow", { number: existingQuote?.quoteNumber ?? "" })}
         title={isNew ? t("finance.quotes.newQuote") : t("finance.quotes.editor.quoteNumber", { number: existingQuote?.quoteNumber ?? "" })}
         body={
           isNew

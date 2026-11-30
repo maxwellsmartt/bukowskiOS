@@ -321,7 +321,7 @@ export const CollaboratorFeesPage = () => {
   return (
     <div className="page-stack page-stack--fill">
       <div className="page-stack-row">
-        <SectionHeader eyebrow={t("finance.title")} title={t("finance.collaboratorFees.title")} titleTone="accent" />
+        <SectionHeader title={t("finance.collaboratorFees.title")} titleTone="accent" />
         <div className="surface-card-actions" style={{ gap: 8, flexWrap: "wrap" }}>
           <button className="ghost-control" disabled={!selectionCompatible} onClick={openPayment} type="button">
             <CreditCard size={13} />

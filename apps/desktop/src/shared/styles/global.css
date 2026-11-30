@@ -4251,12 +4251,23 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   flex-wrap: wrap;
 }
 
-.section-header-eyebrow {
-  margin: 0;
-  color: var(--accent-info);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+/* ──────────────────────────────────────────────────────────────────────────
+ * The display voice. Every title in the app, wherever it is drawn, plus the
+ * headline figures a title introduces. Nothing else: running text, labels,
+ * chips and table cells stay in the system stack.
+ * ────────────────────────────────────────────────────────────────────────── */
+h1,
+h2,
+h3,
+h4,
+.section-header-title,
+.surface-card-title,
+.overview-operational-value {
+  font-family: var(--font-display);
+}
+
+.overview-operational-value {
+  font-feature-settings: "tnum" 1;
 }
 
 .section-header-title {
@@ -4265,6 +4276,7 @@ body.is-resizing-sidebar .shell-sidebar-resize-handle::before {
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .section-header-title-accent {
@@ -7653,6 +7665,7 @@ button.project-incidents-command-metric {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .finance-chart-shell {

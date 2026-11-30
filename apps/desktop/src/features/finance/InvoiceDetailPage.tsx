@@ -284,7 +284,6 @@ export const InvoiceDetailPage = () => {
             <span>{t("finance.invoices.detail.back")}</span>
           </Link>
           <SectionHeader
-            eyebrow={t("finance.invoices.detail.eyebrow")}
             title={t("finance.invoices.detail.title", { number: invoice.invoiceNumber })}
             titleTone="accent"
           />

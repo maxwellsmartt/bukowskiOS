@@ -1,6 +1,12 @@
 :root {
   color-scheme: dark;
+
+  /* Running text stays in the platform stack: at 12 and 13px, which is most of
+     this app, the system face is what the system renders best. Titles and the
+     figures that titles introduce speak in Archivo — see fonts.css for why that
+     face and why it is embedded rather than linked. */
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* ========================================================================
    * Surfaces

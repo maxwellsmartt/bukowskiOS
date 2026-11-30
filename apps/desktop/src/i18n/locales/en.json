@@ -1122,7 +1122,6 @@
       },
       "detail": {
         "back": "Back to invoices",
-        "eyebrow": "Invoice",
         "title": "Invoice {{number}}",
         "notIssued": "Not issued yet",
         "ncfHealth": {
@@ -1799,8 +1798,6 @@
           "restoreConfirmYes": "Restore",
           "restoreConfirmNo": "Cancel"
         },
-        "newEyebrow": "Finance · New",
-        "quoteEyebrow": "Finance · {{number}}",
         "quoteNumber": "Quote {{number}}",
         "headerBodyNew": "Client, package, items, exchange rate and tax profile. The PDF stays in Spanish for Iván's clients.",
         "headerBodyExisting": "Created {{created}} · Updated {{updated}}",

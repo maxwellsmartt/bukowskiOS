@@ -1,5 +1,4 @@
 type SectionHeaderProps = {
-  eyebrow?: string;
   title: string;
   body?: string;
   contextLabel?: string;
@@ -9,7 +8,6 @@ type SectionHeaderProps = {
 };
 
 export const SectionHeader = ({
-  eyebrow,
   title,
   body,
   contextLabel,
@@ -17,7 +15,6 @@ export const SectionHeader = ({
   compact = false,
 }: SectionHeaderProps) => (
   <div className={`section-header${compact ? " section-header-compact" : ""}`}>
-    {eyebrow ? <p className="section-header-eyebrow">{eyebrow}</p> : null}
     <div className="section-header-title-row">
       <h1 className={`section-header-title section-header-title-${titleTone}`}>{title}</h1>
       {contextLabel ? <span className="section-header-context-pill">{contextLabel}</span> : null}

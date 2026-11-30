@@ -9,6 +9,7 @@ import { HashRouter } from "react-router-dom";
 // the UI before the catalogs load.
 import "./i18n";
 import { App } from "@app/App";
+import "@shared/styles/fonts.css";
 import "@shared/styles/tokens.css";
 import "@shared/styles/global.css";
 

@@ -178,7 +178,7 @@ export const InvoicesPage = () => {
   return (
     <div className="page-stack page-stack--fill">
       <div className="page-stack-row">
-        <SectionHeader eyebrow={t("finance.title")} title={t("finance.invoices.title")} titleTone="accent" />
+        <SectionHeader title={t("finance.invoices.title")} titleTone="accent" />
         <button className="action-primary-button" onClick={() => navigate("/finance/invoices/new")} type="button">
           <Plus size={13} />
           <span>{t("finance.invoices.actions.newManual")}</span>

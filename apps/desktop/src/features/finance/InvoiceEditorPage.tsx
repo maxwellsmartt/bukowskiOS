@@ -386,7 +386,6 @@ export const InvoiceEditorPage = () => {
     return (
       <div className="page-stack">
         <SectionHeader
-          eyebrow={t("finance.title")}
           title={isNew ? t("finance.invoices.editor.newTitle") : t("finance.invoices.editor.editTitle")}
           body={t("finance.invoices.editor.loading")}
           titleTone="accent"
@@ -409,7 +408,6 @@ export const InvoiceEditorPage = () => {
       </div>
 
       <SectionHeader
-        eyebrow={t("finance.title")}
         title={isNew ? t("finance.invoices.editor.newTitle") : t("finance.invoices.editor.editTitle")}
         body={t("finance.invoices.editor.body")}
         titleTone="accent"

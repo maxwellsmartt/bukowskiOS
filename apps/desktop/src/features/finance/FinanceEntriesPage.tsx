@@ -139,7 +139,7 @@ export const FinanceEntriesPage = () => {
   return (
     <div className="page-stack page-stack--fill">
       <div className="page-stack-row">
-        <SectionHeader eyebrow={t("finance.title")} title={t("finance.entries.title")} titleTone="accent" />
+        <SectionHeader title={t("finance.entries.title")} titleTone="accent" />
         <button
           className="action-primary-button"
           onClick={() => {
