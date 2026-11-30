@@ -117,20 +117,20 @@ const resolveWindow = (query?: TreasuryOverviewQuery) => {
     return {
       startDate: toIsoDate(startOfQuarter(now)),
       endDate: toIsoDate(endOfQuarter(now)),
-      label: "This quarter",
+      label: "Este trimestre",
     };
   }
   if (query?.period === "month") {
     return {
       startDate: toIsoDate(startOfMonth(now)),
       endDate: toIsoDate(endOfMonth(now)),
-      label: "This month",
+      label: "Este mes",
     };
   }
   return {
     startDate: toIsoDate(startOfYear(now)),
     endDate: toIsoDate(endOfYear(now)),
-    label: "This year",
+    label: "Este año",
   };
 };
 

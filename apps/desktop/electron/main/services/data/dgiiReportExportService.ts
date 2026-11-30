@@ -114,7 +114,14 @@ const csvCell = (value: string | number | null | undefined) => {
 };
 
 export const buildDgiiReportFileBaseName = (report: DgiiReport) =>
-  `dgii-${report.kind}-${report.activePeriodLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "all"}`;
+  `dgii-${report.kind}-${
+    report.activePeriodLabel
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "all"
+  }`;
 
 export const buildDgiiReportCsv = (report: DgiiReport) => {
   const lines = [

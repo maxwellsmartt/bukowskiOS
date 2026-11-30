@@ -2655,7 +2655,8 @@
       "direction": "Direction",
       "ascending": "Ascending",
       "descending": "Descending"
-    }
+    },
+    "pending": "Pending"
   },
   "shared": {
     "agentCreatedBadge": "Created by agent",

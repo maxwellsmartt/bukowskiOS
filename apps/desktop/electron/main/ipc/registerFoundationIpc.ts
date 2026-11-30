@@ -2911,7 +2911,13 @@ export const registerFoundationIpc = ({
       requiredPermission: "treasury.transactions.read",
     });
     const overview = treasuryReads.getOverview(input);
-    const periodSlug = overview.activePeriodLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "summary";
+    const periodSlug =
+      overview.activePeriodLabel
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "summary";
     const { canceled, filePath } = await dialog.showSaveDialog({
       title: "Export treasury overview",
       defaultPath: path.join(app.getPath("documents"), `treasury-overview-${periodSlug}.pdf`),

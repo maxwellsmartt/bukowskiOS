@@ -55,7 +55,7 @@ const resolveFinanceOverviewWindow = (query?: FinanceOverviewQuery) => {
   if (query?.period === "quarter") {
     return {
       endDate: toIsoDate(endOfQuarter(now)),
-      label: "This quarter",
+      label: "Este trimestre",
       startDate: toIsoDate(startOfQuarter(now)),
     };
   }
@@ -63,14 +63,14 @@ const resolveFinanceOverviewWindow = (query?: FinanceOverviewQuery) => {
   if (query?.period === "year") {
     return {
       endDate: toIsoDate(endOfYear(now)),
-      label: "This year",
+      label: "Este año",
       startDate: toIsoDate(startOfYear(now)),
     };
   }
 
   return {
     endDate: toIsoDate(endOfMonth(now)),
-    label: "This month",
+    label: "Este mes",
     startDate: toIsoDate(startOfMonth(now)),
   };
 };

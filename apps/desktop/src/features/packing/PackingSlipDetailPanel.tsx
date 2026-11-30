@@ -241,7 +241,10 @@ export const PackingSlipDetailPanel = ({
         </span>
         <span>
           <strong>{t("packing.detail.insuredTotal")}</strong>
-          {data.slip.insuredTotal}
+          {/* The read service returns the literal "Pending" when nothing has a
+              value yet; several services compare against it, so it is translated
+              here rather than renamed at the source. */}
+          {data.slip.insuredTotal === "Pending" ? t("common.pending") : data.slip.insuredTotal}
         </span>
         <span>
           <strong>{t("packing.detail.qrReady")}</strong>

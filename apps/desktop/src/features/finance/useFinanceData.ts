@@ -33,7 +33,7 @@ import {
 } from "@shared/lib/financeAccess";
 
 const emptyOverview: FinanceOverviewSnapshot = {
-  activePeriodLabel: "This month",
+  activePeriodLabel: "Este mes",
   metrics: [],
   totals: {
     trackedSpend: "$0",

@@ -1063,7 +1063,9 @@ const TimelineLane = ({
                     <div className="timeline-lane-title-row">
                       <strong className="timeline-lane-title">{project.name}</strong>
                       <span className="timeline-status-badge">
-                        <StatusBadge tone={resolveStatusTone(project.status)}>{project.status}</StatusBadge>
+                        <StatusBadge tone={resolveStatusTone(project.status)}>
+                          {t(`projects.statuses.${project.status}`, { defaultValue: project.status })}
+                        </StatusBadge>
                       </span>
                     </div>
                     <div className="timeline-lane-subtitle-group">
@@ -1179,7 +1181,9 @@ const TimelineLane = ({
                         {unit.code}
                       </span>
                       <strong className="timeline-lane-title">{unit.name}</strong>
-                      <StatusBadge tone={resolveStatusTone(unit.status)}>{unit.status}</StatusBadge>
+                      <StatusBadge tone={resolveStatusTone(unit.status)}>
+                        {t(`projects.statuses.${unit.status}`, { defaultValue: unit.status })}
+                      </StatusBadge>
                     </div>
                     <div className="timeline-lane-subtitle-group">
                       <TimelineWindowPills segments={unit.segments} language={language} />
@@ -1944,7 +1948,9 @@ export const OverviewScheduleTimeline = ({
                   <div className="timeline-lane-title-row">
                     <strong className="timeline-lane-title">{project.name}</strong>
                     <span className="timeline-status-badge">
-                      <StatusBadge tone={resolveStatusTone(project.status)}>{project.status}</StatusBadge>
+                      <StatusBadge tone={resolveStatusTone(project.status)}>
+                          {t(`projects.statuses.${project.status}`, { defaultValue: project.status })}
+                        </StatusBadge>
                     </span>
                   </div>
                   <span className="timeline-lane-subtitle">{project.client}</span>

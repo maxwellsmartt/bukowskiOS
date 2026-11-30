@@ -28,6 +28,24 @@ type OperationalAlert = {
   linkTo: string;
 };
 
+// A read service hands back an em dash for a field it has no value for, which
+// is right in a table cell and wrong inside a sentence: the inbox was showing
+// `El incidente "X" (—) sigue sin estimación…`, a parenthesis around nothing.
+// Here the parenthetical is simply dropped.
+const inParens = (value: string | null | undefined) => {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed || trimmed === "—" || trimmed === "-" || trimmed === "N/A") return "";
+  return ` (${trimmed})`;
+};
+
+// The main process has no i18n, and these strings are read by technicians in
+// Spanish. Keep in step with `incidents.statuses` in src/i18n/locales/es.json.
+const incidentStatusEs: Record<string, string> = {
+  Open: "abierto",
+  "In review": "en revisión",
+  Resolved: "resuelto",
+};
+
 const addDays = (isoDate: string, offset: number) => {
   const next = new Date(`${isoDate}T00:00:00.000Z`);
   next.setUTCDate(next.getUTCDate() + offset);
@@ -55,7 +73,7 @@ export const createOperationalAlertsService = (
         alertKey: `overdue_return:${slip.id}`,
         severity: "warning",
         title: "Retorno vencido",
-        body: `El packing slip ${slip.number} (${slip.project}) está vencido en su retorno (vencía ${slip.dueDate}).`,
+        body: `El packing slip ${slip.number}${inParens(slip.project)} está vencido en su retorno (vencía ${slip.dueDate}).`,
         linkTo: "/packing-slips",
       });
     }
@@ -70,7 +88,7 @@ export const createOperationalAlertsService = (
         alertKey: `incident_no_cost:${incident.id}`,
         severity: incident.severity === "Critical" || incident.severity === "High" ? "critical" : "warning",
         title: "Incidente sin costo estimado",
-        body: `El incidente "${incident.title}" (${incident.project}) sigue sin estimación de costo y está ${incident.status}.`,
+        body: `El incidente "${incident.title}"${inParens(incident.project)} sigue sin estimación de costo y está ${incidentStatusEs[incident.status] ?? incident.status.toLowerCase()}.`,
         linkTo: "/incidents",
       });
     }
